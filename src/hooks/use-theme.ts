@@ -5,10 +5,18 @@
 
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useSettingsStore } from '@/store/settings';
 
 export function useTheme() {
-  const scheme = useColorScheme();
-  const theme = scheme === 'unspecified' ? 'light' : scheme;
+  const systemScheme = useColorScheme();
+  const themeMode = useSettingsStore((s) => s.themeMode);
+
+  const theme =
+    themeMode === 'system'
+      ? systemScheme === 'unspecified' || !systemScheme
+        ? 'light'
+        : systemScheme
+      : themeMode;
 
   return Colors[theme];
 }

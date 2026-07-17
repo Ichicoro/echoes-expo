@@ -1,0 +1,71 @@
+export type FrequencyEnum = 'daily' | 'weekly' | 'monthly' | 'custom' | 'none';
+export type SplitTypeEnum = 'equal' | 'amount' | 'percentage';
+
+export interface User {
+  id: string;
+  username: string;
+  email: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  profile_picture?: string | null;
+}
+
+export function userName(user: User): string {
+  if (user.first_name) {
+    return user.last_name ? `${user.first_name} ${user.last_name}` : user.first_name;
+  }
+  return user.username;
+}
+
+export interface ExpenseCategory {
+  id: string;
+  name: string;
+  emoji: string;
+  board?: string | null;
+}
+
+export interface Board {
+  id: string;
+  name: string;
+  description?: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by: User | string;
+  users: User[];
+  expense_categories: ExpenseCategory[];
+}
+
+export interface ExpenseSplit {
+  id: string;
+  user: User;
+  share_amount: number;
+  percentage?: number | null;
+}
+
+export interface Expense {
+  id: string;
+  splits: ExpenseSplit[];
+  split_type: SplitTypeEnum;
+  amount: number;
+  description?: string | null;
+  created_at: string;
+  updated_at: string;
+  date: string;
+  board: string;
+  payer: User;
+  category?: ExpenseCategory | null;
+}
+
+export interface CreateExpensePayload {
+  amount: number;
+  description: string;
+  category_id?: string | null;
+  date: string;
+  split_type: SplitTypeEnum;
+  payer_id?: string;
+  splits: {
+    user: string;
+    share_amount: string;
+    percentage?: number;
+  }[];
+}

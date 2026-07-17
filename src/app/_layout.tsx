@@ -1,18 +1,82 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import '@/global.css';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { ToastProvider } from '@/components/Toast';
+import { useHeaderBackground } from '@/hooks/use-header-background';
+import { useAuthStore } from '@/store/auth';
+import { useSettingsStore } from '@/store/settings';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { Appearance, useColorScheme } from 'react-native';
+import { colorScheme } from 'react-native-css';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
+  const init = useAuthStore((s) => s.init);
+  const loadSettings = useSettingsStore((s) => s.load);
+  const themeMode = useSettingsStore((s) => s.themeMode);
+  const systemScheme = useColorScheme();
+  const headerStyle = useHeaderBackground();
+
+  useEffect(() => {
+    Promise.all([init(), loadSettings()]).finally(() => {
+      SplashScreen.hideAsync();
+    });
+  }, []);
+
+  const effectiveScheme =
+    themeMode === 'system' ? systemScheme : themeMode === 'dark' ? 'dark' : 'light';
+
+  useEffect(() => {
+    colorScheme.set(effectiveScheme ?? 'light');
+    Appearance.setColorScheme(themeMode === 'system' ? 'unspecified' : effectiveScheme);
+  }, [effectiveScheme, themeMode, systemScheme]);
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider value={effectiveScheme === 'dark' ? DarkTheme : DefaultTheme}>
+          <ToastProvider>
+            <Stack screenOptions={{ headerShown: false, headerTitleStyle: {
+              fontFamily: "Fraunces_500Medium",
+            } }}>
+              <Stack.Screen name="index" />
+              <Stack.Screen name="login" />
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen
+                name="add-expense"
+                options={{
+                  presentation: 'modal',
+                  headerShown: true,
+                  headerTransparent: true,
+                  headerBlurEffect: undefined,
+                  headerShadowVisible: true,
+                  headerStyle,
+                  headerTitleStyle: {
+                    fontFamily: "Fraunces",
+                  }
+                }}
+              />
+              <Stack.Screen
+                name="expense/[id]"
+                options={{
+                  presentation: 'modal',
+                  headerShown: true,
+                  headerTransparent: true,
+                  headerBlurEffect: undefined,
+                  headerShadowVisible: true,
+                  headerStyle,
+                }}
+              />
+            </Stack>
+            <StatusBar style="auto" />
+          </ToastProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

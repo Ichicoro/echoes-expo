@@ -1,0 +1,73 @@
+import axios, { AxiosError } from 'axios';
+import { DEFAULT_BASE_URL } from '@/constants/app';
+import type { Board, CreateExpensePayload, Expense, User } from '@/types';
+
+export const apiClient = axios.create({
+  baseURL: DEFAULT_BASE_URL,
+  headers: { 'Content-Type': 'application/json' },
+  timeout: 30_000,
+});
+
+export function setApiToken(token: string | null) {
+  if (token) {
+    apiClient.defaults.headers.common['Authorization'] = `Token ${token}`;
+  } else {
+    delete apiClient.defaults.headers.common['Authorization'];
+  }
+}
+
+export function setApiBaseUrl(url: string) {
+  apiClient.defaults.baseURL = url;
+}
+
+export function parseDjangoError(error: unknown): string {
+  if (!axios.isAxiosError(error)) return 'An unknown error occurred';
+  const data = (error as AxiosError).response?.data;
+  if (typeof data === 'object' && data !== null) {
+    const obj = data as Record<string, unknown>;
+    if (typeof obj['detail'] === 'string') return obj['detail'];
+    for (const val of Object.values(obj)) {
+      if (Array.isArray(val) && val.length > 0) return String(val[0]);
+      if (typeof val === 'string') return val;
+    }
+  }
+  if (Array.isArray(data) && data.length > 0) return String(data[0]);
+  return 'An unknown error occurred';
+}
+
+export const api = {
+  auth: {
+    login: (username: string, password: string) =>
+      apiClient.post<{ token: string }>('/api/auth/login/', { username, password }),
+  },
+
+  users: {
+    me: () => apiClient.get<User>('/api/users/me/'),
+    get: (id: string) => apiClient.get<User>(`/api/users/${id}/`),
+    update: (id: string, data: Partial<User>) => apiClient.put<User>(`/api/users/${id}/`, data),
+    delete: (id: string) => apiClient.delete(`/api/users/${id}/`),
+    uploadProfilePicture: (formData: FormData) =>
+      apiClient.post('/api/users/me/profile-picture/', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      }),
+  },
+
+  boards: {
+    list: () => apiClient.get<Board[]>('/api/boards/'),
+    get: (id: string) => apiClient.get<Board>(`/api/boards/${id}/`),
+    create: (data: Partial<Board>) => apiClient.post<Board>('/api/boards/', data),
+    update: (id: string, data: Partial<Board>) =>
+      apiClient.put<Board>(`/api/boards/${id}/`, data),
+  },
+
+  expenses: {
+    list: (boardId: string) =>
+      apiClient.get<Expense[]>(`/api/boards/${boardId}/expenses/`),
+    get: (id: string) => apiClient.get<Expense>(`/api/expenses/${id}/`),
+    create: (boardId: string, data: CreateExpensePayload) =>
+      apiClient.post<Expense>(`/api/boards/${boardId}/expenses/`, data),
+    update: (id: string, data: CreateExpensePayload) =>
+      apiClient.put<Expense>(`/api/expenses/${id}/`, data),
+    delete: (id: string) => apiClient.delete(`/api/expenses/${id}/`),
+  },
+};

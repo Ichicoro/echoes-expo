@@ -1,14 +1,16 @@
 {
   "expo": {
-    "name": "echoes-expo",
-    "slug": "echoes-expo",
+    "name": "echoes",
+    "slug": "echoes",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "echoesexpo",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "sh.zelda.echoesexpo",
+      "appleTeamId": "ZK989FQ3CP"
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +19,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "sh.zelda.echoesexpo"
     },
     "web": {
       "output": "static",
@@ -31,6 +34,15 @@
           "backgroundColor": "#208AEF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      "expo-ios-scene-lifecycle-plugin",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "node_modules/@expo-google-fonts/fraunces/500Medium/Fraunces_500Medium.ttf"
+          ]
         }
       ]
     ],
