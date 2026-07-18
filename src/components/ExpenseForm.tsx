@@ -1,4 +1,5 @@
 import { useToast } from '@/components/Toast';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { HeaderButton } from '@/components/ui/HeaderButton';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
@@ -264,7 +265,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
           <SegmentedRow
             trailing={
               <TextInput
-                className="text-base text-foreground min-w-[200px] text-right"
+                className="text-foreground min-w-[200px] text-right"
                 placeholder="Description"
                 placeholderTextColor="#999"
                 value={description}
@@ -274,16 +275,16 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
               />
             }
           >
-            <Text className="text-base text-foreground">Name</Text>
+            <Text className="text-foreground">Name</Text>
           </SegmentedRow>
 
           <SegmentedRow
             trailing={
-              <View className="w-full flex-row items-center gap-1">
-                <Text className="text-sm font-bold text-accent-500">{CURRENCY_SYMBOL}</Text>
+              <View className="flex-row items-center gap-1 font-basteleur-bold">
+                <Text className="text-sm font-bold text-gray-500 dark:text-gray-500 font-basteleur-bold">{CURRENCY_SYMBOL}</Text>
                 <TextInput
-                  
-                  className="flex-1 text-foreground min-w-[80px] text-right"
+                  className="text-foreground-secondary text-right font-basteleur-bold"
+                  style={{ minWidth: 50 }}
                   placeholder="0.00"
                   placeholderTextColor="#999"
                   value={amountText}
@@ -293,7 +294,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
               </View>
             }
           >
-            <Text className="text-base text-foreground">Amount</Text>
+            <Text className="text-foreground">Amount</Text>
           </SegmentedRow>
 
           {/* Date */}
@@ -301,14 +302,14 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
             onPress={() => setShowDatePicker(true)}
             trailing={
               <View className="flex-row items-center gap-2">
-                <Text className="text-base text-zinc-500 dark:text-zinc-400">
+                <Text className="text-zinc-500 dark:text-zinc-400">
                   {format(selectedDate, 'EEE, MMM d, yyyy')}
                 </Text>
                 <Chevron />
               </View>
             }
           >
-            <Text className="text-base text-foreground">Date</Text>
+            <Text className="text-foreground">Date</Text>
           </SegmentedRow>
           {showDatePicker && Platform.OS === 'android' && (
             <DateTimePicker
@@ -329,14 +330,14 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
             onPress={() => setShowCategoryPicker(true)}
             trailing={
               <View className="flex-row items-center gap-2">
-                <Text className="text-base text-zinc-500 dark:text-zinc-400">
+                <Text className="text-foreground-secondary">
                   {selectedCategory ? `${selectedCategory.emoji} ${selectedCategory.name}` : 'None'}
                 </Text>
                 <Chevron />
               </View>
             }
           >
-            <Text className="text-base text-foreground">Category</Text>
+            <Text className="text-foreground">Category</Text>
           </SegmentedRow>
 
           {/* Paid by */}
@@ -345,14 +346,14 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
               onPress={() => setShowPayerPicker(true)}
               trailing={
                 <View className="flex-row items-center gap-2">
-                  <Text className="text-base text-zinc-500 dark:text-zinc-400">
+                  <Text className="text-foreground-secondary">
                     {selectedPayer ? userName(selectedPayer) : 'Select'}
                   </Text>
                   <Chevron />
                 </View>
               }
             >
-              <Text className="text-base text-foreground">Paid by</Text>
+              <Text className="text-foreground">Paid by</Text>
             </SegmentedRow>
           )}
         </SegmentedList>
@@ -392,12 +393,12 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         {/* Delete (edit mode) */}
         {expense && (
           <>
-            <Text className="text-xs text-zinc-400 text-center mb-3">
+            <Text className="text-xs text-foreground-secondary text-center mb-3">
               Created {format(new Date(expense.created_at), 'MMM d, yyyy HH:mm')}
             </Text>
             <SegmentedList className="mt-3">
               <SegmentedRow onPress={handleDelete} destructive centerContent>
-                <Text className="text-base text-red-500 font-medium">Delete Expense</Text>
+                <Text className="text-red-500 font-medium">Delete Expense</Text>
               </SegmentedRow>
             </SegmentedList>
           </>
@@ -444,12 +445,15 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
             showsVerticalScrollIndicator={false}
           >
             <SectionTitle first>Category</SectionTitle>
-            <SegmentedList className="">
+            <SegmentedList>
               <SegmentedRow
                 onPress={() => { setSelectedCategory(null); setShowCategoryPicker(false); }}
                 trailing={!selectedCategory ? <Text className="text-accent-500">✓</Text> : null}
               >
-                <Text className="text-base text-foreground">None</Text>
+                <View className="flex-row items-center gap-2">
+                  <CategoryIcon category={undefined} size={32} />
+                  <Text className="text-foreground">None</Text>
+                  </View>
               </SegmentedRow>
               {categories.map((cat) => (
                 <SegmentedRow
@@ -457,9 +461,10 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                   onPress={() => { setSelectedCategory(cat); setShowCategoryPicker(false); }}
                   trailing={selectedCategory?.id === cat.id ? <Text className="text-accent-500">✓</Text> : null}
                 >
-                  <Text className="text-base text-foreground">
-                    {cat.emoji} {cat.name}
-                  </Text>
+                  <View className="flex-row items-center gap-2">
+                    <CategoryIcon category={cat} size={32} />
+                    <Text className="text-foreground">{cat.name}</Text>
+                  </View>
                 </SegmentedRow>
               ))}
             </SegmentedList>
@@ -479,7 +484,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
             showsVerticalScrollIndicator={false}
           >
             <SectionTitle first>Paid by</SectionTitle>
-            <SegmentedList className="">
+            <SegmentedList>
               {members.map((user) => (
                 <SegmentedRow
                   key={user.id}
@@ -488,7 +493,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 >
                   <View className="flex-row items-center gap-3">
                     <UserAvatar user={user} size={32} />
-                    <Text className="text-base text-foreground">{userName(user)}</Text>
+                    <Text className="text-foreground">{userName(user)}</Text>
                   </View>
                 </SegmentedRow>
               ))}
@@ -521,39 +526,43 @@ function ParticipantRow({
   return (
     <SegmentedRow
       leading={
-        <View className="flex-row items-center gap-3">
-          <Pressable
-            onPress={onToggle}
-            className={`w-5 h-5 rounded-full border-2 items-center justify-center ${
-              participant.isActive
-                ? 'bg-accent-500 border-accent-500'
-                : 'border-zinc-400'
-            }`}
-          >
-            {participant.isActive && (
-              <Text className="text-white text-xs font-bold">✓</Text>
-            )}
-          </Pressable>
-          <Text
-            className={`text-base ${
-              participant.isActive
-                ? 'text-foreground'
-                : 'text-zinc-400'
-            }`}
-          >
-            {displayName}
-          </Text>
-        </View>
+        <Pressable onPress={onToggle} className="flex-1">
+          <View className="flex-row items-center gap-3">
+            <View
+              className={`transition-colors w-5 h-5 rounded-full border-2 items-center justify-center ${
+                participant.isActive
+                  ? 'bg-accent-500 border-accent-500'
+                  : 'border-zinc-400'
+              }`}
+            >
+              {participant.isActive && (
+                <Text className="text-white text-xs font-bold">✓</Text>
+              )}
+            </View>
+            <Text
+              className={`${
+                participant.isActive
+                  ? 'text-foreground'
+                  : 'text-zinc-400'
+              }`}
+            >
+              {displayName}
+            </Text>
+          </View>
+        </Pressable>
       }
       trailing={
-        <TextInput
-          className="text-base text-zinc-500 dark:text-zinc-400 w-24 text-right"
-          value={valueText}
-          onChangeText={onValueChange}
-          keyboardType="decimal-pad"
-          editable={splitType !== 'equal' && participant.isActive}
-          selectTextOnFocus
-        />
+        <View className="flex-row items-center gap-1 font-basteleur-bold">
+          {splitType !== "percentage" && <Text className="text-sm font-bold text-gray-500 dark:text-gray-500 font-basteleur-bold">{CURRENCY_SYMBOL}</Text>}
+          <TextInput
+            className="text-foreground-secondary font-basteleur-bold text-right min-w-[55px]"
+            value={valueText}
+            onChangeText={onValueChange}
+            keyboardType="decimal-pad"
+            editable={splitType !== 'equal' && participant.isActive}
+            selectTextOnFocus
+          />
+        </View>
       }
     />
   );

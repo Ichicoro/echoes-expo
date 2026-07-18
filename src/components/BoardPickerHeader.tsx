@@ -18,7 +18,7 @@ export function BoardPickerHeader({ title }: BoardPickerHeaderProps) {
   return (
     <>
       <Pressable onPress={() => setVisible(true)} hitSlop={8} className="items-center">
-        <Text className="text-xl font-semibold text-foreground">{title}</Text>
+        <Text className="text-xl font-semibold text-foreground font-basteleur-bold">{title}</Text>
         {currentBoard && (
           <View className="flex-row items-center gap-1">
             <Text className="text-xs text-accent-600 dark:text-accent-400">{currentBoard.name}</Text>

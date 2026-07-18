@@ -82,25 +82,25 @@ export default function UserSettingsScreen() {
         {/* Info */}
         <SegmentedList className="mb-6">
           <SegmentedRow
-            leading={<Text className="text-base text-foreground">Username</Text>}
+            leading={<Text className="text-foreground">Username</Text>}
             trailing={
-              <Text className="text-base text-zinc-500 dark:text-zinc-400">
+              <Text className="text-zinc-500 dark:text-zinc-400">
                 {currentUser?.username ?? '—'}
               </Text>
             }
           />
           <SegmentedRow
-            leading={<Text className="text-base text-foreground">Email</Text>}
+            leading={<Text className="text-foreground">Email</Text>}
             trailing={
-              <Text className="text-base text-zinc-500 dark:text-zinc-400" numberOfLines={1}>
+              <Text className="text-zinc-500 dark:text-zinc-400" numberOfLines={1}>
                 {currentUser?.email ?? '—'}
               </Text>
             }
           />
           <SegmentedRow
-            leading={<Text className="text-base text-foreground">Name</Text>}
+            leading={<Text className="text-foreground">Name</Text>}
             trailing={
-              <Text className="text-base text-zinc-500 dark:text-zinc-400">
+              <Text className="text-zinc-500 dark:text-zinc-400">
                 {currentUser ? userName(currentUser) : '—'}
               </Text>
             }
@@ -109,7 +109,7 @@ export default function UserSettingsScreen() {
 
         <SegmentedList>
           <SegmentedRow onPress={handleLogout} destructive>
-            <Text className="text-base text-red-500 font-medium">Sign Out</Text>
+            <Text className="text-red-500 font-medium">Sign Out</Text>
           </SegmentedRow>
         </SegmentedList>
       </ScrollView>

@@ -14,14 +14,14 @@ export function MoneyText({ amount, size = 'md', className }: MoneyTextProps) {
   return (
     <View className={`flex-row items-baseline gap-0.5 ${className ?? ''}`}>
       <Text
-        style={{ fontSize: symbolSize, fontWeight: '700' }}
-        className="text-accent-400 dark:text-accent-600"
+        style={{ fontSize: symbolSize }}
+        className="text-gray-500 dark:text-gray-500 font-basteleur-bold"
       >
         {CURRENCY_SYMBOL}
       </Text>
       <Text
-        style={{ fontSize: amountSize, fontWeight: '700' }}
-        className="text-accent dark:text-accent-400"
+        style={{ fontSize: amountSize }}
+        className="text-gray-800 dark:text-gray-200 font-basteleur-bold"
       >
         {amount.toFixed(2)}
       </Text>

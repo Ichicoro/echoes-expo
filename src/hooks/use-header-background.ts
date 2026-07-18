@@ -1,4 +1,5 @@
 import { useTheme } from '@/hooks/use-theme';
+import { NativeStackNavigationOptions } from 'expo-router';
 import { Platform } from 'react-native';
 
 /**
@@ -9,7 +10,14 @@ import { Platform } from 'react-native';
  * into `headerStyle` on every `headerTransparent` screen to give Android a
  * solid backdrop instead. Change the color here to change it everywhere.
  */
-export function useHeaderBackground() {
+export function useHeaderGlobalStyle() {
   const theme = useTheme();
-  return Platform.OS === 'android' ? { backgroundColor: theme.background } : undefined;
+  const shared: NativeStackNavigationOptions = {
+    headerTitleStyle: {
+      fontFamily: "Basteleur-Bold",
+    }
+  }
+  return Platform.OS === 'android' ? { backgroundColor: theme.background, ...shared } : {
+...shared,
+  };
 }

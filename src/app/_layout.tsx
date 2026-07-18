@@ -1,7 +1,7 @@
 import '@/global.css';
 
 import { ToastProvider } from '@/components/Toast';
-import { useHeaderBackground } from '@/hooks/use-header-background';
+import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useAuthStore } from '@/store/auth';
 import { useSettingsStore } from '@/store/settings';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
@@ -20,7 +20,7 @@ export default function RootLayout() {
   const loadSettings = useSettingsStore((s) => s.load);
   const themeMode = useSettingsStore((s) => s.themeMode);
   const systemScheme = useColorScheme();
-  const headerStyle = useHeaderBackground();
+  const headerStyle = useHeaderGlobalStyle();
 
   useEffect(() => {
     Promise.all([init(), loadSettings()]).finally(() => {
@@ -55,10 +55,7 @@ export default function RootLayout() {
                   headerTransparent: true,
                   headerBlurEffect: undefined,
                   headerShadowVisible: true,
-                  headerStyle,
-                  headerTitleStyle: {
-                    fontFamily: "Fraunces",
-                  }
+                  ...headerStyle,
                 }}
               />
               <Stack.Screen
@@ -69,7 +66,7 @@ export default function RootLayout() {
                   headerTransparent: true,
                   headerBlurEffect: undefined,
                   headerShadowVisible: true,
-                  headerStyle,
+                  ...headerStyle,
                 }}
               />
             </Stack>

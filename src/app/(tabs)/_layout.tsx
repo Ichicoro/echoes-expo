@@ -17,13 +17,14 @@ export default function TabsLayout() {
   return (
     <NativeTabs
       tintColor={theme.accent}
+      labelStyle={{ fontFamily: "Basteleur-Bold" }}
       backgroundColor={theme.background}
       indicatorColor={`${theme.accent}33`}
       rippleColor={`${theme.accent}22`}
       unstable_nativeProps={{
         ios: {
           tabBarTintColor: "red",
-        }
+        },
       }}
     >
       <NativeTabs.Trigger name="(expenses)">

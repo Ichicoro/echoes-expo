@@ -1,12 +1,12 @@
-import { useHeaderBackground } from '@/hooks/use-header-background';
+import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { Stack } from 'expo-router/stack';
 
 export default function ExpensesStack() {
-  const headerStyle = useHeaderBackground();
+  const headerStyle = useHeaderGlobalStyle();
 
   return (
-    <Stack screenOptions={{ headerTransparent: true, headerShadowVisible: false, headerBackButtonDisplayMode: "minimal",headerStyle }}>
-      <Stack.Screen name="index" />
+    <Stack screenOptions={{ headerTransparent: true, headerShadowVisible: false, headerBackButtonDisplayMode: "minimal", ...headerStyle }}>
+      <Stack.Screen name="index" options={{ ...headerStyle }} />
     </Stack>
   );
 }

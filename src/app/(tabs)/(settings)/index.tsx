@@ -2,6 +2,7 @@ import { useToast } from '@/components/Toast';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { ANDROID_HEADER_HEIGHT } from '@/constants/app';
+import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { useBoardStore } from '@/store/board';
 import { useSettingsStore } from '@/store/settings';
@@ -36,14 +37,12 @@ export default function SettingsScreen() {
   const setOledDarkMode = useSettingsStore((s) => s.setOledDarkMode);
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const headerStyle = useHeaderGlobalStyle();
   const headerHeight = insets.top + ANDROID_HEADER_HEIGHT;
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Settings', headerTitleStyle: {
-        // fontWeight: 700
-        fontSize: 18,
-      } }} />
+      <Stack.Screen options={{ title: 'Settings', ...headerStyle }} />
       <ScrollView
         className="flex-1 bg-background"
         contentInsetAdjustmentBehavior="automatic"
@@ -60,7 +59,7 @@ export default function SettingsScreen() {
             leading={
               <View className="flex-row items-center gap-3">
                 <UserAvatar user={currentUser} size={32} />
-                <Text className="text-base text-foreground">
+                <Text className="text-foreground">
                   {currentUser ? userName(currentUser) : 'Loading…'}
                 </Text>
               </View>
@@ -73,7 +72,7 @@ export default function SettingsScreen() {
         <SectionTitle>Appearance</SectionTitle>
         <SegmentedList className="mb-1">
           <SegmentedRow
-            leading={<Text className="text-base text-foreground">Theme</Text>}
+            leading={<Text className="text-foreground">Theme</Text>}
             trailing={
               <MenuView
                 onPressAction={(e) => setThemeMode(e.nativeEvent.event as ThemeMode)}
@@ -93,13 +92,14 @@ export default function SettingsScreen() {
           />
           <SegmentedRow
             leading={
-              <Text className="text-base text-foreground">OLED Dark Mode</Text>
+              <Text className="text-foreground">OLED Dark Mode</Text>
             }
             trailing={
               <Switch
                 value={oledDarkMode}
                 onValueChange={setOledDarkMode}
                 trackColor={{ true: theme.accent }}
+                // style={{ transform: [{ scale: 0.85 }] }}
               />
             }
           />
@@ -110,20 +110,20 @@ export default function SettingsScreen() {
             <SectionTitle>Active Board</SectionTitle>
             <SegmentedList>
               <SegmentedRow
-                leading={<Text className="text-base text-foreground">Name</Text>}
+                leading={<Text className="text-foreground">Name</Text>}
                 trailing={
-                  <Text className="text-base text-zinc-500 dark:text-zinc-400">
+                  <Text className="text-foreground-secondary">
                     {currentBoard.name}
                   </Text>
                 }
               />
               <SegmentedRow
                 leading={
-                  <Text className="text-base text-foreground">Description</Text>
+                  <Text className="text-foreground">Description</Text>
                 }
                 trailing={
                   <Text
-                    className="text-base text-zinc-500 dark:text-zinc-400 max-w-[160px]"
+                    className="text-foreground-secondary max-w-[160px]"
                     numberOfLines={1}
                   >
                     {currentBoard.description ?? 'n/a'}
@@ -132,17 +132,17 @@ export default function SettingsScreen() {
               />
               <SegmentedRow
                 leading={
-                  <Text className="text-base text-foreground">Members</Text>
+                  <Text className="text-foreground">Members</Text>
                 }
                 trailing={
-                  <Text className="text-base text-zinc-500 dark:text-zinc-400">
+                  <Text className="text-foreground-secondary">
                     {currentBoard.users.length}
                   </Text>
                 }
               />
               <SegmentedRow
                 leading={
-                  <Text className="text-base text-foreground">Invite Users</Text>
+                  <Text className="text-foreground">Invite Users</Text>
                 }
                 trailing={<Chevron />}
                 onPress={() => showToast('Coming soon!', 'warning')}

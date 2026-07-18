@@ -47,13 +47,13 @@ export default function LoginScreen() {
         <Text className="text-4xl font-bold text-foreground text-center mb-2">
           {APP_NAME}
         </Text>
-        <Text className="text-base text-zinc-500 dark:text-zinc-400 text-center mb-10">
+        <Text className="text-zinc-500 dark:text-zinc-400 text-center mb-10">
           Shared expenses, simplified.
         </Text>
 
         <View className="gap-3">
           <TextInput
-            className="bg-background-element text-foreground rounded-xl px-4 py-3.5 text-base"
+            className="bg-background-element text-foreground rounded-xl px-4 py-3.5"
             placeholder="Username"
             placeholderTextColor="#999"
             value={username}
@@ -63,7 +63,7 @@ export default function LoginScreen() {
             returnKeyType="next"
           />
           <TextInput
-            className="bg-background-element text-foreground rounded-xl px-4 py-3.5 text-base"
+            className="bg-background-element text-foreground rounded-xl px-4 py-3.5"
             placeholder="Password"
             placeholderTextColor="#999"
             value={password}
@@ -72,7 +72,7 @@ export default function LoginScreen() {
             returnKeyType="next"
           />
           <TextInput
-            className="bg-background-element text-foreground rounded-xl px-4 py-3.5 text-base"
+            className="bg-background-element text-foreground rounded-xl px-4 py-3.5"
             placeholder={`Server URL (default: ${DEFAULT_BASE_URL})`}
             placeholderTextColor="#999"
             value={baseUrl}
@@ -101,7 +101,7 @@ export default function LoginScreen() {
           {isLoading ? (
             <ActivityIndicator color="#fff" />
           ) : (
-            <Text className="text-white text-base font-semibold">Sign In</Text>
+            <Text className="text-white font-semibold">Sign In</Text>
           )}
         </Pressable>
       </ScrollView>

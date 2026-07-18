@@ -56,7 +56,7 @@ export function SegmentedRow({
         <View className="flex-1 flex-row items-center">
           {typeof leading === 'string' ? (
             <Text
-              className={`text-base ${
+              className={`${
                 destructive ? 'text-red-500 dark:text-red-400' : 'text-foreground'
               }`}
             >

@@ -22,13 +22,13 @@ export function BoardPicker({ visible, onClose }: BoardPickerProps) {
           showsVerticalScrollIndicator={false}
         >
           <SectionTitle first>Select board</SectionTitle>
-          <SegmentedList className="">
+          <SegmentedList>
             {boards.map((board) => (
               <SegmentedRow
                 key={board.id}
                 leading={
                   <View>
-                    <Text className="text-base font-medium text-foreground">
+                    <Text className="font-medium text-foreground">
                       {board.name}
                     </Text>
                     {board.description ? (

@@ -1,5 +1,6 @@
 import { BoardPickerHeader } from '@/components/BoardPickerHeader';
 import { useToast } from '@/components/Toast';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { HeaderButton } from '@/components/ui/HeaderButton';
 import { MoneyText } from '@/components/ui/MoneyText';
 import { ANDROID_HEADER_HEIGHT } from '@/constants/app';
@@ -189,7 +190,7 @@ export default function ExpensesScreen() {
           }
           ListEmptyComponent={
             <View className="flex-1 items-center justify-center py-24">
-              <Text className="text-zinc-400 text-base text-center">
+              <Text className="text-zinc-400 text-center">
                 No expenses yet.{'\n'}Tap + to add your first one!
               </Text>
             </View>
@@ -252,21 +253,18 @@ export default function ExpensesScreen() {
                     })}
                   >
                     <View className="flex-row items-center px-4 py-3 bg-background-element">
-                      <View
-                        className="w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-700 items-center justify-center mr-3"
-                        style={{ opacity: expense.category ? 1 : 0.5 }}
-                      >
-                        <Text style={{ fontSize: 20 }}>{expense.category?.emoji ?? '💰'}</Text>
+                      <View className="mr-3">
+                        <CategoryIcon category={expense.category} />
                       </View>
 
                       <View className="flex-1">
                         <Text
-                          className="text-base font-medium text-foreground"
+                          className="font-medium text-foreground"
                           numberOfLines={1}
                         >
                           {expense.description ?? '???'}
                         </Text>
-                        <Text className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                        <Text className="text-xs text-foreground-secondary mt-0.5">
                           by {expense.payer.first_name ?? expense.payer.username}
                         </Text>
                       </View>
