@@ -20,6 +20,28 @@ export function setApiBaseUrl(url: string) {
   apiClient.defaults.baseURL = url;
 }
 
+interface PaginatedResponse<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
+// DRF paginates list endpoints; walk `next` until exhausted so callers can
+// keep treating these as plain arrays instead of dealing with pages.
+async function getAllPages<T>(url: string): Promise<T[]> {
+  const results: T[] = [];
+  let nextUrl: string | null = url;
+  while (nextUrl) {
+    const response: { data: PaginatedResponse<T> } = await apiClient.get<PaginatedResponse<T>>(
+      nextUrl,
+    );
+    results.push(...response.data.results);
+    nextUrl = response.data.next;
+  }
+  return results;
+}
+
 export function parseDjangoError(error: unknown): string {
   if (!axios.isAxiosError(error)) return 'An unknown error occurred';
   const data = (error as AxiosError).response?.data;
@@ -53,7 +75,7 @@ export const api = {
   },
 
   boards: {
-    list: () => apiClient.get<Board[]>('/api/boards/'),
+    list: async () => ({ data: await getAllPages<Board>('/api/boards/') }),
     get: (id: string) => apiClient.get<Board>(`/api/boards/${id}/`),
     create: (data: Partial<Board>) => apiClient.post<Board>('/api/boards/', data),
     update: (id: string, data: Partial<Board>) =>
@@ -61,8 +83,9 @@ export const api = {
   },
 
   expenses: {
-    list: (boardId: string) =>
-      apiClient.get<Expense[]>(`/api/boards/${boardId}/expenses/`),
+    list: async (boardId: string) => ({
+      data: await getAllPages<Expense>(`/api/boards/${boardId}/expenses/`),
+    }),
     get: (id: string) => apiClient.get<Expense>(`/api/expenses/${id}/`),
     create: (boardId: string, data: CreateExpensePayload) =>
       apiClient.post<Expense>(`/api/boards/${boardId}/expenses/`, data),

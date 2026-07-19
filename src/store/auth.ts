@@ -1,8 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
+import { router } from 'expo-router';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
-import { api, setApiBaseUrl, setApiToken } from '@/lib/api';
+import { apiClient, api, setApiBaseUrl, setApiToken } from '@/lib/api';
 import { DEFAULT_BASE_URL } from '@/constants/app';
 
 const TOKEN_KEY = 'auth_token';
@@ -12,6 +13,11 @@ interface AuthState {
   token: string | null;
   initialized: boolean;
   baseUrl: string;
+  // Set when reading stored credentials on startup fails (corrupt storage,
+  // OS keychain access denied, etc). The user is dropped to the login
+  // screen either way, but the UI can use this to explain why instead of
+  // it looking like a random logout.
+  initError: string | null;
 }
 
 interface AuthActions {
@@ -25,6 +31,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     token: null,
     initialized: false,
     baseUrl: DEFAULT_BASE_URL,
+    initError: null,
 
     init: async () => {
       try {
@@ -40,8 +47,12 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           s.baseUrl = resolvedUrl;
           s.initialized = true;
         });
-      } catch {
-        set((s) => { s.initialized = true; });
+      } catch (err) {
+        console.warn('[auth] failed to restore session from storage', err);
+        set((s) => {
+          s.initialized = true;
+          s.initError = 'Could not restore your previous session. Please log in again.';
+        });
       }
     },
 
@@ -54,7 +65,10 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       const { data } = await api.auth.login(username, password);
       setApiToken(data.token);
       await SecureStore.setItemAsync(TOKEN_KEY, data.token);
-      set((s) => { s.token = data.token; });
+      set((s) => {
+        s.token = data.token;
+        s.initError = null;
+      });
     },
 
     logout: async () => {
@@ -63,4 +77,23 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       set((s) => { s.token = null; });
     },
   })),
+);
+
+// A 401 from any authenticated request means the token is invalid/expired
+// server-side. Without this, every screen has to notice and handle that
+// individually; instead, drop the user straight back to login.
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const url: string | undefined = error?.config?.url;
+    const isLoginRequest = typeof url === 'string' && url.includes('/api/auth/login/');
+    if (status === 401 && !isLoginRequest) {
+      const { token, logout } = useAuthStore.getState();
+      if (token) {
+        logout().finally(() => router.replace('/login'));
+      }
+    }
+    return Promise.reject(error);
+  },
 );

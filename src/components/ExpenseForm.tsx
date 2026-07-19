@@ -106,7 +106,11 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   const [isLoading, setIsLoading] = useState(false);
 
   const amount = parseFloat(amountText) || 0;
-  const isValid = description.trim().length > 0 && amount > 0;
+  // Hard requirement: nothing to save without these. Amount is intentionally
+  // NOT included — an invalid amount is flagged (red) and gated behind a
+  // confirmation instead of silently disabling Save.
+  const isValid = description.trim().length > 0;
+  const amountInvalid = !(amount > 0);
 
   const recalcSplits = useCallback(
     (parts: Participant[], type: SplitTypeEnum, total: number) => {
@@ -155,8 +159,51 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     );
   }
 
-  async function handleSubmit() {
+  function validateSplits(): string | null {
+    const active = participants.filter((p) => p.isActive);
+    if (active.length === 0) return 'Select at least one person to split with.';
+    if (splitType === 'percentage') {
+      const total = active.reduce((sum, p) => sum + p.percentage, 0);
+      if (Math.abs(total - 100) > 0.5) {
+        return `Splits must add up to 100% (currently ${total.toFixed(1)}%).`;
+      }
+    } else if (splitType === 'amount') {
+      const total = active.reduce((sum, p) => sum + p.amount, 0);
+      if (Math.abs(total - amount) > 0.01) {
+        return `Splits must add up to ${CURRENCY_SYMBOL}${amount.toFixed(2)} (currently ${CURRENCY_SYMBOL}${total.toFixed(2)}).`;
+      }
+    }
+    return null;
+  }
+
+  function collectWarnings(): string[] {
+    const warnings: string[] = [];
+    if (amountInvalid) warnings.push('Amount is 0 or invalid.');
+    const splitError = validateSplits();
+    if (splitError) warnings.push(splitError);
+    return warnings;
+  }
+
+  function handleSubmit() {
     if (!isValid || !currentBoard) return;
+    const warnings = collectWarnings();
+    if (warnings.length === 0) {
+      submitExpense();
+      return;
+    }
+    haptics.error();
+    Alert.alert(
+      'Save anyway?',
+      warnings.join('\n'),
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Save Anyway', style: 'destructive', onPress: () => submitExpense() },
+      ],
+    );
+  }
+
+  async function submitExpense() {
+    if (!currentBoard) return;
     setIsLoading(true);
     haptics.medium();
     try {
@@ -281,9 +328,13 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
           <SegmentedRow
             trailing={
               <View className="flex-row items-center gap-1 font-basteleur-bold">
-                <Text className="text-sm font-bold text-gray-500 dark:text-gray-500 font-basteleur-bold">{CURRENCY_SYMBOL}</Text>
+                <Text
+                  className={`text-sm font-bold font-basteleur-bold ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-gray-500 dark:text-gray-500'}`}
+                >
+                  {CURRENCY_SYMBOL}
+                </Text>
                 <TextInput
-                  className="text-foreground-secondary text-right font-basteleur-bold"
+                  className={`text-right font-basteleur-bold ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-foreground-secondary'}`}
                   style={{ minWidth: 50 }}
                   placeholder="0.00"
                   placeholderTextColor="#999"
