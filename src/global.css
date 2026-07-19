@@ -23,6 +23,7 @@
       ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
     --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
     --font-serif: Georgia, 'Times New Roman', serif;
+    --font-space-grotesk: 'Space Grotesk';
   }
 }
 
@@ -54,3 +55,9 @@
     --font-rounded: ui-rounded;
   }
 }
+
+/* @layer utilities {
+  .font-platypi {
+    transform: translateY(-1.5px) !important;
+  }
+} */

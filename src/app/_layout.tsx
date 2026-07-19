@@ -46,9 +46,43 @@ export default function RootLayout() {
             } }}>
               <Stack.Screen name="index" />
               <Stack.Screen name="login" />
+              <Stack.Screen name="join" />
               <Stack.Screen name="(tabs)" />
               <Stack.Screen
                 name="add-expense"
+                options={{
+                  presentation: 'modal',
+                  headerShown: true,
+                  headerTransparent: true,
+                  headerBlurEffect: undefined,
+                  headerShadowVisible: true,
+                  ...headerStyle,
+                }}
+              />
+              <Stack.Screen
+                name="create-board"
+                options={{
+                  presentation: 'modal',
+                  headerShown: true,
+                  headerTransparent: true,
+                  headerBlurEffect: undefined,
+                  headerShadowVisible: true,
+                  ...headerStyle,
+                }}
+              />
+              <Stack.Screen
+                name="board-invite"
+                options={{
+                  presentation: 'modal',
+                  headerShown: true,
+                  headerTransparent: true,
+                  headerBlurEffect: undefined,
+                  headerShadowVisible: true,
+                  ...headerStyle,
+                }}
+              />
+              <Stack.Screen
+                name="join-board"
                 options={{
                   presentation: 'modal',
                   headerShown: true,

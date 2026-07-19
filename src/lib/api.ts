@@ -80,6 +80,8 @@ export const api = {
     create: (data: Partial<Board>) => apiClient.post<Board>('/api/boards/', data),
     update: (id: string, data: Partial<Board>) =>
       apiClient.put<Board>(`/api/boards/${id}/`, data),
+    join: (code: string) => apiClient.post<Board>('/api/boards/join/', { code }),
+    resetJoinCode: (id: string) => apiClient.post<Board>(`/api/boards/${id}/reset-code/`),
   },
 
   expenses: {

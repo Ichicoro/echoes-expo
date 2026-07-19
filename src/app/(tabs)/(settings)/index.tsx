@@ -1,4 +1,3 @@
-import { useToast } from '@/components/Toast';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { ANDROID_HEADER_HEIGHT } from '@/constants/app';
@@ -12,7 +11,7 @@ import { userName } from '@/types';
 import { Icon } from '@expo/ui';
 import { MenuView } from '@expo/ui/community/menu';
 import { router, Stack } from 'expo-router';
-import { Platform, Switch } from 'react-native';
+import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type ThemeMode = 'system' | 'light' | 'dark';
@@ -28,7 +27,6 @@ const selectionIcon = Icon.select({
 })
 
 export default function SettingsScreen() {
-  const { show: showToast } = useToast();
   const currentUser = useUserStore((s) => s.currentUser);
   const currentBoard = useBoardStore((s) => s.currentBoard);
   const themeMode = useSettingsStore((s) => s.themeMode);
@@ -90,7 +88,7 @@ export default function SettingsScreen() {
               </MenuView>
             }
           />
-          <SegmentedRow
+          {/* <SegmentedRow
             leading={
               <Text className="text-foreground">OLED Dark Mode</Text>
             }
@@ -102,7 +100,7 @@ export default function SettingsScreen() {
                 // style={{ transform: [{ scale: 0.85 }] }}
               />
             }
-          />
+          /> */}
         </SegmentedList>
 
         {currentBoard && (
@@ -145,7 +143,7 @@ export default function SettingsScreen() {
                   <Text className="text-foreground">Invite Users</Text>
                 }
                 trailing={<Chevron />}
-                onPress={() => showToast('Coming soon!', 'warning')}
+                onPress={() => router.push('/board-invite' as never)}
               />
             </SegmentedList>
           </>

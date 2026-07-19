@@ -1,7 +1,6 @@
 import { useToast } from '@/components/Toast';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { HeaderButton } from '@/components/ui/HeaderButton';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { ANDROID_HEADER_HEIGHT, CURRENCY_SYMBOL } from '@/constants/app';
 import { useTheme } from '@/hooks/use-theme';
@@ -22,11 +21,16 @@ import { userName } from '@/types';
 import BottomSheet, { BottomSheetView } from '@expo/ui/community/bottom-sheet';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { format } from 'date-fns';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useNavigation } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform } from 'react-native';
+import { ActivityIndicator, Alert, InputAccessoryView, Keyboard, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UserAvatar } from './ui/UserAvatar';
+
+import clsx from "clsx";
+import { Picker } from './ui/Picker';
 
 interface Participant {
   user: User;
@@ -69,6 +73,7 @@ function buildParticipants(board: Board, expense?: Expense): Participant[] {
     .map((u) => ({ user: u, isActive: true, amount: 0, percentage: 0 }))
     .sort((a, b) => a.user.username.localeCompare(b.user.username));
 }
+
 
 export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) {
   const navigation = useNavigation();
@@ -289,9 +294,10 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
           </HeaderButton>
         ),
     });
-  }, [navigation, expense, isValid, isLoading, description, amountText, selectedCategory, selectedPayer, selectedDate, splitType, participants]);
+  }, [navigation, expense, isValid, isLoading, description, amountText, selectedCategory, selectedPayer, selectedDate, splitType, participants, onCancel, handleSubmit]);
 
   return (
+    <View className="flex-1">
     <KeyboardAvoidingView
       className="flex-1"
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -334,14 +340,16 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                   {CURRENCY_SYMBOL}
                 </Text>
                 <TextInput
-                  className={`text-right font-basteleur-bold ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-foreground-secondary'}`}
+                  className={`text-right font-basteleur-bold ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-foreground'}`}
                   style={{ minWidth: 50 }}
                   placeholder="0.00"
                   placeholderTextColor="#999"
                   value={amountText}
                   onChangeText={(t) => setAmountText(sanitizeNumericInput(t))}
                   keyboardType="decimal-pad"
+                  inputAccessoryViewID={Platform.OS === 'ios' ? 'hide-keyboard-amount' : undefined}
                 />
+                <HideKeyboardAccessory nativeID="hide-keyboard-amount" />
               </View>
             }
           >
@@ -415,7 +423,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
             <SectionTitle>Split</SectionTitle>
             <SegmentedList className="mb-3">
               <SegmentedRow>
-                <SegmentedControl
+                <Picker
                   options={[
                     { label: 'Equal', value: 'equal' as SplitTypeEnum },
                     { label: 'Percent', value: 'percentage' as SplitTypeEnum },
@@ -504,7 +512,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 <View className="flex-row items-center gap-2">
                   <CategoryIcon category={undefined} size={32} />
                   <Text className="text-foreground">None</Text>
-                  </View>
+                </View>
               </SegmentedRow>
               {categories.map((cat) => (
                 <SegmentedRow
@@ -553,6 +561,49 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         </BottomSheetView>
       </BottomSheet>
     </KeyboardAvoidingView>
+      </View>
+  );
+}
+
+function HideKeyboardAccessory({ nativeID }: { nativeID: string }) {
+  const theme = useTheme();
+  if (Platform.OS !== 'ios') return null;
+  return (
+    <InputAccessoryView nativeID={nativeID} backgroundColor="transparent">
+      <View style={{ height: 56, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 }}>
+        {isLiquidGlassAvailable() ? (
+          <GlassView
+            glassEffectStyle="regular"
+            isInteractive
+            style={{ height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Pressable
+              onPress={() => Keyboard.dismiss()}
+              hitSlop={8}
+              className="flex-row items-center justify-center gap-2 px-4 py-2 rounded-full"
+            >
+              <SymbolView name={"chevron.down"} tintColor={theme.text} size={18} />
+              <Text className="text-foreground">Hide keyboard</Text>
+            </Pressable>
+          </GlassView>
+        ) : (
+          <Pressable
+            onPress={() => Keyboard.dismiss()}
+            hitSlop={8}
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 20,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: theme.backgroundElement,
+            }}
+          >
+            <SymbolView name={{ android: "keyboard_arrow_down" }} tintColor={theme.text} size={18} />
+          </Pressable>
+        )}
+      </View>
+    </InputAccessoryView>
   );
 }
 
@@ -604,15 +655,19 @@ function ParticipantRow({
       }
       trailing={
         <View className="flex-row items-center gap-1 font-basteleur-bold">
-          {splitType !== "percentage" && <Text className="text-sm font-bold text-gray-500 dark:text-gray-500 font-basteleur-bold">{CURRENCY_SYMBOL}</Text>}
+          {<Text className="text-sm font-bold text-gray-500 dark:text-gray-500 font-basteleur-bold">{splitType !== "percentage" ? CURRENCY_SYMBOL : "%"}</Text>}
           <TextInput
-            className="text-foreground-secondary font-basteleur-bold text-right min-w-[55px]"
+            className={clsx("text-foreground-secondary font-basteleur-bold text-right min-w-[55px]", {
+              "!text-foreground": splitType !== 'equal' && participant.isActive
+            })}
             value={valueText}
             onChangeText={onValueChange}
             keyboardType="decimal-pad"
+            inputAccessoryViewID={Platform.OS === 'ios' ? `hide-keyboard-${participant.user.id}` : undefined}
             editable={splitType !== 'equal' && participant.isActive}
             selectTextOnFocus
           />
+          <HideKeyboardAccessory nativeID={`hide-keyboard-${participant.user.id}`} />
         </View>
       }
     />

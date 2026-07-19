@@ -2,19 +2,19 @@ import { version } from 'expo/package.json';
 import { Image } from 'expo-image';
 import { useColorScheme, StyleSheet } from 'react-native';
 
-import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
 import { Spacing } from '@/constants/theme';
+import { Text } from '@/tw';
 
 export function WebBadge() {
   const scheme = useColorScheme();
 
   return (
     <ThemedView style={styles.container}>
-      <ThemedText type="code" themeColor="textSecondary" style={styles.versionText}>
+      <Text type="code" themeColor="textSecondary" style={styles.versionText}>
         v{version}
-      </ThemedText>
+      </Text>
       <Image
         source={
           scheme === 'dark'

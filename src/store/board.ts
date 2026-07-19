@@ -11,9 +11,17 @@ interface BoardState {
   isRefreshing: boolean;
 }
 
+interface CreateBoardPayload {
+  name: string;
+  description?: string;
+}
+
 interface BoardActions {
   fetchData: (opts?: { force?: boolean }) => Promise<void>;
   switchBoard: (boardId: string) => Promise<void>;
+  createBoard: (data: CreateBoardPayload) => Promise<Board>;
+  joinBoard: (code: string) => Promise<Board>;
+  resetJoinCode: () => Promise<void>;
   createExpense: (data: CreateExpensePayload) => Promise<void>;
   updateExpense: (id: string, data: CreateExpensePayload) => Promise<void>;
   deleteExpense: (id: string) => Promise<void>;
@@ -94,6 +102,38 @@ export const useBoardStore = create<BoardState & BoardActions>()(
       const { data } = await api.expenses.list(boardId);
       if (requestId !== expensesRequestId) return;
       set((s) => { s.expenses = sortExpenses(data); });
+    },
+
+    createBoard: async (data) => {
+      const { data: board } = await api.boards.create(data);
+      set((s) => {
+        s.boards = [...s.boards, board];
+        s.currentBoard = board;
+        s.expenses = [];
+      });
+      return board;
+    },
+
+    joinBoard: async (code) => {
+      const { data: board } = await api.boards.join(code);
+      set((s) => {
+        if (!s.boards.some((b) => b.id === board.id)) {
+          s.boards = [...s.boards, board];
+        }
+        s.currentBoard = board;
+        s.expenses = [];
+      });
+      return board;
+    },
+
+    resetJoinCode: async () => {
+      const { currentBoard } = get();
+      if (!currentBoard) return;
+      const { data: board } = await api.boards.resetJoinCode(currentBoard.id);
+      set((s) => {
+        s.currentBoard = board;
+        s.boards = s.boards.map((b) => (b.id === board.id ? board : b));
+      });
     },
 
     createExpense: async (data) => {

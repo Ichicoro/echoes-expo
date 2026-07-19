@@ -1,7 +1,8 @@
 import { SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useBoardStore } from '@/store/board';
 import { ScrollView, Text, View } from '@/tw';
-import BottomSheet, { BottomSheetView } from '@expo/ui/community/bottom-sheet';
+import BottomSheet from '@expo/ui/community/bottom-sheet';
+import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
 interface BoardPickerProps {
@@ -16,44 +17,54 @@ export function BoardPicker({ visible, onClose }: BoardPickerProps) {
 
   return (
     <BottomSheet index={visible ? 0 : -1} onClose={onClose} enablePanDownToClose>
-      <BottomSheetView>
-        <ScrollView
-          className={Platform.select({ ios: 'px-4 pt-3', default: 'px-4 mb-3' })}
-          showsVerticalScrollIndicator={false}
-        >
-          <SectionTitle first>Select board</SectionTitle>
-          <SegmentedList>
-            {boards.map((board) => (
-              <SegmentedRow
-                key={board.id}
-                leading={
-                  <View>
-                    <Text className="font-medium text-foreground">
-                      {board.name}
+      <ScrollView
+        className={Platform.select({ ios: 'px-4 pt-3', default: 'px-4 mb-3' })}
+        showsVerticalScrollIndicator={false}
+      >
+        <SectionTitle first>Select board</SectionTitle>
+        <SegmentedList>
+          {boards.map((board) => (
+            <SegmentedRow
+              key={board.id}
+              leading={
+                <View>
+                  <Text className="font-medium text-foreground">
+                    {board.name}
+                  </Text>
+                  {board.description ? (
+                    <Text className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                      {board.description}
                     </Text>
-                    {board.description ? (
-                      <Text className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                        {board.description}
-                      </Text>
-                    ) : (
-                      <Text className="text-xs text-zinc-400 italic mt-0.5">No description</Text>
-                    )}
-                  </View>
-                }
-                trailing={
-                  board.id === currentBoard?.id ? (
-                    <Text className="text-accent-500 text-sm font-medium">✓</Text>
-                  ) : null
-                }
-                onPress={async () => {
-                  await switchBoard(board.id);
-                  onClose();
-                }}
-              />
-            ))}
-          </SegmentedList>
-        </ScrollView>
-      </BottomSheetView>
+                  ) : (
+                    <Text className="text-xs text-zinc-400 italic mt-0.5">No description</Text>
+                  )}
+                </View>
+              }
+              trailing={
+                board.id === currentBoard?.id ? (
+                  <Text className="text-accent-500 text-sm font-medium">✓</Text>
+                ) : null
+              }
+              onPress={async () => {
+                await switchBoard(board.id);
+                onClose();
+              }}
+            />
+          ))}
+        </SegmentedList>
+        <SegmentedList className="mt-3">
+          <SegmentedRow onPress={() => {
+            router.push('/create-board' as never);
+          }}>
+            <Text className="text-accent-500 text-center text-sm font-medium">+ Create new board</Text>
+          </SegmentedRow>
+          <SegmentedRow onPress={() => {
+            router.push('/join-board' as never);
+          }}>
+            <Text className="text-accent-500 text-center text-sm font-medium">Join board with code</Text>
+          </SegmentedRow>
+        </SegmentedList>
+      </ScrollView>
     </BottomSheet>
   );
 }

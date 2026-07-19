@@ -33,6 +33,7 @@ export interface Board {
   created_by: User | string;
   users: User[];
   expense_categories: ExpenseCategory[];
+  join_code: string;
 }
 
 export interface ExpenseSplit {

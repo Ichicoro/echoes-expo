@@ -1,7 +1,6 @@
 import { BoardPickerHeader } from '@/components/BoardPickerHeader';
 import { useToast } from '@/components/Toast';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
-import { HeaderButton } from '@/components/ui/HeaderButton';
 import { MoneyText } from '@/components/ui/MoneyText';
 import { ANDROID_HEADER_HEIGHT } from '@/constants/app';
 import { useTheme } from '@/hooks/use-theme';
@@ -12,6 +11,8 @@ import { useBoardStore } from '@/store/board';
 import { useUserStore } from '@/store/user';
 import { Pressable, Text, View } from '@/tw';
 import type { Expense } from '@/types';
+import { Button, Host, Icon, Row, Text as UIText } from '@expo/ui';
+import { buttonStyle, controlSize, font } from '@expo/ui/swift-ui/modifiers';
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useMemo } from 'react';
@@ -154,7 +155,7 @@ export default function ExpensesScreen() {
       <Stack.Screen
         options={{
           headerTitle: () => <BoardPickerHeader title="Expenses" />,
-          headerRight: () => (
+          /* headerRight: () => (
             <HeaderButton onPress={() => router.push('/add-expense' as never)}>
               {Platform.OS === 'ios' ? (
                 <SymbolView name="plus" size={22} tintColor={theme.text} />
@@ -162,7 +163,7 @@ export default function ExpensesScreen() {
                 <Text className="text-foreground text-xl font-light leading-none">+</Text>
               )}
             </HeaderButton>
-          ),
+          ), */
         }}
       />
 
@@ -280,6 +281,21 @@ export default function ExpensesScreen() {
           }}
         />
       )}
+      <View style={{ position: 'absolute', bottom: insets.bottom + 12, left: 0, right: 0, alignItems: 'center' }}>
+        <Host matchContents>
+          <Button variant='outlined' onPress={() => {
+            router.push('/add-expense' as never);
+          }} modifiers={[buttonStyle("glass"), controlSize("large")]}>
+            <Row spacing={6} alignment="center">
+              <Icon name={Icon.select({
+                android: require("@expo/material-symbols/add.xml"),
+                ios: "plus"
+              })} />
+              <UIText modifiers={[font({ family: "Space Grotesk", textStyle: "body", weight: "heavy" })]}>Add expense</UIText>
+            </Row>
+          </Button>
+        </Host>
+      </View>
     </View>
   );
 }

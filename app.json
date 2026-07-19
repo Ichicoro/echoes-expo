@@ -41,7 +41,7 @@
         "expo-font",
         {
           "fonts": [
-            "node_modules/@expo-google-fonts/fraunces/500Medium/Fraunces_500Medium.ttf",
+            "./assets/SpaceGrotesk-VariableFont_wght.ttf",
             "./assets/basteleur/fonts/otf/Basteleur-Bold.otf",
             "./assets/basteleur/fonts/otf/Basteleur-Moonlight.otf"
           ]
