@@ -13,6 +13,7 @@ export default function SettingsStack() {
     >
       <Stack.Screen name="index" />
       <Stack.Screen name="user-settings" />
+      <Stack.Screen name="board-settings" />
     </Stack>
   );
 }

@@ -54,6 +54,16 @@ export function BoardPicker({ visible, onClose }: BoardPickerProps) {
             />
           ))}
         </SegmentedList>
+        {currentBoard && (
+          <SegmentedList className="mt-3">
+            <SegmentedRow onPress={() => {
+              onClose();
+              requestAnimationFrame(() => router.push('/board-invite' as never));
+            }}>
+              <Text className="text-accent text-center font-medium">Invite people to {currentBoard.name}</Text>
+            </SegmentedRow>
+          </SegmentedList>
+        )}
         <SegmentedList className="mt-3">
           <SegmentedRow onPress={() => {
             onClose();

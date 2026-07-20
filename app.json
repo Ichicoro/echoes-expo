@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "echoes",
+    "name": "Echoes",
     "slug": "echoes",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,7 +8,7 @@
     "scheme": "echoesexpo",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/app-icon.icon",
       "bundleIdentifier": "sh.zelda.echoesexpo",
       "appleTeamId": "ZK989FQ3CP"
     },

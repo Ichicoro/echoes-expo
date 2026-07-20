@@ -28,16 +28,16 @@ export default function TabsLayout() {
       }}
     >
       <NativeTabs.Trigger name="(expenses)">
-        <NativeTabs.Trigger.Icon sf="dollarsign.circle.fill" md="attach_money" />
-        <NativeTabs.Trigger.Label hidden={Platform.OS == "ios" && HIDE_TAB_BAR_LABELS_IOS}>Expenses</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon src={require("@/assets/echoes/echoes.png")} renderingMode="template" />
+        <NativeTabs.Trigger.Label hidden={Platform.OS === "ios" && HIDE_TAB_BAR_LABELS_IOS}>Expenses</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(statistics)">
         <NativeTabs.Trigger.Icon sf="chart.bar.fill" md="bar_chart" />
-        <NativeTabs.Trigger.Label hidden={Platform.OS == "ios" && HIDE_TAB_BAR_LABELS_IOS}>Statistics</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label hidden={Platform.OS === "ios" && HIDE_TAB_BAR_LABELS_IOS}>Statistics</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(settings)">
         <NativeTabs.Trigger.Icon sf="gearshape.fill" md="settings" />
-        <NativeTabs.Trigger.Label hidden={Platform.OS == "ios" && HIDE_TAB_BAR_LABELS_IOS}>Settings</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label hidden={Platform.OS === "ios" && HIDE_TAB_BAR_LABELS_IOS}>Settings</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
