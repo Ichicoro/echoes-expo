@@ -85,6 +85,7 @@ export const api = {
     join: (code: string) => apiClient.post<Board>('/api/boards/join/', { code }),
     resetJoinCode: (id: string) => apiClient.post<Board>(`/api/boards/${id}/reset-code/`),
     leave: (id: string) => apiClient.post(`/api/boards/${id}/leave/`),
+    delete: (id: string) => apiClient.delete(`/api/boards/${id}/`),
   },
 
   expenses: {

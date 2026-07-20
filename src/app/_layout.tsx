@@ -42,10 +42,10 @@ export default function RootLayout() {
             <Stack screenOptions={{ headerShown: false, headerTitleAlign: 'center', headerTitleStyle: {
               fontFamily: "Basteleur-Bold",
             } }}>
-              <Stack.Screen name="index" />
-              <Stack.Screen name="login" />
-              <Stack.Screen name="join" />
-              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="index" options={{ animation: 'none' }} />
+              <Stack.Screen name="login" options={{ animation: 'none' }} />
+              <Stack.Screen name="join" options={{ animation: 'none' }} />
+              <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
               <Stack.Screen
                 name="add-expense"
                 options={{

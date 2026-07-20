@@ -1,6 +1,6 @@
 {
   "fill" : {
-    "automatic-gradient" : "display-p3:0.73259,0.73788,0.81855,1.00000"
+    "solid" : "display-p3:0.77255,0.77647,0.85882,1.00000"
   },
   "groups" : [
     {
@@ -47,6 +47,11 @@
           }
         }
       ],
+      "refractivity" : {
+        "depth" : 0,
+        "enabled" : false,
+        "strength" : 0.5
+      },
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.5

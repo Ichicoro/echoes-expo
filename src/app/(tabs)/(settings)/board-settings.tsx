@@ -12,42 +12,80 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, View as RNView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+function confirmTwice(
+  actionLabel: string,
+  firstMessage: string,
+  secondMessage: string,
+  onConfirm: () => void,
+) {
+  Alert.alert(`${actionLabel} Board?`, firstMessage, [
+    { text: 'Cancel', style: 'cancel' },
+    {
+      text: actionLabel,
+      style: 'destructive',
+      onPress: () => {
+        Alert.alert(`Are you sure?`, secondMessage, [
+          { text: 'Cancel', style: 'cancel' },
+          { text: `Yes, ${actionLabel.toLowerCase()}`, style: 'destructive', onPress: onConfirm },
+        ]);
+      },
+    },
+  ]);
+}
+
 export default function BoardSettingsScreen() {
   const currentBoard = useBoardStore((s) => s.currentBoard);
-  const boardCount = useBoardStore((s) => s.boards.length);
   const leaveBoard = useBoardStore((s) => s.leaveBoard);
+  const deleteBoard = useBoardStore((s) => s.deleteBoard);
   const insets = useSafeAreaInsets();
   const blurTargetRef = useRef<RNView>(null);
   const headerStyle = useHeaderGlobalStyle(blurTargetRef);
   const headerHeight = useHeaderHeight();
   const { show: showToast } = useToast();
   const [isLeaving, setIsLeaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   function handleLeave() {
     if (!currentBoard) return;
-    Alert.alert(
-      'Leave Board',
+    confirmTwice(
+      'Leave',
       `You'll lose access to "${currentBoard.name}" and its expenses until someone invites you back.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Leave',
-          style: 'destructive',
-          onPress: async () => {
-            setIsLeaving(true);
-            try {
-              await leaveBoard();
-              haptics.success();
-              router.back();
-            } catch (err) {
-              haptics.error();
-              showToast(parseDjangoError(err), 'error');
-            } finally {
-              setIsLeaving(false);
-            }
-          },
-        },
-      ],
+      `This is your last chance to back out of leaving "${currentBoard.name}".`,
+      async () => {
+        setIsLeaving(true);
+        try {
+          await leaveBoard();
+          haptics.success();
+          router.back();
+        } catch (err) {
+          haptics.error();
+          showToast(parseDjangoError(err), 'error');
+        } finally {
+          setIsLeaving(false);
+        }
+      },
+    );
+  }
+
+  function handleDelete() {
+    if (!currentBoard) return;
+    confirmTwice(
+      'Delete',
+      `"${currentBoard.name}" and all its expenses will be permanently deleted for everyone.`,
+      `This is your last chance to back out — deleting "${currentBoard.name}" cannot be undone.`,
+      async () => {
+        setIsDeleting(true);
+        try {
+          await deleteBoard();
+          haptics.success();
+          router.back();
+        } catch (err) {
+          haptics.error();
+          showToast(parseDjangoError(err), 'error');
+        } finally {
+          setIsDeleting(false);
+        }
+      },
     );
   }
 
@@ -102,8 +140,8 @@ export default function BoardSettingsScreen() {
               />
             </SegmentedList>
 
-            {boardCount > 1 && (
-              <SegmentedList>
+            {currentBoard.users.length > 1 && (
+              <SegmentedList className="mb-3">
                 <SegmentedRow onPress={handleLeave} destructive centerContent disabled={isLeaving}>
                   {isLeaving ? (
                     <ActivityIndicator size="small" />
@@ -113,6 +151,16 @@ export default function BoardSettingsScreen() {
                 </SegmentedRow>
               </SegmentedList>
             )}
+
+            <SegmentedList>
+              <SegmentedRow onPress={handleDelete} destructive centerContent disabled={isDeleting}>
+                {isDeleting ? (
+                  <ActivityIndicator size="small" />
+                ) : (
+                  <Text className="text-red-500 font-medium">Delete board</Text>
+                )}
+              </SegmentedRow>
+            </SegmentedList>
           </>
         )}
       </ScrollView>

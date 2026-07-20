@@ -1,18 +1,43 @@
+import { NoBoardsScreen } from '@/components/NoBoardsScreen';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuthStore } from '@/store/auth';
+import { useBoardStore } from '@/store/board';
 import { Redirect } from 'expo-router';
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
-import { Platform } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Platform } from 'react-native';
+import { View } from '@/tw';
 
 const HIDE_TAB_BAR_LABELS_IOS = false
 
 export default function TabsLayout() {
   const token = useAuthStore((s) => s.token);
   const initialized = useAuthStore((s) => s.initialized);
+  const boards = useBoardStore((s) => s.boards);
+  const fetchData = useBoardStore((s) => s.fetchData);
   const theme = useTheme();
+
+  const [checkedBoards, setCheckedBoards] = useState(false);
+
+  useEffect(() => {
+    if (!token) return;
+    fetchData().finally(() => setCheckedBoards(true));
+  }, [token]);
 
   if (!initialized) return null;
   if (!token) return <Redirect href="/login" />;
+
+  if (!checkedBoards) {
+    return (
+      <View className="flex-1 items-center justify-center bg-background">
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
+  if (boards.length === 0) {
+    return <NoBoardsScreen />;
+  }
 
   return (
     <NativeTabs
