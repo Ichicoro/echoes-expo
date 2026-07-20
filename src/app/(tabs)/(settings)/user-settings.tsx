@@ -1,21 +1,26 @@
 import { useToast } from '@/components/Toast';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
-import { ANDROID_HEADER_HEIGHT } from '@/constants/app';
+import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
 import { useAuthStore } from '@/store/auth';
 import { useUserStore } from '@/store/user';
 import { Text, View } from '@/tw';
 import { userName } from '@/types';
+import { BlurTargetView } from 'expo-blur';
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
-import { Alert, Platform, ScrollView } from 'react-native';
+import { router, Stack } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
+import { useRef } from 'react';
+import { Alert, Platform, ScrollView, View as RNView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function UserSettingsScreen() {
   const insets = useSafeAreaInsets();
-  const headerHeight = insets.top + ANDROID_HEADER_HEIGHT;
+  const headerHeight = useHeaderHeight();
+  const blurTargetRef = useRef<RNView>(null);
+  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
   const { show: showToast } = useToast();
   const currentUser = useUserStore((s) => s.currentUser);
   const uploadProfilePicture = useUserStore((s) => s.uploadProfilePicture);
@@ -63,12 +68,22 @@ export default function UserSettingsScreen() {
   }
 
   return (
+    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
     <View className="flex-1 bg-background">
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          headerLargeTitleEnabled: false,
+          headerTitleAlign: 'center',
+          title: 'User Settings',
+          ...headerStyle,
+        }}
+      />
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 16,
-          paddingTop: Platform.OS === 'android' ? headerHeight + 0 : 0,
+          paddingTop: Platform.OS === 'android' ? headerHeight : 0,
           paddingBottom: insets.bottom + 32,
         }}
         showsVerticalScrollIndicator={false}
@@ -114,5 +129,6 @@ export default function UserSettingsScreen() {
         </SegmentedList>
       </ScrollView>
     </View>
+    </BlurTargetView>
   );
 }

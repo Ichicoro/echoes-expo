@@ -23,6 +23,7 @@ interface AuthState {
 interface AuthActions {
   init: () => Promise<void>;
   login: (username: string, password: string, baseUrl?: string) => Promise<void>;
+  signup: (username: string, email: string, password: string, baseUrl?: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -63,6 +64,21 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         set((s) => { s.baseUrl = baseUrl.trim(); });
       }
       const { data } = await api.auth.login(username, password);
+      setApiToken(data.token);
+      await SecureStore.setItemAsync(TOKEN_KEY, data.token);
+      set((s) => {
+        s.token = data.token;
+        s.initError = null;
+      });
+    },
+
+    signup: async (username, email, password, baseUrl) => {
+      if (baseUrl && baseUrl.trim()) {
+        setApiBaseUrl(baseUrl.trim());
+        await AsyncStorage.setItem(BASE_URL_KEY, baseUrl.trim());
+        set((s) => { s.baseUrl = baseUrl.trim(); });
+      }
+      const { data } = await api.auth.register(username.trim(), email.trim(), password);
       setApiToken(data.token);
       await SecureStore.setItemAsync(TOKEN_KEY, data.token);
       set((s) => {

@@ -18,7 +18,7 @@ export default function TabsLayout() {
     <NativeTabs
       tintColor={theme.accent}
       backgroundColor={theme.background}
-      labelStyle={{ fontFamily: "Space Grotesk", fontWeight: "900" }}
+      labelStyle={{ fontFamily: "Space Grotesk", fontWeight: "600" }}
       indicatorColor={`${theme.accent}33`}
       rippleColor={`${theme.accent}22`}
       unstable_nativeProps={{

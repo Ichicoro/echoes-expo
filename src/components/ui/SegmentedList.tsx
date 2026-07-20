@@ -92,23 +92,20 @@ export function SegmentedRow({
 }
 
 export function Chevron({ color }: { color?: string }) {
-  if (Platform.OS === 'ios') {
-    return (
-      <SymbolView
-        name="chevron.right"
-        size={14}
-        tintColor={color ?? '#999'}
-        style={{ opacity: 0.5 }}
-      />
-    );
-  }
-  return <Text style={{ color: color ?? '#999', fontSize: 16, opacity: 0.5 }}>›</Text>;
+  return (
+    <SymbolView
+      name={{ ios: "chevron.right", android: "chevron_forward" }}
+      size={Platform.select({ ios: 14, android: 18 })}
+      tintColor={color ?? '#999'}
+      style={{ opacity: 0.5 }}
+    />
+  );
 }
 
 export function SectionTitle({ children, first }: { children: string; first?: boolean }) {
   return (
     <Text
-      className={`text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 ${
+      className={`text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 ${
         first ? 'mb-3' : 'mt-5 mb-3'
       } px-1`}
     >

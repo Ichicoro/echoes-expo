@@ -1,8 +1,10 @@
+import { useToast } from '@/components/Toast';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
-import { ANDROID_HEADER_HEIGHT } from '@/constants/app';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
+import { parseDjangoError } from '@/lib/api';
+import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
 import { useSettingsStore } from '@/store/settings';
 import { useUserStore } from '@/store/user';
@@ -10,8 +12,12 @@ import { ScrollView, Text, View } from '@/tw';
 import { userName } from '@/types';
 import { Icon } from '@expo/ui';
 import { MenuView } from '@expo/ui/community/menu';
+import { BlurTargetView } from 'expo-blur';
 import { router, Stack } from 'expo-router';
-import { Platform } from 'react-native';
+import { useHeaderHeight } from 'expo-router/react-navigation';
+import { SymbolView } from 'expo-symbols';
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Platform, View as RNView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type ThemeMode = 'system' | 'light' | 'dark';
@@ -29,17 +35,49 @@ const selectionIcon = Icon.select({
 export default function SettingsScreen() {
   const currentUser = useUserStore((s) => s.currentUser);
   const currentBoard = useBoardStore((s) => s.currentBoard);
+  const boardCount = useBoardStore((s) => s.boards.length);
+  const leaveBoard = useBoardStore((s) => s.leaveBoard);
   const themeMode = useSettingsStore((s) => s.themeMode);
   const oledDarkMode = useSettingsStore((s) => s.oledDarkMode);
   const setThemeMode = useSettingsStore((s) => s.setThemeMode);
   const setOledDarkMode = useSettingsStore((s) => s.setOledDarkMode);
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const headerStyle = useHeaderGlobalStyle();
-  const headerHeight = insets.top + ANDROID_HEADER_HEIGHT;
+  const blurTargetRef = useRef<RNView>(null);
+  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
+  const headerHeight = useHeaderHeight();
+  const { show: showToast } = useToast();
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  function handleLeave() {
+    if (!currentBoard) return;
+    Alert.alert(
+      'Leave Board',
+      `You'll lose access to "${currentBoard.name}" and its expenses until someone invites you back.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Leave',
+          style: 'destructive',
+          onPress: async () => {
+            setIsLeaving(true);
+            try {
+              await leaveBoard();
+              haptics.success();
+            } catch (err) {
+              haptics.error();
+              showToast(parseDjangoError(err), 'error');
+            } finally {
+              setIsLeaving(false);
+            }
+          },
+        },
+      ],
+    );
+  }
 
   return (
-    <>
+    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
       <Stack.Screen options={{ title: 'Settings', ...headerStyle }} />
       <ScrollView
         className="flex-1 bg-background"
@@ -57,7 +95,7 @@ export default function SettingsScreen() {
             leading={
               <View className="flex-row items-center gap-3">
                 <UserAvatar user={currentUser} size={32} />
-                <Text className="text-foreground">
+                <Text className="text-foreground font-medium">
                   {currentUser ? userName(currentUser) : 'Loading…'}
                 </Text>
               </View>
@@ -78,12 +116,13 @@ export default function SettingsScreen() {
                   Object.keys(themeText).map((key) => ({
                     title: themeText[key as ThemeMode],
                     id: key,
-                    icon: key === themeMode ? selectionIcon : undefined,
+                    state: key === themeMode ? 'on' : 'off',
                   }))
                 }
               >
-                <View className="flex-row items-end gap-1">
-                  <Text className="text-foreground">{themeText[themeMode]}</Text>
+                <View className="flex-row items-center justify-end gap-1 min-w-[100px]">
+                  <Text className="text-foreground-secondary text-right">{themeText[themeMode]}</Text>
+                  <SymbolView name={{ios: "chevron.down", android: "arrow_downward" }} size={14} tintColor={theme.textSecondary} />
                 </View>
               </MenuView>
             }
@@ -146,9 +185,21 @@ export default function SettingsScreen() {
                 onPress={() => router.push('/board-invite' as never)}
               />
             </SegmentedList>
+
+            {boardCount > 1 && (
+              <SegmentedList className="mt-3">
+                <SegmentedRow onPress={handleLeave} destructive centerContent disabled={isLeaving}>
+                  {isLeaving ? (
+                    <ActivityIndicator size="small" />
+                  ) : (
+                    <Text className="text-red-500 font-medium">Leave board</Text>
+                  )}
+                </SegmentedRow>
+              </SegmentedList>
+            )}
           </>
         )}
       </ScrollView>
-    </>
+    </BlurTargetView>
   );
 }

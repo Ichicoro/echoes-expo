@@ -1,33 +1,89 @@
 import { useToast } from '@/components/Toast';
 import { HeaderButton } from '@/components/ui/HeaderButton';
+import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { SectionTitle } from '@/components/ui/SegmentedList';
-import { ANDROID_HEADER_HEIGHT } from '@/constants/app';
+import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
 import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from '@/tw';
+import { BlurTargetView } from 'expo-blur';
 import { router, useNavigation } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform } from 'react-native';
+import { useHeaderHeight } from 'expo-router/react-navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Platform, View as RNView } from 'react-native';
+import Animated, {
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const PLACEHOLDER_CHAR = 'x';
+
+function maskGroups(code: string): string[] {
+  const padded = code.padEnd(9, PLACEHOLDER_CHAR);
+  return [padded.slice(0, 3), padded.slice(3, 6), padded.slice(6, 9)];
+}
 
 export default function JoinBoardScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const headerHeight = insets.top + ANDROID_HEADER_HEIGHT;
+  const headerHeight = useHeaderHeight();
+  const blurTargetRef = useRef<RNView>(null);
+  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
   const { show: showToast } = useToast();
   const joinBoard = useBoardStore((s) => s.joinBoard);
+  const theme = useTheme();
 
   const [rawInput, setRawInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [invalidMessage, setInvalidMessage] = useState<string | null>(null);
 
   const code = rawInput.replace(/\D/g, '').slice(0, 9);
-  const displayCode = code.match(/.{1,3}/g)?.join('–') ?? '';
+  const groups = maskGroups(code);
   const isValid = code.length === 9;
 
-  async function handleSubmit() {
-    if (!isValid) return;
+  const shakeX = useSharedValue(0);
+  const flash = useSharedValue(0);
+
+  const shakeStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: shakeX.value }],
+  }));
+  const flashStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(flash.value, [0, 1], [theme.text, '#FF6467']),
+  }));
+
+  const messageOpacity = useSharedValue(0);
+  const messageStyle = useAnimatedStyle(() => ({
+    opacity: messageOpacity.value,
+  }));
+
+  useEffect(() => {
+    if (!invalidMessage) return;
+    // eslint-disable-next-line react-hooks/immutability -- shared value mutation is the documented Reanimated API
+    messageOpacity.value = withSequence(
+      withTiming(1, { duration: 150 }),
+      withDelay(2000, withTiming(0, { duration: 400 }))
+    );
+    const timeout = setTimeout(() => setInvalidMessage(null), 2550);
+    return () => clearTimeout(timeout);
+  }, [invalidMessage, messageOpacity]);
+
+  function handleChangeText(text: string) {
+    setRawInput(text);
+    setInvalidMessage(null);
+  }
+
+  const handleSubmit = useCallback(async () => {
+    const code = rawInput.replace(/\D/g, '').slice(0, 9);
+    if (code.length !== 9) return;
     setIsLoading(true);
+    setInvalidMessage(null);
     haptics.medium();
     try {
       const board = await joinBoard(code);
@@ -36,16 +92,26 @@ export default function JoinBoardScreen() {
       router.back();
     } catch (err) {
       haptics.error();
-      showToast(parseDjangoError(err), 'error');
+      setInvalidMessage(parseDjangoError(err));
+      // eslint-disable-next-line react-hooks/immutability -- shared value mutation is the documented Reanimated API
+      shakeX.value = withSequence(
+        withTiming(-8, { duration: 60 }),
+        withTiming(8, { duration: 60 }),
+        withTiming(-6, { duration: 60 }),
+        withTiming(6, { duration: 60 }),
+        withTiming(0, { duration: 60 })
+      );
+      // eslint-disable-next-line react-hooks/immutability -- shared value mutation is the documented Reanimated API
+      flash.value = withSequence(withTiming(1, { duration: 80 }), withTiming(0, { duration: 400 }));
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [rawInput, joinBoard, showToast, shakeX, flash]);
 
   useEffect(() => {
     navigation.setOptions({
       title: 'Join Board',
-      headerLeft: () => <HeaderButton onPress={() => router.back()}>Cancel</HeaderButton>,
+      headerLeft: () => <HeaderCloseButton onPress={() => router.back()} />,
       headerRight: () =>
         isLoading ? (
           <ActivityIndicator size="small" />
@@ -54,10 +120,12 @@ export default function JoinBoardScreen() {
             Join
           </HeaderButton>
         ),
+      ...headerStyle,
     });
-  }, [navigation, isValid, isLoading, code]);
+  }, [navigation, isValid, isLoading, code, headerStyle, handleSubmit]);
 
   return (
+    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
     <View className="flex-1">
       <KeyboardAvoidingView
         className="flex-1"
@@ -74,24 +142,74 @@ export default function JoinBoardScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <SectionTitle first>Join code</SectionTitle>
-          <View className="items-center py-6 bg-background-element rounded-2xl mb-3">
-            <TextInput
-              className="w-full text-4xl font-bold tracking-[6px] text-foreground font-basteleur-bold text-center"
-              placeholder="000–000–000"
-              placeholderTextColor="#999"
-              value={displayCode}
-              onChangeText={setRawInput}
-              textAlign='center'
-              keyboardType="number-pad"
-              autoFocus
-              onSubmitEditing={handleSubmit}
-            />
+          <View className="items-center py-6 bg-background-element rounded-[20px] mb-3">
+            <Animated.View style={[{ position: 'relative' }, shakeStyle]}>
+              <Animated.Text
+                pointerEvents="none"
+                style={[
+                  {
+                    fontSize: 36,
+                    lineHeight: 40,
+                    letterSpacing: 6,
+                    fontFamily: 'Basteleur-Bold',
+                    textAlign: 'center',
+                  },
+                  flashStyle,
+                ]}
+              >
+                {groups.map((group, gi) => (
+                  <Text key={gi} className="font-basteleur-bold will-change-variable">
+                    {gi > 0 && (
+                      <Text className="font-basteleur-bold will-change-variable text-foreground-secondary">
+                        –
+                      </Text>
+                    )}
+                    {group.split('').map((ch, ci) =>
+                      ch === PLACEHOLDER_CHAR ? (
+                        <Text
+                          key={ci}
+                          className="font-basteleur-bold will-change-variable text-foreground-secondary opacity-40"
+                        >
+                          {ch}
+                        </Text>
+                      ) : (
+                        <Text key={ci} className="font-basteleur-bold will-change-variable">
+                          {ch}
+                        </Text>
+                      )
+                    )}
+                  </Text>
+                ))}
+              </Animated.Text>
+              <TextInput
+                className="absolute inset-0 w-full h-full text-4xl tracking-[6px] font-basteleur-bold will-change-variable text-center"
+                style={{ color: 'transparent', opacity: 0 }}
+                value={code}
+                onChangeText={handleChangeText}
+                selectionColor="transparent"
+                caretHidden
+                keyboardType="number-pad"
+                autoFocus
+                onSubmitEditing={handleSubmit}
+              />
+            </Animated.View>
             <Text className="text-xs text-foreground-secondary mt-2 text-center px-6">
               Ask a board member for their 9-digit invite code, found under Settings → Invite Users
             </Text>
-          </View>
+            </View>
+            {invalidMessage && (
+              <Animated.Text
+                style={[
+                  { color: '#FF6467', fontSize: 16, fontWeight: '500', textAlign: 'center', marginTop: 4, fontFamily: "Space Grotesk" },
+                  messageStyle,
+                ]}
+              >
+                {invalidMessage}
+              </Animated.Text>
+            )}
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
+    </BlurTargetView>
   );
 }

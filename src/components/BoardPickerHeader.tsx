@@ -17,15 +17,20 @@ export function BoardPickerHeader({ title }: BoardPickerHeaderProps) {
 
   return (
     <>
-      <Pressable onPress={() => setVisible(true)} hitSlop={8} className="items-center">
+      <Pressable
+        onPress={() => setVisible(true)}
+        hitSlop={8}
+        className="items-center active:opacity-60"
+      >
+
         <Text className="text-xl font-semibold text-foreground font-basteleur-bold">{title}</Text>
         {currentBoard && (
           <View className="flex-row items-center gap-1">
-            <Text className="text-xs text-accent-600 dark:text-accent-400">{currentBoard.name}</Text>
+            <Text className="text-sm text-accent">{currentBoard.name}</Text>
             {Platform.OS === 'ios' ? (
               <SymbolView name="chevron.down" size={9} tintColor={theme.accent} />
             ) : (
-              <Text className="text-[10px] text-accent-500">▾</Text>
+              <Text className="text-[10px] text-accent">▾</Text>
             )}
           </View>
         )}

@@ -1,8 +1,8 @@
-import { Image } from 'expo-image';
 import { apiClient } from '@/lib/api';
 import { Pressable, Text, View } from '@/tw';
 import type { User } from '@/types';
 import { userName } from '@/types';
+import { Image } from 'expo-image';
 
 interface UserAvatarProps {
   user: User | null | undefined;

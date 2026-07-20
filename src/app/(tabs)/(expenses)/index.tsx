@@ -2,7 +2,7 @@ import { BoardPickerHeader } from '@/components/BoardPickerHeader';
 import { useToast } from '@/components/Toast';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { MoneyText } from '@/components/ui/MoneyText';
-import { ANDROID_HEADER_HEIGHT } from '@/constants/app';
+import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { formatExpenseDate } from '@/lib/date';
@@ -12,11 +12,14 @@ import { useUserStore } from '@/store/user';
 import { Pressable, Text, View } from '@/tw';
 import type { Expense } from '@/types';
 import { Button, Host, Icon, Row, Text as UIText } from '@expo/ui';
-import { buttonStyle, controlSize, font } from '@expo/ui/swift-ui/modifiers';
+import { clip, dropShadow, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
+import { buttonStyle, controlSize, font, padding, tint } from '@expo/ui/swift-ui/modifiers';
+import { BlurTargetView } from 'expo-blur';
 import { router, Stack } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useMemo } from 'react';
-import { ActionSheetIOS, Alert, Platform, RefreshControl, SectionList } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { ActionSheetIOS, Alert, Platform, RefreshControl, View as RNView, SectionList } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -80,7 +83,9 @@ function groupExpensesByDay(expenses: Expense[]) {
 
 export default function ExpensesScreen() {
   const insets = useSafeAreaInsets();
-  const headerHeight = insets.top + ANDROID_HEADER_HEIGHT;
+  const headerHeight = useHeaderHeight();
+  const blurTargetRef = useRef<RNView>(null);
+  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
   const theme = useTheme();
   const { show: showToast } = useToast();
 
@@ -151,19 +156,12 @@ export default function ExpensesScreen() {
   }
 
   return (
+    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
     <View className="flex-1 bg-background">
       <Stack.Screen
         options={{
           headerTitle: () => <BoardPickerHeader title="Expenses" />,
-          /* headerRight: () => (
-            <HeaderButton onPress={() => router.push('/add-expense' as never)}>
-              {Platform.OS === 'ios' ? (
-                <SymbolView name="plus" size={22} tintColor={theme.text} />
-              ) : (
-                <Text className="text-foreground text-xl font-light leading-none">+</Text>
-              )}
-            </HeaderButton>
-          ), */
+          ...headerStyle,
         }}
       />
 
@@ -187,7 +185,7 @@ export default function ExpensesScreen() {
             flexGrow: 1,
           }}
           refreshControl={
-            <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor={theme.accent} />
+            <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor={theme.accentLight} />
           }
           ListEmptyComponent={
             <View className="flex-1 items-center justify-center py-24">
@@ -198,7 +196,7 @@ export default function ExpensesScreen() {
           }
           renderSectionHeader={({ section }) => (
             <Text
-              className={`text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 px-1 mb-2 ${
+              className={`text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 px-1 mb-2 ${
                 section === sections[0] ? '' : 'mt-5'
               }`}
             >
@@ -281,21 +279,37 @@ export default function ExpensesScreen() {
           }}
         />
       )}
-      <View style={{ position: 'absolute', bottom: insets.bottom + 12, left: 0, right: 0, alignItems: 'center' }}>
-        <Host matchContents>
-          <Button variant='outlined' onPress={() => {
-            router.push('/add-expense' as never);
-          }} modifiers={[buttonStyle("glass"), controlSize("large")]}>
-            <Row spacing={6} alignment="center">
+      <View style={{ position: 'absolute', bottom: (Platform.OS === "ios" ? insets.bottom : 0) + 12, left: 0, right: 0, alignItems: 'center' }}>
+        <Host matchContents seedColor={Platform.OS === "android" ? theme.accent : undefined}>
+          <Button
+            variant={Platform.OS === 'android' ? 'filled' : 'outlined'}
+            onPress={() => {
+              router.push('/add-expense' as never);
+            }}
+            modifiers={
+              Platform.OS === 'ios'
+                ? [
+                  tint(`${theme.accent}88`),
+                  buttonStyle('glassProminent'),
+                  controlSize('regular'),
+                ]
+                : [
+                    dropShadow({type: "roundedCorner", radius: 100 }, { radius: 10, color: theme.accentLight }),
+                    clip({type: "roundedCorner", radius: 100 })
+                ]
+            }
+          >
+            <Row spacing={6} alignment="center" modifiers={[padding({ all: 6 }), paddingAll(6)]}>
               <Icon name={Icon.select({
                 android: require("@expo/material-symbols/add.xml"),
                 ios: "plus"
-              })} />
-              <UIText modifiers={[font({ family: "Space Grotesk", textStyle: "body", weight: "heavy" })]}>Add expense</UIText>
+              })} size={17} color={Platform.OS === 'ios' ? theme.text : theme.background} />
+                <UIText textStyle={{ fontFamily: "Space Grotesk", fontWeight: "bold", fontSize: 18, color: Platform.OS === 'ios' ? theme.text : theme.background }} modifiers={Platform.OS === 'ios' ? [font({ family: "Space Grotesk", textStyle: "body", weight: "bold" })] : []}>Add expense</UIText>
             </Row>
           </Button>
         </Host>
       </View>
     </View>
+    </BlurTargetView>
   );
 }

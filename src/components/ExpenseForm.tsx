@@ -2,7 +2,8 @@ import { useToast } from '@/components/Toast';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { HeaderButton } from '@/components/ui/HeaderButton';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
-import { ANDROID_HEADER_HEIGHT, CURRENCY_SYMBOL } from '@/constants/app';
+import { CURRENCY_SYMBOL } from '@/constants/app';
+import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { formatDateForApi } from '@/lib/date';
@@ -21,15 +22,18 @@ import { userName } from '@/types';
 import BottomSheet, { BottomSheetView } from '@expo/ui/community/bottom-sheet';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { format } from 'date-fns';
+import { BlurTargetView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useNavigation } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, InputAccessoryView, Keyboard, Platform } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, InputAccessoryView, Keyboard, Platform, View as RNView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UserAvatar } from './ui/UserAvatar';
 
 import clsx from "clsx";
+import { HeaderCloseButton } from './ui/HeaderCloseButton';
 import { Picker } from './ui/Picker';
 
 interface Participant {
@@ -78,7 +82,9 @@ function buildParticipants(board: Board, expense?: Expense): Participant[] {
 export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const headerHeight = insets.top + ANDROID_HEADER_HEIGHT;
+  const headerHeight = useHeaderHeight();
+  const blurTargetRef = useRef<RNView>(null);
+  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
   const { show: showToast } = useToast();
   const theme = useTheme();
   const currentBoard = useBoardStore((s) => s.currentBoard);
@@ -139,7 +145,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     if (splitType === 'equal') {
       setParticipants((prev) => recalcSplits(prev, 'equal', amount));
     }
-  }, [amountText, splitType]);
+  }, [amount, amountText, recalcSplits, splitType]);
 
   function toggleParticipant(userId: string) {
     setParticipants((prev) => {
@@ -284,7 +290,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   useEffect(() => {
     navigation.setOptions({
       title: expense ? 'Edit Expense' : 'New Expense',
-      headerLeft: () => <HeaderButton onPress={onCancel}>Cancel</HeaderButton>,
+      headerLeft: () => <HeaderCloseButton onPress={onCancel} />,
       headerRight: () =>
         isLoading ? (
           <ActivityIndicator size="small" />
@@ -293,10 +299,12 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
             Save
           </HeaderButton>
         ),
+      ...headerStyle,
     });
-  }, [navigation, expense, isValid, isLoading, description, amountText, selectedCategory, selectedPayer, selectedDate, splitType, participants, onCancel, handleSubmit]);
+  }, [navigation, expense, isValid, isLoading, description, amountText, selectedCategory, selectedPayer, selectedDate, splitType, participants, onCancel, handleSubmit, headerStyle, theme]);
 
   return (
+    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
     <View className="flex-1">
     <KeyboardAvoidingView
       className="flex-1"
@@ -318,7 +326,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
           <SegmentedRow
             trailing={
               <TextInput
-                className="text-foreground min-w-[200px] text-right"
+                className="text-foreground min-w-50 max-w-[80%] text-right"
                 placeholder="Description"
                 placeholderTextColor="#999"
                 value={description}
@@ -328,7 +336,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
               />
             }
           >
-            <Text className="text-foreground">Name</Text>
+            <Text className="text-foreground min-w-fit">Name</Text>
           </SegmentedRow>
 
           <SegmentedRow
@@ -361,7 +369,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
             onPress={() => setShowDatePicker(true)}
             trailing={
               <View className="flex-row items-center gap-2">
-                <Text className="text-zinc-500 dark:text-zinc-400">
+                <Text className="text-foreground-secondary">
                   {format(selectedDate, 'EEE, MMM d, yyyy')}
                 </Text>
                 <Chevron />
@@ -429,6 +437,8 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                     { label: 'Percent', value: 'percentage' as SplitTypeEnum },
                     { label: 'Amount', value: 'amount' as SplitTypeEnum },
                   ]}
+                  tintColor={theme.accentLight}
+                  textColor={theme.text}
                   value={splitType}
                   onChange={(v) => {
                     setSplitType(v);
@@ -470,16 +480,18 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
           index={showDatePicker ? 0 : -1}
           onClose={() => setShowDatePicker(false)}
           enablePanDownToClose
+          handleComponent={null}
         >
           <BottomSheetView>
             <ScrollView
-              className={Platform.select({ ios: 'px-4 pt-3', default: 'px-4 mb-3' })}
+              className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-3 pt-4' })}
               showsVerticalScrollIndicator={false}
             >
               <SectionTitle first>Date</SectionTitle>
               <DateTimePicker
                 value={selectedDate}
                 accentColor={theme.accent}
+                style={{ marginTop: -20 }}
                 mode="date"
                 display="inline"
                 onValueChange={(_, date) => {
@@ -497,19 +509,21 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         index={showCategoryPicker ? 0 : -1}
         onClose={() => setShowCategoryPicker(false)}
         enablePanDownToClose
+        backgroundStyle={{ backgroundColor: Platform.select({ ios: `${theme.background}11`, android: theme.background }) }}
+        handleComponent={null}
       >
         <BottomSheetView>
           <ScrollView
-            className={Platform.select({ ios: 'px-4 pt-3', default: 'px-4 mb-3' })}
+            className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-3 pt-4' })}
             showsVerticalScrollIndicator={false}
           >
             <SectionTitle first>Category</SectionTitle>
             <SegmentedList>
               <SegmentedRow
                 onPress={() => { setSelectedCategory(null); setShowCategoryPicker(false); }}
-                trailing={!selectedCategory ? <Text className="text-accent-500">✓</Text> : null}
+                trailing={!selectedCategory ? <SymbolView name={{ ios: "checkmark", android: "check" }} size={16} tintColor={theme.accent} /> : null}
               >
-                <View className="flex-row items-center gap-2">
+                <View className="flex-row items-center gap-3 -ml-0.5">
                   <CategoryIcon category={undefined} size={32} />
                   <Text className="text-foreground">None</Text>
                 </View>
@@ -518,9 +532,9 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 <SegmentedRow
                   key={cat.id}
                   onPress={() => { setSelectedCategory(cat); setShowCategoryPicker(false); }}
-                  trailing={selectedCategory?.id === cat.id ? <Text className="text-accent-500">✓</Text> : null}
+                  trailing={selectedCategory?.id === cat.id ? <SymbolView name={{ ios: "checkmark", android: "check" }} size={16} tintColor={theme.accent} /> : null}
                 >
-                  <View className="flex-row items-center gap-2">
+                  <View className="flex-row items-center gap-3 -ml-0.5">
                     <CategoryIcon category={cat} size={32} />
                     <Text className="text-foreground">{cat.name}</Text>
                   </View>
@@ -536,10 +550,12 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         index={showPayerPicker ? 0 : -1}
         onClose={() => setShowPayerPicker(false)}
         enablePanDownToClose
+        backgroundStyle={{ backgroundColor: Platform.select({ ios: `${theme.background}11`, android: theme.background }) }}
+        handleComponent={null}
       >
         <BottomSheetView>
           <ScrollView
-            className={Platform.select({ ios: 'px-4 pt-3', default: 'px-4 mb-3' })}
+            className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-3 pt-4' })}
             showsVerticalScrollIndicator={false}
           >
             <SectionTitle first>Paid by</SectionTitle>
@@ -548,7 +564,11 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 <SegmentedRow
                   key={user.id}
                   onPress={() => { setSelectedPayer(user); setShowPayerPicker(false); }}
-                  trailing={selectedPayer?.id === user.id ? <Text className="text-accent-500">✓</Text> : null}
+                  trailing={
+                    selectedPayer?.id === user.id
+                      ? <SymbolView name={{ ios: "checkmark", android: "check" }} size={16} tintColor={theme.accent} />
+                      : null
+                  }
                 >
                   <View className="flex-row items-center gap-3">
                     <UserAvatar user={user} size={32} />
@@ -562,6 +582,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
       </BottomSheet>
     </KeyboardAvoidingView>
       </View>
+    </BlurTargetView>
   );
 }
 
@@ -625,6 +646,8 @@ function ParticipantRow({
       ? participant.percentage.toFixed(2)
       : participant.amount.toFixed(2);
 
+  const theme = useTheme();
+
   return (
     <SegmentedRow
       leading={
@@ -638,7 +661,7 @@ function ParticipantRow({
               }`}
             >
               {participant.isActive && (
-                <Text className="text-white text-xs font-bold">✓</Text>
+                <SymbolView name={{ ios: "checkmark", android: "check" }} size={12} tintColor={"white"} />
               )}
             </View>
             <Text
@@ -657,8 +680,8 @@ function ParticipantRow({
         <View className="flex-row items-center gap-1 font-basteleur-bold">
           {<Text className="text-sm font-bold text-gray-500 dark:text-gray-500 font-basteleur-bold">{splitType !== "percentage" ? CURRENCY_SYMBOL : "%"}</Text>}
           <TextInput
-            className={clsx("text-foreground-secondary font-basteleur-bold text-right min-w-[55px]", {
-              "!text-foreground": splitType !== 'equal' && participant.isActive
+            className={clsx("text-foreground-secondary font-basteleur-bold text-right min-w-15", {
+              "text-foreground!": splitType !== 'equal' && participant.isActive
             })}
             value={valueText}
             onChangeText={onValueChange}

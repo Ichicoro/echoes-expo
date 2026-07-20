@@ -61,6 +61,8 @@ export const api = {
   auth: {
     login: (username: string, password: string) =>
       apiClient.post<{ token: string }>('/api/auth/login/', { username, password }),
+    register: (username: string, email: string, password: string) =>
+      apiClient.post<{ token: string }>('/api/auth/register/', { username, email, password }),
   },
 
   users: {
@@ -82,6 +84,7 @@ export const api = {
       apiClient.put<Board>(`/api/boards/${id}/`, data),
     join: (code: string) => apiClient.post<Board>('/api/boards/join/', { code }),
     resetJoinCode: (id: string) => apiClient.post<Board>(`/api/boards/${id}/reset-code/`),
+    leave: (id: string) => apiClient.post(`/api/boards/${id}/leave/`),
   },
 
   expenses: {
