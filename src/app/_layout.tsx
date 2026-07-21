@@ -1,8 +1,10 @@
 import '@/global.css';
 
 import { ToastProvider } from '@/components/Toast';
+import { SENTRY_DSN } from '@/constants/app';
 import { useAuthStore } from '@/store/auth';
 import { useSettingsStore } from '@/store/settings';
+import * as Sentry from '@sentry/react-native';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -14,7 +16,15 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
+Sentry.init({
+  dsn: SENTRY_DSN,
+  sendDefaultPii: false,
+  tracesSampleRate: 0.2,
+  // Tells us whether an error came from a dev build or a real release.
+  environment: __DEV__ ? 'development' : 'production',
+});
+
+function RootLayout() {
   const init = useAuthStore((s) => s.init);
   const loadSettings = useSettingsStore((s) => s.load);
   const themeMode = useSettingsStore((s) => s.themeMode);
@@ -109,3 +119,5 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+export default Sentry.wrap(RootLayout);

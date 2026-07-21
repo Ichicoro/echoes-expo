@@ -116,6 +116,28 @@ export default function SettingsScreen() {
             </SegmentedList>
           </>
         )}
+
+        <SectionTitle>About</SectionTitle>
+        <SegmentedList>
+          <SegmentedRow
+            leading={<Text className="text-foreground">Acknowledgements & Licenses</Text>}
+            trailing={<Chevron />}
+            onPress={() => router.push('/acknowledgements' as never)}
+          />
+        </SegmentedList>
+
+        {__DEV__ && (
+          <>
+            <SectionTitle>Developer</SectionTitle>
+            <SegmentedList>
+              <SegmentedRow
+                leading={<Text className="text-foreground">Developer Options</Text>}
+                trailing={<Chevron />}
+                onPress={() => router.push('/developer-options' as never)}
+              />
+            </SegmentedList>
+          </>
+        )}
       </ScrollView>
     </BlurTargetView>
   );

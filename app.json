@@ -5,12 +5,15 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "echoesexpo",
+    "scheme": "echoes",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/app-icon.icon",
-      "bundleIdentifier": "sh.zelda.echoesexpo",
-      "appleTeamId": "ZK989FQ3CP"
+      "bundleIdentifier": "sh.zelda.echoes",
+      "appleTeamId": "ZK989FQ3CP",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -20,7 +23,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "sh.zelda.echoesexpo"
+      "package": "sh.zelda.echoes"
     },
     "web": {
       "output": "static",
@@ -42,6 +45,13 @@
       ],
       "expo-ios-scene-lifecycle-plugin",
       [
+        "@sentry/react-native/expo",
+        {
+          "organization": "zeldas-lair",
+          "project": "echoes-expo"
+        }
+      ],
+      [
         "expo-font",
         {
           "ios": {
@@ -56,10 +66,22 @@
               {
                 "fontFamily": "Space Grotesk",
                 "fontDefinitions": [
-                  { "path": "./assets/static-grotesk/SpaceGrotesk-Regular.ttf", "weight": 400 },
-                  { "path": "./assets/static-grotesk/SpaceGrotesk-Medium.ttf", "weight": 500 },
-                  { "path": "./assets/static-grotesk/SpaceGrotesk-SemiBold.ttf", "weight": 600 },
-                  { "path": "./assets/static-grotesk/SpaceGrotesk-Bold.ttf", "weight": 700 }
+                  {
+                    "path": "./assets/static-grotesk/SpaceGrotesk-Regular.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./assets/static-grotesk/SpaceGrotesk-Medium.ttf",
+                    "weight": 500
+                  },
+                  {
+                    "path": "./assets/static-grotesk/SpaceGrotesk-SemiBold.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "./assets/static-grotesk/SpaceGrotesk-Bold.ttf",
+                    "weight": 700
+                  }
                 ]
               },
               "./assets/basteleur/fonts/otf/Basteleur-Bold.otf",
@@ -72,6 +94,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "85a764eb-19d0-494b-9813-1232353f26b4"
+      }
+    },
+    "owner": "zezelda"
   }
 }

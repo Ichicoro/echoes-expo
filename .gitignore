@@ -41,3 +41,9 @@ example
 # generated native folders
 /ios
 /android
+
+# Sentry auth token - never commit this
+.sentryclirc
+sentry.properties
+.env.production
+.env
