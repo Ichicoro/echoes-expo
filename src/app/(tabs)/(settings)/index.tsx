@@ -11,13 +11,15 @@ import { userName } from '@/types';
 import { Icon } from '@expo/ui';
 import { MenuView } from '@expo/ui/community/menu';
 import { BlurTargetView } from 'expo-blur';
+import Constants from "expo-constants";
 import { router, Stack } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { SymbolView } from 'expo-symbols';
 import { openBrowserAsync } from 'expo-web-browser';
 import { useRef } from 'react';
-import { Platform, View as RNView } from 'react-native';
+import { Image, Platform, View as RNView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SvgFromUri } from 'react-native-svg';
 
 type ThemeMode = 'system' | 'light' | 'dark';
 let themeText = {
@@ -58,7 +60,7 @@ export default function SettingsScreen() {
         contentContainerStyle={{
           padding: 16,
           paddingTop: Platform.OS === 'android' ? headerHeight + 16 : 16,
-          paddingBottom: 100,
+          paddingBottom: 16,
         }}
         showsVerticalScrollIndicator={false}
       >
@@ -139,7 +141,7 @@ export default function SettingsScreen() {
         </SegmentedList>
 
         {__DEV__ && (
-          <>
+          <View className="mt-3">
             <SectionTitle>Developer</SectionTitle>
             <SegmentedList>
               <SegmentedRow
@@ -148,8 +150,23 @@ export default function SettingsScreen() {
                 onPress={() => router.push('/developer-options' as never)}
               />
             </SegmentedList>
-          </>
+          </View>
         )}
+
+        <View className="items-center py-6">
+          <SvgFromUri
+            uri={Image.resolveAssetSource(require('@/assets/echoes/echoes.svg')).uri}
+            width={72}
+            height={72}
+            color={`${theme.text}${parseInt("16", 16)}`}
+          />
+          <Text className="font-basteleur-bold text-3xl text-foreground/16">Echoes</Text>
+          <Text className="text-foreground/16 text-sm mt-1">Version {Constants.expoConfig?.version} ({Platform.select({
+            ios: Constants.platform?.ios?.buildNumber,
+            android: Constants.expoConfig?.android?.versionCode || ""
+          })})</Text>
+          <Text className="text-foreground/16 text-sm mt-3 font-basteleur-bold">Crafted with ♥ by Zelda</Text>
+        </View>
       </ScrollView>
     </BlurTargetView>
   );

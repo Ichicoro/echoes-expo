@@ -31,6 +31,7 @@ interface BoardActions {
   fetchData: (opts?: { force?: boolean }) => Promise<void>;
   switchBoard: (boardId: string) => Promise<void>;
   createBoard: (data: CreateBoardPayload) => Promise<Board>;
+  updateBoard: (data: Partial<CreateBoardPayload>) => Promise<void>;
   joinBoard: (code: string) => Promise<Board>;
   resetJoinCode: () => Promise<void>;
   leaveBoard: () => Promise<void>;
@@ -129,6 +130,16 @@ export const useBoardStore = create<BoardState & BoardActions>()(
       });
       await persistLastBoardId(board.id);
       return board;
+    },
+
+    updateBoard: async (data) => {
+      const { currentBoard } = get();
+      if (!currentBoard) return;
+      const { data: board } = await api.boards.update(currentBoard.id, data);
+      set((s) => {
+        s.currentBoard = board;
+        s.boards = s.boards.map((b) => (b.id === board.id ? board : b));
+      });
     },
 
     joinBoard: async (code) => {

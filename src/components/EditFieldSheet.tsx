@@ -1,0 +1,178 @@
+import { useToast } from '@/components/Toast';
+import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
+import { useTheme } from '@/hooks/use-theme';
+import { parseDjangoError } from '@/lib/api';
+import { haptics } from '@/lib/haptics';
+import { Pressable, ScrollView, Text, TextInput, View } from '@/tw';
+import BottomSheet, { BottomSheetView } from '@expo/ui/community/bottom-sheet';
+import { useState } from 'react';
+import type { KeyboardTypeOptions } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+
+interface EditFieldSheetProps {
+  visible: boolean;
+  onClose: () => void;
+  title: string;
+  value: string;
+  placeholder?: string;
+  multiline?: boolean;
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  autoCorrect?: boolean;
+  keyboardType?: KeyboardTypeOptions;
+  maxLength?: number;
+  onSave: (value: string) => Promise<void>;
+  successMessage?: string;
+}
+
+/**
+ * Reusable bottom sheet for editing a single text field (username, name,
+ * board title/description, etc). Handles its own save-in-flight state,
+ * toasts, and haptics so callers only need to supply the field and a save
+ * function that hits the API.
+ */
+export function EditFieldSheet({
+  visible,
+  onClose,
+  title,
+  value,
+  placeholder,
+  multiline,
+  autoCapitalize,
+  autoCorrect,
+  keyboardType,
+  maxLength,
+  onSave,
+  successMessage = 'Saved!',
+}: EditFieldSheetProps) {
+  const theme = useTheme();
+  const { show: showToast } = useToast();
+  const [text, setText] = useState(value);
+  const [isSaving, setIsSaving] = useState(false);
+  const [prevVisible, setPrevVisible] = useState(visible);
+
+  // Snapshot the current value whenever the sheet opens (adjusting state
+  // during render instead of an effect, so there's no stale-text flash).
+  if (visible !== prevVisible) {
+    setPrevVisible(visible);
+    if (visible) setText(value);
+  }
+
+  const hasChanges = text.trim() !== (value ?? '').trim();
+
+  function handleClose() {
+    if (isSaving) return;
+    onClose();
+  }
+
+  async function handleSave() {
+    if (isSaving || !hasChanges) return;
+    setIsSaving(true);
+    try {
+      await onSave(text.trim());
+      haptics.success();
+      showToast(successMessage, 'success');
+      onClose();
+    } catch (err) {
+      haptics.error();
+      showToast(parseDjangoError(err), 'error');
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  // Keying the input on `visible` forces a remount each time the sheet
+  // opens, so `autoFocus` fires and the keyboard comes up automatically
+  // (there's no ref forwarded through the @/tw TextInput wrapper to focus
+  // imperatively).
+  const inputKey = visible ? 'open' : 'closed';
+
+  return (
+    <BottomSheet
+      index={visible ? 0 : -1}
+      onClose={handleClose}
+      enablePanDownToClose={!isSaving}
+      backgroundStyle={{
+        backgroundColor: Platform.select({ ios: `${theme.background}11`, android: theme.background }),
+      }}
+      handleComponent={null}
+    >
+      <BottomSheetView>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <ScrollView
+            className={Platform.select({ ios: 'px-4 pt-5 pb-8', default: 'px-4 pb-6 pt-4' })}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View className="flex-row items-center mb-4">
+              <View className="flex-1">
+                <Pressable onPress={handleClose} disabled={isSaving} hitSlop={8}>
+                  <Text className={`text-[17px] ${isSaving ? 'text-foreground-secondary' : 'text-foreground'}`}>
+                    Cancel
+                  </Text>
+                </Pressable>
+              </View>
+              <Text className="text-[17px] font-semibold text-foreground text-center">{title}</Text>
+              <View className="flex-1">
+              <Pressable onPress={handleSave} disabled={isSaving || !hasChanges} hitSlop={8} className="flex items-end">
+                {isSaving ? (
+                  <ActivityIndicator size="small" />
+                ) : (
+                  <Text
+                    className={`text-[17px] font-semibold ${
+                      hasChanges ? 'text-foreground' : 'text-foreground-secondary'
+                    }`}
+                  >
+                    Save
+                  </Text>
+                )}
+              </Pressable>
+              </View>
+            </View>
+
+            {multiline ? (
+              <View
+                className="rounded-[20px] overflow-hidden bg-background-element px-4 py-3"
+                style={{ borderCurve: 'continuous' }}
+              >
+                <TextInput
+                  key={inputKey}
+                  autoFocus={visible}
+                  className="text-foreground min-h-24"
+                  style={{ textAlignVertical: 'top' }}
+                  placeholder={placeholder}
+                  placeholderTextColor="#999"
+                  value={text}
+                  onChangeText={setText}
+                  autoCapitalize={autoCapitalize}
+                  autoCorrect={autoCorrect ?? false}
+                  maxLength={maxLength}
+                  editable={!isSaving}
+                  multiline
+                />
+              </View>
+            ) : (
+              <SegmentedList>
+                <SegmentedRow>
+                  <TextInput
+                    key={inputKey}
+                    autoFocus={visible}
+                    className="text-foreground"
+                    placeholder={placeholder}
+                    placeholderTextColor="#999"
+                    value={text}
+                    onChangeText={setText}
+                    autoCapitalize={autoCapitalize}
+                    autoCorrect={autoCorrect ?? false}
+                    keyboardType={keyboardType}
+                    maxLength={maxLength}
+                    editable={!isSaving}
+                  />
+                </SegmentedRow>
+              </SegmentedList>
+            )}
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </BottomSheetView>
+    </BottomSheet>
+  );
+}

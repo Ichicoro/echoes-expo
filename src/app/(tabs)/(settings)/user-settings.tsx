@@ -1,5 +1,6 @@
+import { EditFieldSheet } from '@/components/EditFieldSheet';
 import { useToast } from '@/components/Toast';
-import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
+import { Chevron, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { api, parseDjangoError } from '@/lib/api';
@@ -12,9 +13,11 @@ import { BlurTargetView } from 'expo-blur';
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, Platform, ScrollView, View as RNView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+type EditingSheet = 'username' | 'name' | null;
 
 export default function UserSettingsScreen() {
   const insets = useSafeAreaInsets();
@@ -24,7 +27,9 @@ export default function UserSettingsScreen() {
   const { show: showToast } = useToast();
   const currentUser = useUserStore((s) => s.currentUser);
   const uploadProfilePicture = useUserStore((s) => s.uploadProfilePicture);
+  const updateProfile = useUserStore((s) => s.updateProfile);
   const logout = useAuthStore((s) => s.logout);
+  const [editingSheet, setEditingSheet] = useState<EditingSheet>(null);
 
   async function handlePickImage() {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -145,10 +150,14 @@ export default function UserSettingsScreen() {
           <SegmentedRow
             leading={<Text className="text-foreground">Username</Text>}
             trailing={
-              <Text className="text-zinc-500 dark:text-zinc-400">
-                {currentUser?.username ?? '—'}
-              </Text>
+              <View className="flex-row items-center gap-2">
+                <Text className="text-zinc-500 dark:text-zinc-400">
+                  {currentUser?.username ?? '—'}
+                </Text>
+                <Chevron />
+              </View>
             }
+            onPress={() => setEditingSheet('username')}
           />
           <SegmentedRow
             leading={<Text className="text-foreground">Email</Text>}
@@ -161,10 +170,14 @@ export default function UserSettingsScreen() {
           <SegmentedRow
             leading={<Text className="text-foreground">Name</Text>}
             trailing={
-              <Text className="text-zinc-500 dark:text-zinc-400">
-                {currentUser ? userName(currentUser) : '—'}
-              </Text>
+              <View className="flex-row items-center gap-2">
+                <Text className="text-zinc-500 dark:text-zinc-400">
+                  {currentUser ? userName(currentUser) : '—'}
+                </Text>
+                <Chevron />
+              </View>
             }
+            onPress={() => setEditingSheet('name')}
           />
         </SegmentedList>
 
@@ -180,6 +193,24 @@ export default function UserSettingsScreen() {
           </SegmentedRow>
         </SegmentedList>
       </ScrollView>
+
+      <EditFieldSheet
+        visible={editingSheet === 'username'}
+        onClose={() => setEditingSheet(null)}
+        title="Username"
+        value={currentUser?.username ?? ''}
+        autoCapitalize="none"
+        onSave={(value) => updateProfile({ username: value })}
+      />
+
+      <EditFieldSheet
+        visible={editingSheet === 'name'}
+        onClose={() => setEditingSheet(null)}
+        title="Name"
+        value={currentUser?.first_name ?? ''}
+        autoCapitalize="words"
+        onSave={(value) => updateProfile({ first_name: value })}
+      />
     </View>
     </BlurTargetView>
   );

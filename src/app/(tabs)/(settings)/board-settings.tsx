@@ -1,3 +1,4 @@
+import { EditFieldSheet } from '@/components/EditFieldSheet';
 import { useToast } from '@/components/Toast';
 import { Chevron, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
@@ -11,6 +12,8 @@ import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, View as RNView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+type EditingSheet = 'name' | 'description' | null;
 
 function confirmTwice(
   actionLabel: string,
@@ -37,6 +40,7 @@ export default function BoardSettingsScreen() {
   const currentBoard = useBoardStore((s) => s.currentBoard);
   const leaveBoard = useBoardStore((s) => s.leaveBoard);
   const deleteBoard = useBoardStore((s) => s.deleteBoard);
+  const updateBoard = useBoardStore((s) => s.updateBoard);
   const insets = useSafeAreaInsets();
   const blurTargetRef = useRef<RNView>(null);
   const headerStyle = useHeaderGlobalStyle(blurTargetRef);
@@ -44,6 +48,7 @@ export default function BoardSettingsScreen() {
   const { show: showToast } = useToast();
   const [isLeaving, setIsLeaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [editingSheet, setEditingSheet] = useState<EditingSheet>(null);
 
   function handleLeave() {
     if (!currentBoard) return;
@@ -116,16 +121,24 @@ export default function BoardSettingsScreen() {
               <SegmentedRow
                 leading={<Text className="text-foreground">Name</Text>}
                 trailing={
-                  <Text className="text-foreground-secondary">{currentBoard.name}</Text>
+                  <View className="flex-row items-center gap-2">
+                    <Text className="text-foreground-secondary">{currentBoard.name}</Text>
+                    <Chevron />
+                  </View>
                 }
+                onPress={() => setEditingSheet('name')}
               />
               <SegmentedRow
                 leading={<Text className="text-foreground">Description</Text>}
                 trailing={
-                  <Text className="text-foreground-secondary max-w-[160px]" numberOfLines={1}>
-                    {currentBoard.description ?? 'n/a'}
-                  </Text>
+                  <View className="flex-row items-center gap-2">
+                    <Text className="text-foreground-secondary max-w-40" numberOfLines={1}>
+                      {currentBoard.description ?? 'n/a'}
+                    </Text>
+                    <Chevron />
+                  </View>
                 }
+                onPress={() => setEditingSheet('description')}
               />
               <SegmentedRow
                 leading={<Text className="text-foreground">Members</Text>}
@@ -164,6 +177,27 @@ export default function BoardSettingsScreen() {
           </>
         )}
       </ScrollView>
+
+      {currentBoard && (
+        <>
+          <EditFieldSheet
+            visible={editingSheet === 'name'}
+            onClose={() => setEditingSheet(null)}
+            title="Name"
+            value={currentBoard.name}
+            onSave={(value) => updateBoard({ name: value })}
+          />
+
+          <EditFieldSheet
+            visible={editingSheet === 'description'}
+            onClose={() => setEditingSheet(null)}
+            title="Description"
+            value={currentBoard.description ?? ''}
+            multiline
+            onSave={(value) => updateBoard({ description: value })}
+          />
+        </>
+      )}
     </BlurTargetView>
   );
 }
