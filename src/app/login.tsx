@@ -2,9 +2,10 @@ import { Chevron } from '@/components/ui/SegmentedList';
 import { APP_NAME, DEFAULT_BASE_URL } from '@/constants/app';
 import { parseDjangoError } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
-import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput } from '@/tw';
+import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from '@/tw';
 import { Animated } from '@/tw/animated';
 import { router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { openBrowserAsync } from 'expo-web-browser';
 import { useState } from 'react';
 import { ActivityIndicator, Platform } from 'react-native';
@@ -42,14 +43,17 @@ export default function LoginScreen() {
   const login = useAuthStore((s) => s.login);
   const signup = useAuthStore((s) => s.signup);
 
-  const [mode, setMode] = useState<Mode>('signup');
+  const [mode, setMode] = useState<Mode>('login');
   const [username, setUsername] = useState('');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [baseUrl, setBaseUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showServerUrl, setShowServerUrl] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const opacity = useSharedValue(1);
   const fadeStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
@@ -72,6 +76,8 @@ export default function LoginScreen() {
 
   function switchMode(next: Mode) {
     setError(null);
+    setName('');
+    setConfirmPassword('');
     // eslint-disable-next-line react-hooks/immutability -- shared value mutation is the documented Reanimated API
     opacity.value = withTiming(0, { duration: FADE_DURATION }, (finished) => {
       if (!finished) return;
@@ -81,8 +87,13 @@ export default function LoginScreen() {
   }
 
   const isSignup = mode === 'signup';
+  const passwordsMatch = !isSignup || password === confirmPassword;
   const canSubmit =
-    username.trim() && password.trim() && (!isSignup || email.trim()) && !isLoading;
+    username.trim() &&
+    password.trim() &&
+    (!isSignup || (email.trim() && confirmPassword.trim())) &&
+    passwordsMatch &&
+    !isLoading;
 
   async function handleSubmit() {
     if (!canSubmit) return;
@@ -90,7 +101,13 @@ export default function LoginScreen() {
     setError(null);
     try {
       if (isSignup) {
-        await signup(username.trim(), email.trim(), password, baseUrl.trim() || undefined);
+        await signup(
+          username.trim(),
+          email.trim(),
+          password,
+          name.trim() || undefined,
+          baseUrl.trim() || undefined
+        );
       } else {
         await login(username.trim(), password, baseUrl.trim() || undefined);
       }
@@ -147,6 +164,17 @@ export default function LoginScreen() {
             <TextInput
               className={FIELD_CLASS}
               {...fieldProps}
+              placeholder="Name (optional)"
+              value={name}
+              onChangeText={setName}
+              autoCapitalize="words"
+              returnKeyType="next"
+            />
+          )}
+          {isSignup && (
+            <TextInput
+              className={FIELD_CLASS}
+              {...fieldProps}
               placeholder="Email"
               value={email}
               onChangeText={setEmail}
@@ -156,20 +184,65 @@ export default function LoginScreen() {
               returnKeyType="next"
             />
           )}
-          <TextInput
-            className={FIELD_CLASS}
-            {...fieldProps}
-            placeholder="Password"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            returnKeyType={showServerUrl ? 'next' : 'go'}
-            onSubmitEditing={showServerUrl ? undefined : handleSubmit}
-          />
+          <View>
+            <TextInput
+              className={`${FIELD_CLASS} pr-11`}
+              {...fieldProps}
+              placeholder="Password"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!showPassword}
+              returnKeyType={isSignup || showServerUrl ? 'next' : 'go'}
+              onSubmitEditing={isSignup || showServerUrl ? undefined : handleSubmit}
+            />
+            <Pressable
+              onPress={() => setShowPassword((v) => !v)}
+              hitSlop={8}
+              className="absolute right-0 top-0 bottom-0 items-center justify-center px-3.5"
+            >
+              <SymbolView
+                name={{ ios: showPassword ? 'eye.slash' : 'eye', android: 'visibility' }}
+                size={18}
+                tintColor="#999"
+                style={{ opacity: 0.7 }}
+              />
+            </Pressable>
+          </View>
+
+          {isSignup && (
+            <View>
+              <TextInput
+                className={`${FIELD_CLASS} pr-11`}
+                {...fieldProps}
+                placeholder="Confirm Password"
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                secureTextEntry={!showPassword}
+                returnKeyType={showServerUrl ? 'next' : 'go'}
+                onSubmitEditing={showServerUrl ? undefined : handleSubmit}
+              />
+              <Pressable
+                onPress={() => setShowPassword((v) => !v)}
+                hitSlop={8}
+                className="absolute right-0 top-0 bottom-0 items-center justify-center px-3.5"
+              >
+                <SymbolView
+                  name={{ ios: showPassword ? 'eye.slash' : 'eye', android: 'visibility' }}
+                  size={18}
+                  tintColor="#999"
+                  style={{ opacity: 0.7 }}
+                />
+              </Pressable>
+            </View>
+          )}
+
+          {isSignup && confirmPassword.trim().length > 0 && !passwordsMatch && (
+            <Text className="text-red-500 text-sm">Passwords don&apos;t match</Text>
+          )}
 
           <Pressable
             onPress={toggleServerUrl}
-            className="flex-row items-center justify-between rounded-xl"
+            className="flex-row items-center justify-between rounded-xl mt-1"
           >
             <Text className="text-foreground-secondary">Self-hosted server?</Text>
             <Animated.View style={chevronStyle}>

@@ -10,7 +10,7 @@ import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
 import { useUserStore } from '@/store/user';
 import { Pressable, Text, View } from '@/tw';
-import type { Expense } from '@/types';
+import { userName, type Expense } from '@/types';
 import { Button, Host, Icon, Row, Text as UIText } from '@expo/ui';
 import { clip, dropShadow, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
 import { buttonStyle, controlSize, font, padding, tint } from '@expo/ui/swift-ui/modifiers';
@@ -264,7 +264,7 @@ export default function ExpensesScreen() {
                           {expense.description ?? '???'}
                         </Text>
                         <Text className="text-xs text-foreground-secondary mt-0.5">
-                          by {expense.payer.first_name ?? expense.payer.username}
+                          by {userName(expense.payer)}
                         </Text>
                       </View>
 
@@ -279,8 +279,8 @@ export default function ExpensesScreen() {
           }}
         />
       )}
-      <View style={{ position: 'absolute', bottom: (Platform.OS === "ios" ? insets.bottom : 0) + 12, left: 0, right: 0, alignItems: 'center' }}>
-        <Host matchContents seedColor={Platform.OS === "android" ? theme.accent : undefined}>
+      <View style={{ position: 'absolute', bottom: (Platform.OS === "ios" ? insets.bottom : 0) + 12, left: 0, right: 0, height: Platform.OS === "android" ? 52 : undefined, alignItems: 'center' }}>
+        <Host matchContents style={Platform.OS === "android" ? { alignSelf: 'center' } : undefined} seedColor={Platform.OS === "android" ? theme.accent : undefined}>
           <Button
             variant={Platform.OS === 'android' ? 'filled' : 'outlined'}
             onPress={() => {

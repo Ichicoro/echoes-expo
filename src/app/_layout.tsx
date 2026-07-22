@@ -12,7 +12,7 @@ import { useEffect } from 'react';
 import { Appearance, useColorScheme } from 'react-native';
 import { colorScheme } from 'react-native-css';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -46,7 +46,7 @@ function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <ThemeProvider value={effectiveScheme === 'dark' ? DarkTheme : DefaultTheme}>
           <ToastProvider>
             <Stack screenOptions={{ headerShown: false, headerTitleAlign: 'center', headerTitleStyle: {

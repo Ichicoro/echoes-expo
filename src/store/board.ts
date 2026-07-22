@@ -1,7 +1,18 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { api } from '@/lib/api';
 import type { Board, CreateExpensePayload, Expense } from '@/types';
+
+const LAST_BOARD_KEY = 'board_last_board_id';
+
+async function persistLastBoardId(id: string | null) {
+  if (id) {
+    await AsyncStorage.setItem(LAST_BOARD_KEY, id);
+  } else {
+    await AsyncStorage.removeItem(LAST_BOARD_KEY);
+  }
+}
 
 interface BoardState {
   boards: Board[];
@@ -63,8 +74,10 @@ export const useBoardStore = create<BoardState & BoardActions>()(
         }
         let currentBoard = state.currentBoard;
         if (!currentBoard && boards.length > 0) {
-          currentBoard = boards[0];
-          set((s) => { s.currentBoard = boards[0]; });
+          const lastBoardId = await AsyncStorage.getItem(LAST_BOARD_KEY);
+          currentBoard = boards.find((b) => b.id === lastBoardId) ?? boards[0];
+          set((s) => { s.currentBoard = currentBoard; });
+          await persistLastBoardId(currentBoard.id);
         }
         if (currentBoard && (state.expenses.length === 0 || force)) {
           const requestId = ++expensesRequestId;
@@ -101,6 +114,7 @@ export const useBoardStore = create<BoardState & BoardActions>()(
         s.currentBoard = board;
         s.expenses = [];
       });
+      await persistLastBoardId(board.id);
       const { data } = await api.expenses.list(boardId);
       if (requestId !== expensesRequestId) return;
       set((s) => { s.expenses = sortExpenses(data); });
@@ -113,6 +127,7 @@ export const useBoardStore = create<BoardState & BoardActions>()(
         s.currentBoard = board;
         s.expenses = [];
       });
+      await persistLastBoardId(board.id);
       return board;
     },
 
@@ -125,6 +140,7 @@ export const useBoardStore = create<BoardState & BoardActions>()(
         s.currentBoard = board;
         s.expenses = [];
       });
+      await persistLastBoardId(board.id);
       return board;
     },
 
@@ -149,6 +165,7 @@ export const useBoardStore = create<BoardState & BoardActions>()(
         s.currentBoard = nextBoard;
         s.expenses = [];
       });
+      await persistLastBoardId(nextBoard?.id ?? null);
       if (nextBoard) {
         const requestId = ++expensesRequestId;
         const { data } = await api.expenses.list(nextBoard.id);
@@ -168,6 +185,7 @@ export const useBoardStore = create<BoardState & BoardActions>()(
         s.currentBoard = nextBoard;
         s.expenses = [];
       });
+      await persistLastBoardId(nextBoard?.id ?? null);
       if (nextBoard) {
         const requestId = ++expensesRequestId;
         const { data } = await api.expenses.list(nextBoard.id);

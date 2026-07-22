@@ -12,7 +12,7 @@ export interface User {
 
 export function userName(user: User): string {
   if (user.first_name) {
-    return user.last_name ? `${user.first_name} ${user.last_name}` : user.first_name;
+    return user.first_name;
   }
   return user.username;
 }

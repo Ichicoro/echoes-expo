@@ -62,8 +62,13 @@ export const api = {
   auth: {
     login: (username: string, password: string) =>
       apiClient.post<{ token: string }>('/api/auth/login/', { username, password }),
-    register: (username: string, email: string, password: string) =>
-      apiClient.post<{ token: string }>('/api/auth/register/', { username, email, password }),
+    register: (username: string, email: string, password: string, firstName?: string) =>
+      apiClient.post<{ token: string }>('/api/auth/register/', {
+        username,
+        email,
+        password,
+        ...(firstName ? { first_name: firstName } : {}),
+      }),
   },
 
   users: {
