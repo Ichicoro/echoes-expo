@@ -20,13 +20,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     ...(config.plugins ?? []),
-    ...(IS_DEV
-      ? [
-          [
-            withAndroidIconBadge,
-            { badges: [{ text: 'DEV', type: 'ribbon', color: 'black' }] },
-          ] as unknown as [string, Record<string, unknown>],
-        ]
-      : []),
+    // ...(IS_DEV
+    //   ? [
+    //       [
+    //         withAndroidIconBadge,
+    //         { badges: [{ text: 'DEV', type: 'ribbon', color: 'black' }] },
+    //       ] as unknown as [string, Record<string, unknown>],
+    //     ]
+    //   : []),
   ],
 });

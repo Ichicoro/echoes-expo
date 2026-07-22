@@ -8,7 +8,7 @@
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/datetimepicker": "^9.1.0",
-    "@sentry/react-native": "^8.19.0",
+    "@sentry/react-native": "~7.11.0",
     "@tailwindcss/postcss": "^4.3.2",
     "axios": "^1.18.1",
     "clsx": "^2.1.1",
@@ -68,6 +68,8 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "prebuild": "expo prebuild --clean",
+    "prebuild:prod": "cross-env APP_VARIANT=production expo prebuild --clean",
+    "credentials:prod": "cross-env APP_VARIANT=production eas credentials --platform ios",
     "web": "expo start --web",
     "lint": "expo lint"
   },

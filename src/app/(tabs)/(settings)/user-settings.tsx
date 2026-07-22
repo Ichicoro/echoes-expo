@@ -2,7 +2,7 @@ import { useToast } from '@/components/Toast';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
-import { parseDjangoError } from '@/lib/api';
+import { api, parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
 import { useAuthStore } from '@/store/auth';
 import { useUserStore } from '@/store/user';
@@ -67,6 +67,52 @@ export default function UserSettingsScreen() {
     ]);
   }
 
+  async function performDeleteAccount() {
+    if (!currentUser) return;
+    try {
+      await api.users.delete(currentUser.id);
+      await logout();
+      router.replace('/login');
+    } catch (err) {
+      haptics.error();
+      showToast(parseDjangoError(err), 'error');
+    }
+  }
+
+  function confirmDeleteAccountFinal() {
+    Alert.alert(
+      'Are you absolutely sure?',
+      'There is no undo. Your account will be gone immediately.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete My Account', style: 'destructive', onPress: performDeleteAccount },
+      ],
+    );
+  }
+
+  function confirmDeleteAccountSecond() {
+    Alert.alert(
+      'This cannot be undone',
+      'Habits and expenses you added to shared boards may remain visible to other members, but your account, profile, and login will be permanently gone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Continue', style: 'destructive', onPress: confirmDeleteAccountFinal },
+      ],
+    );
+  }
+
+  function handleDeleteAccount() {
+    if (!currentUser) return;
+    Alert.alert(
+      'Delete Account',
+      'This will permanently delete your account and profile picture.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Continue', style: 'destructive', onPress: confirmDeleteAccountSecond },
+      ],
+    );
+  }
+
   return (
     <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
     <View className="flex-1 bg-background">
@@ -122,9 +168,15 @@ export default function UserSettingsScreen() {
           />
         </SegmentedList>
 
-        <SegmentedList>
+        <SegmentedList className="mb-6">
           <SegmentedRow onPress={handleLogout} destructive>
             <Text className="text-red-500 font-medium">Sign Out</Text>
+          </SegmentedRow>
+        </SegmentedList>
+
+        <SegmentedList>
+          <SegmentedRow onPress={handleDeleteAccount} destructive>
+            <Text className="text-red-500 font-medium">Delete Account</Text>
           </SegmentedRow>
         </SegmentedList>
       </ScrollView>

@@ -1,10 +1,11 @@
 import { Chevron } from '@/components/ui/SegmentedList';
-import { APP_NAME } from '@/constants/app';
+import { APP_NAME, DEFAULT_BASE_URL } from '@/constants/app';
 import { parseDjangoError } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput } from '@/tw';
 import { Animated } from '@/tw/animated';
 import { router } from 'expo-router';
+import { openBrowserAsync } from 'expo-web-browser';
 import { useState } from 'react';
 import { ActivityIndicator, Platform } from 'react-native';
 import {
@@ -62,6 +63,11 @@ export default function LoginScreen() {
     const next = !showServerUrl;
     setShowServerUrl(next);
     chevronRotation.value = withTiming(next ? 90 : 0, { duration: FADE_DURATION });
+  }
+
+  function handlePrivacyPolicy() {
+    const resolvedBaseUrl = (baseUrl.trim() || DEFAULT_BASE_URL).replace(/\/+$/, '');
+    openBrowserAsync(`${resolvedBaseUrl}/privacy`);
   }
 
   function switchMode(next: Mode) {
@@ -218,6 +224,10 @@ export default function LoginScreen() {
               </Text>
             </Pressable>
           </Animated.View>
+
+          <Pressable onPress={handlePrivacyPolicy} className="items-center mt-6">
+            <Text className="text-foreground-secondary text-xs underline">Privacy Policy</Text>
+          </Pressable>
         </Animated.View>
       </ScrollView>
     </KeyboardAvoidingView>

@@ -2,6 +2,7 @@ import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
+import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
 import { useSettingsStore } from '@/store/settings';
 import { useUserStore } from '@/store/user';
@@ -13,6 +14,7 @@ import { BlurTargetView } from 'expo-blur';
 import { router, Stack } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { SymbolView } from 'expo-symbols';
+import { openBrowserAsync } from 'expo-web-browser';
 import { useRef } from 'react';
 import { Platform, View as RNView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -32,6 +34,7 @@ const selectionIcon = Icon.select({
 export default function SettingsScreen() {
   const currentUser = useUserStore((s) => s.currentUser);
   const currentBoard = useBoardStore((s) => s.currentBoard);
+  const baseUrl = useAuthStore((s) => s.baseUrl);
   const themeMode = useSettingsStore((s) => s.themeMode);
   const oledDarkMode = useSettingsStore((s) => s.oledDarkMode);
   const setThemeMode = useSettingsStore((s) => s.setThemeMode);
@@ -41,6 +44,10 @@ export default function SettingsScreen() {
   const blurTargetRef = useRef<RNView>(null);
   const headerStyle = useHeaderGlobalStyle(blurTargetRef);
   const headerHeight = useHeaderHeight();
+
+  function handlePrivacyPolicy() {
+    openBrowserAsync(`${baseUrl.replace(/\/+$/, '')}/privacy`);
+  }
 
   return (
     <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
@@ -119,6 +126,11 @@ export default function SettingsScreen() {
 
         <SectionTitle>About</SectionTitle>
         <SegmentedList>
+          <SegmentedRow
+            leading={<Text className="text-foreground">Privacy Policy</Text>}
+            trailing={<Chevron />}
+            onPress={handlePrivacyPolicy}
+          />
           <SegmentedRow
             leading={<Text className="text-foreground">Acknowledgements & Licenses</Text>}
             trailing={<Chevron />}

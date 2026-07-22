@@ -1,6 +1,7 @@
 import { useToast } from '@/components/Toast';
 import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
+import { SHOW_QR_CODE_LOGO } from '@/constants/app';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
@@ -109,8 +110,12 @@ export default function BoardInviteScreen() {
               <QRCode
                 data={inviteUrl}
                 size={220}
+                logo={SHOW_QR_CODE_LOGO ? {
+                  href: require('@/assets/echoes/echoes.png'),
+                  scale: 5,
+                  padding: 5
+                } : undefined}
                 isPiecesGlued
-                // pieceScale={0.9}
                 pieceBorderRadius={5}
                 outerEyesOptions={{ scale: 1, borderRadius: 5 }}
                 color={theme.background}

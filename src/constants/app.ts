@@ -10,3 +10,5 @@ export const CURRENCY_SYMBOL = 'E';
 export const CURRENCY_NAME = 'Echo';
 export const CURRENCY_NAME_PLURAL = 'Echoes';
 export const CURRENCY_DECIMALS = 2;
+
+export const SHOW_QR_CODE_LOGO = false; // Set to true to show the Echoes logo in the QR code, false to hide it

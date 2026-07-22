@@ -1,6 +1,6 @@
-import axios, { AxiosError } from 'axios';
 import { DEFAULT_BASE_URL } from '@/constants/app';
 import type { Board, CreateExpensePayload, Expense, User } from '@/types';
+import axios, { AxiosError } from 'axios';
 
 export const apiClient = axios.create({
   baseURL: DEFAULT_BASE_URL,
@@ -54,6 +54,7 @@ export function parseDjangoError(error: unknown): string {
     }
   }
   if (Array.isArray(data) && data.length > 0) return String(data[0]);
+  console.error("parseDjangoError", error.code);
   return 'An unknown error occurred';
 }
 
