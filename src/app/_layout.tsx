@@ -5,7 +5,7 @@ import { SENTRY_DSN } from '@/constants/app';
 import { useAuthStore } from '@/store/auth';
 import { useSettingsStore } from '@/store/settings';
 import * as Sentry from '@sentry/react-native';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -16,18 +16,31 @@ import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-c
 
 SplashScreen.preventAutoHideAsync();
 
+// Consent gate: nothing leaves the device until the user has answered the crash reporting
+// prompt and opted in. Dropping events here (rather than skipping Sentry.init) keeps native
+// crash capture wired up so we don't lose reports generated before the JS layer is ready.
+function crashReportingConsented() {
+  const { loaded, crashReportingEnabled } = useSettingsStore.getState();
+  return loaded && crashReportingEnabled;
+}
+
 Sentry.init({
   dsn: SENTRY_DSN,
   sendDefaultPii: false,
   tracesSampleRate: 0.2,
   // Tells us whether an error came from a dev build or a real release.
   environment: __DEV__ ? 'development' : 'production',
+  beforeSend: (event) => (crashReportingConsented() ? event : null),
+  beforeSendTransaction: (event) => (crashReportingConsented() ? event : null),
+  beforeBreadcrumb: (breadcrumb) => (crashReportingConsented() ? breadcrumb : null),
 });
 
 function RootLayout() {
   const init = useAuthStore((s) => s.init);
   const loadSettings = useSettingsStore((s) => s.load);
   const themeMode = useSettingsStore((s) => s.themeMode);
+  const settingsLoaded = useSettingsStore((s) => s.loaded);
+  const crashReportingPromptSeen = useSettingsStore((s) => s.crashReportingPromptSeen);
   const systemScheme = useColorScheme();
 
   useEffect(() => {
@@ -35,6 +48,12 @@ function RootLayout() {
       SplashScreen.hideAsync();
     });
   }, []);
+
+  useEffect(() => {
+    if (settingsLoaded && !crashReportingPromptSeen) {
+      router.push('/crash-reporting-consent');
+    }
+  }, [settingsLoaded, crashReportingPromptSeen]);
 
   const effectiveScheme =
     themeMode === 'system' ? systemScheme : themeMode === 'dark' ? 'dark' : 'light';
@@ -109,6 +128,18 @@ function RootLayout() {
                   headerBlurEffect: undefined,
                   headerShadowVisible: true,
                   headerBackVisible: true,
+                }}
+              />
+              <Stack.Screen
+                name="crash-reporting-consent"
+                options={{
+                  presentation: 'modal',
+                  headerShown: false,
+                  headerTransparent: true,
+                  headerBlurEffect: undefined,
+                  headerShadowVisible: true,
+                  headerBackVisible: false,
+                  gestureEnabled: false,
                 }}
               />
             </Stack>

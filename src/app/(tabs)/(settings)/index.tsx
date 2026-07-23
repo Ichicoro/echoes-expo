@@ -17,7 +17,7 @@ import { useHeaderHeight } from 'expo-router/react-navigation';
 import { SymbolView } from 'expo-symbols';
 import { openBrowserAsync } from 'expo-web-browser';
 import { useRef } from 'react';
-import { Image, Platform, View as RNView } from 'react-native';
+import { Image, Platform, Switch, View as RNView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SvgFromUri } from 'react-native-svg';
 
@@ -39,8 +39,10 @@ export default function SettingsScreen() {
   const baseUrl = useAuthStore((s) => s.baseUrl);
   const themeMode = useSettingsStore((s) => s.themeMode);
   const oledDarkMode = useSettingsStore((s) => s.oledDarkMode);
+  const crashReportingEnabled = useSettingsStore((s) => s.crashReportingEnabled);
   const setThemeMode = useSettingsStore((s) => s.setThemeMode);
   const setOledDarkMode = useSettingsStore((s) => s.setOledDarkMode);
+  const setCrashReportingEnabled = useSettingsStore((s) => s.setCrashReportingEnabled);
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const blurTargetRef = useRef<RNView>(null);
@@ -125,6 +127,20 @@ export default function SettingsScreen() {
             </SegmentedList>
           </>
         )}
+
+        <SectionTitle>Privacy</SectionTitle>
+        <SegmentedList className="mb-1">
+          <SegmentedRow
+            leading={<Text className="text-foreground">Share Crash & Diagnostic Reports</Text>}
+            trailing={
+              <Switch
+                value={crashReportingEnabled}
+                onValueChange={setCrashReportingEnabled}
+                trackColor={{ true: theme.accent }}
+              />
+            }
+          />
+        </SegmentedList>
 
         <SectionTitle>About</SectionTitle>
         <SegmentedList>

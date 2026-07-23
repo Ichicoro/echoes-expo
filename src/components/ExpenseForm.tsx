@@ -441,20 +441,23 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
             <SectionTitle>Split</SectionTitle>
             <SegmentedList className="mb-3">
               <SegmentedRow>
-                <Picker
-                  options={[
-                    { label: 'Equal', value: 'equal' as SplitTypeEnum },
-                    { label: 'Percent', value: 'percentage' as SplitTypeEnum },
-                    { label: 'Amount', value: 'amount' as SplitTypeEnum },
-                  ]}
-                  tintColor={theme.accentLight}
-                  textColor={theme.text}
-                  value={splitType}
-                  onChange={(v) => {
-                    setSplitType(v);
-                    setParticipants((prev) => recalcSplits(prev, v, amount));
-                  }}
-                />
+                <View className="flex-row items-end gap-2 w-full"> 
+                  <Picker
+                    style={{ width: "100%" }}
+                    options={[
+                      { label: 'Equal', value: 'equal' as SplitTypeEnum },
+                      { label: 'Percent', value: 'percentage' as SplitTypeEnum },
+                      { label: 'Amount', value: 'amount' as SplitTypeEnum },
+                    ]}
+                    tintColor={theme.accentLight}
+                    textColor={theme.text}
+                    value={splitType}
+                    onChange={(v) => {
+                      setSplitType(v);
+                      setParticipants((prev) => recalcSplits(prev, v, amount));
+                    }}
+                  />
+                </View>
               </SegmentedRow>
               {participants.map((p) => (
                 <ParticipantRow

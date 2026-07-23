@@ -2,6 +2,7 @@ import { useToast } from '@/components/Toast';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { haptics } from '@/lib/haptics';
+import { useSettingsStore } from '@/store/settings';
 import { Text, View } from '@/tw';
 import * as Sentry from '@sentry/react-native';
 import { BlurTargetView } from 'expo-blur';
@@ -17,6 +18,13 @@ export default function DeveloperOptionsScreen() {
   const blurTargetRef = useRef<RNView>(null);
   const headerStyle = useHeaderGlobalStyle(blurTargetRef);
   const { show: showToast } = useToast();
+  const resetCrashReportingPrompt = useSettingsStore((s) => s.resetCrashReportingPrompt);
+
+  function handleResetCrashReportingPrompt() {
+    resetCrashReportingPrompt();
+    haptics.success();
+    showToast('Crash reporting prompt reset.', 'success');
+  }
 
   function handleCaptureMessage() {
     Sentry.captureMessage('Sentry test message (mobile, developer options)');
@@ -59,6 +67,9 @@ export default function DeveloperOptionsScreen() {
             </SegmentedRow>
             <SegmentedRow onPress={handleThrowError} destructive>
               <Text className="text-red-500 font-medium">Throw Test Error (crashes app)</Text>
+            </SegmentedRow>
+            <SegmentedRow onPress={handleResetCrashReportingPrompt}>
+              <Text className="text-foreground">Reset Crash/Diagnostics Prompt</Text>
             </SegmentedRow>
           </SegmentedList>
         </ScrollView>

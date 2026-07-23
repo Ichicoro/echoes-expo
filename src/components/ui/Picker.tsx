@@ -1,8 +1,9 @@
 import { darkenForWhiteText } from '@/lib/color';
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { Host, SegmentedButton, SingleChoiceSegmentedButtonRow, Text } from '@expo/ui/jetpack-compose';
-import { Platform } from 'react-native';
+import { fillMaxWidth, weight } from '@expo/ui/jetpack-compose/modifiers';
 import type { StyleProp, ViewStyle } from 'react-native';
+import { Platform } from 'react-native';
 
 interface PickerProps<T extends string> {
   options: { label: string; value: T }[];
@@ -39,8 +40,8 @@ export function Picker<T extends string>({
     const activeContainerColor = tintColor ? darkenForWhiteText(tintColor) : undefined;
 
     return (
-      <Host matchContents style={style}>
-        <SingleChoiceSegmentedButtonRow>
+      <Host matchContents={{ vertical: true }} style={style}>
+        <SingleChoiceSegmentedButtonRow modifiers={[fillMaxWidth()]}>
           {options.map((opt, index) => (
             <SegmentedButton
               key={opt.value}
@@ -48,6 +49,7 @@ export function Picker<T extends string>({
               onClick={() => enabled && onChange(opt.value)}
               enabled={enabled}
               colors={activeContainerColor ? { activeContainerColor, activeContentColor: 'white' } : undefined}
+              modifiers={[weight(1)]}
             >
               <SegmentedButton.Label>
                 <Text color={index === selectedIndex ? 'white' : textColor}>{opt.label}</Text>
