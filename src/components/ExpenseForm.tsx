@@ -337,12 +337,14 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
             trailing={
               <TextInput
                 className="text-foreground min-w-50 max-w-[80%] text-right"
+                style={{ includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
                 placeholder="Description"
                 placeholderTextColor="#999"
                 value={description}
                 onChangeText={setDescription}
                 returnKeyType="next"
                 autoCorrect={false}
+                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
               />
             }
           >
@@ -353,19 +355,20 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
             trailing={
               <View className="flex-row items-center gap-1 font-basteleur-bold">
                 <Text
-                  className={`text-sm font-bold font-basteleur-bold ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-gray-500 dark:text-gray-500'}`}
+                  className={`text-sm font-basteleur-bold ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-gray-500 dark:text-gray-500'}`}
                 >
                   {CURRENCY_SYMBOL}
                 </Text>
                 <TextInput
                   className={`text-right font-basteleur-bold ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-foreground'}`}
-                  style={{ minWidth: 50 }}
+                  style={{ minWidth: 50, includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
                   placeholder="0.00"
                   placeholderTextColor="#999"
                   value={amountText}
                   onChangeText={(t) => setAmountText(sanitizeNumericInput(t))}
                   keyboardType="decimal-pad"
                   inputAccessoryViewID={Platform.OS === 'ios' ? 'hide-keyboard-amount' : undefined}
+                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 />
                 <HideKeyboardAccessory nativeID="hide-keyboard-amount" />
               </View>
@@ -714,17 +717,19 @@ function ParticipantRow({
       }
       trailing={
         <View className="flex-row items-center gap-1 font-basteleur-bold">
-          {<Text className="text-sm font-bold text-gray-500 dark:text-gray-500 font-basteleur-bold">{splitType !== "percentage" ? CURRENCY_SYMBOL : "%"}</Text>}
+          {<Text className="text-sm text-gray-500 dark:text-gray-500 font-basteleur-bold">{splitType !== "percentage" ? CURRENCY_SYMBOL : "%"}</Text>}
           <TextInput
             className={clsx("text-foreground-secondary font-basteleur-bold text-right min-w-15", {
               "text-foreground!": splitType !== 'equal' && participant.isActive
             })}
+            style={{ includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
             value={localText}
             onChangeText={handleChangeText}
             keyboardType="decimal-pad"
             inputAccessoryViewID={Platform.OS === 'ios' ? `hide-keyboard-${participant.user.id}` : undefined}
             editable={splitType !== 'equal' && participant.isActive}
             selectTextOnFocus
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           />
           <HideKeyboardAccessory nativeID={`hide-keyboard-${participant.user.id}`} />
         </View>
