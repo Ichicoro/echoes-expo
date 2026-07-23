@@ -194,40 +194,17 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     return null;
   }
 
-  // Hard requirements: Save is disabled outright, not warned-and-confirmable,
-  // when these are missing — the backend rejects the request without them
-  // (payer_id is required) or the numbers are simply nonsensical (splits that
-  // don't add up). Amount is the one exception: an invalid amount is flagged
-  // (red) and gated behind a confirmation instead of blocking Save, since a
-  // placeholder amount is a common in-progress state while filling the form.
+  // Hard requirements: Save is disabled outright when these are missing —
+  // the backend rejects the request without them (payer_id is required) or
+  // the numbers are simply nonsensical (a zero amount, or splits that don't
+  // add up).
   const isValid =
-    description.trim().length > 0 && !!selectedPayer && validateSplits() === null;
+    description.trim().length > 0 &&
+    !!selectedPayer &&
+    !amountInvalid &&
+    validateSplits() === null;
 
-  function collectWarnings(): string[] {
-    const warnings: string[] = [];
-    if (amountInvalid) warnings.push('Amount is 0 or invalid.');
-    return warnings;
-  }
-
-  function handleSubmit() {
-    if (!isValid || !currentBoard) return;
-    const warnings = collectWarnings();
-    if (warnings.length === 0) {
-      submitExpense();
-      return;
-    }
-    haptics.error();
-    Alert.alert(
-      'Save anyway?',
-      warnings.join('\n'),
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Save Anyway', style: 'destructive', onPress: () => submitExpense() },
-      ],
-    );
-  }
-
-  async function submitExpense() {
+  const submitExpense = useCallback(async () => {
     if (!currentBoard) return;
     setIsLoading(true);
     haptics.medium();
@@ -267,7 +244,26 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [
+    currentBoard,
+    amount,
+    description,
+    selectedCategory,
+    selectedDate,
+    splitType,
+    selectedPayer,
+    participants,
+    expense,
+    updateExpense,
+    createExpense,
+    showToast,
+    onSuccess,
+  ]);
+
+  const handleSubmit = useCallback(() => {
+    if (!isValid || !currentBoard) return;
+    submitExpense();
+  }, [isValid, currentBoard, submitExpense]);
 
   async function handleDelete() {
     if (!expense) return;
@@ -659,19 +655,23 @@ function ParticipantRow({
     splitType === 'percentage' ? participant.percentage : participant.amount;
 
   const [localText, setLocalText] = useState(currentValue.toFixed(2));
+  const [prevCurrentValue, setPrevCurrentValue] = useState(currentValue);
 
-  useEffect(() => {
-    // Only overwrite what the user is typing if the number changed for a
-    // reason other than their own input (split type switch, equal recalc).
-    // An empty field parses as 0 same as the underlying value, so it's left
-    // alone instead of being snapped back to "0.00" — otherwise there'd be
-    // no way to clear the field to type a new number.
+  // Adjust local text when currentValue changes for a reason other than the
+  // user's own typing (split type switch, equal recalc) — done during render
+  // rather than in an effect, per React's guidance for syncing derived state
+  // from props without an extra render pass. Refs can't be read/written
+  // during render, so the "previous value" tracker is state, not a ref. An
+  // empty field parses as 0 same as the underlying value, so it's left alone
+  // instead of being snapped back to "0.00" — otherwise there'd be no way to
+  // clear the field to type a new number.
+  if (prevCurrentValue !== currentValue) {
+    setPrevCurrentValue(currentValue);
     const localValue = localText === '' ? 0 : parseFloat(localText);
     if (localValue !== currentValue) {
       setLocalText(currentValue.toFixed(2));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentValue]);
+  }
 
   function handleChangeText(t: string) {
     const sanitized = sanitizeNumericInput(t);
