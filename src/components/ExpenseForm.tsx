@@ -9,6 +9,7 @@ import { parseDjangoError } from '@/lib/api';
 import { formatDateForApi } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
+import { useUserStore } from '@/store/user';
 import {
   KeyboardAvoidingView,
   Pressable,
@@ -91,6 +92,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   const createExpense = useBoardStore((s) => s.createExpense);
   const updateExpense = useBoardStore((s) => s.updateExpense);
   const deleteExpense = useBoardStore((s) => s.deleteExpense);
+  const currentUser = useUserStore((s) => s.currentUser);
 
   const [description, setDescription] = useState(expense?.description ?? '');
   const [amountText, setAmountText] = useState(
@@ -111,9 +113,17 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     currentBoard ? buildParticipants(currentBoard, expense) : [],
   );
   const [selectedPayer, setSelectedPayer] = useState<User | null>(
-    expense?.payer ?? null,
+    expense?.payer ?? currentUser ?? null,
   );
   const [showPayerPicker, setShowPayerPicker] = useState(false);
+
+  useEffect(() => {
+    // currentUser may still be loading when this form mounts (e.g. cold
+    // start straight into add-expense); pick it up as soon as it arrives.
+    if (!expense && !selectedPayer && currentUser) {
+      setSelectedPayer(currentUser);
+    }
+  }, [currentUser, expense, selectedPayer]);
   const [isLoading, setIsLoading] = useState(false);
 
   const amount = parseFloat(amountText) || 0;
