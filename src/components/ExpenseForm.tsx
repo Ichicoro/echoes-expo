@@ -117,10 +117,6 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   const [isLoading, setIsLoading] = useState(false);
 
   const amount = parseFloat(amountText) || 0;
-  // Hard requirement: nothing to save without these. Amount is intentionally
-  // NOT included — an invalid amount is flagged (red) and gated behind a
-  // confirmation instead of silently disabling Save.
-  const isValid = description.trim().length > 0;
   const amountInvalid = !(amount > 0);
 
   const recalcSplits = useCallback(
@@ -171,6 +167,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   }
 
   function validateSplits(): string | null {
+    if (!(currentBoard?.users.length)) return null;
     const active = participants.filter((p) => p.isActive);
     if (active.length === 0) return 'Select at least one person to split with.';
     if (splitType === 'percentage') {
@@ -187,11 +184,18 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     return null;
   }
 
+  // Hard requirements: Save is disabled outright, not warned-and-confirmable,
+  // when these are missing — the backend rejects the request without them
+  // (payer_id is required) or the numbers are simply nonsensical (splits that
+  // don't add up). Amount is the one exception: an invalid amount is flagged
+  // (red) and gated behind a confirmation instead of blocking Save, since a
+  // placeholder amount is a common in-progress state while filling the form.
+  const isValid =
+    description.trim().length > 0 && !!selectedPayer && validateSplits() === null;
+
   function collectWarnings(): string[] {
     const warnings: string[] = [];
     if (amountInvalid) warnings.push('Amount is 0 or invalid.');
-    const splitError = validateSplits();
-    if (splitError) warnings.push(splitError);
     return warnings;
   }
 
@@ -641,10 +645,29 @@ function ParticipantRow({
 }) {
   const displayName =
     participant.user.first_name || participant.user.username;
-  const valueText =
-    splitType === 'percentage'
-      ? participant.percentage.toFixed(2)
-      : participant.amount.toFixed(2);
+  const currentValue =
+    splitType === 'percentage' ? participant.percentage : participant.amount;
+
+  const [localText, setLocalText] = useState(currentValue.toFixed(2));
+
+  useEffect(() => {
+    // Only overwrite what the user is typing if the number changed for a
+    // reason other than their own input (split type switch, equal recalc).
+    // An empty field parses as 0 same as the underlying value, so it's left
+    // alone instead of being snapped back to "0.00" — otherwise there'd be
+    // no way to clear the field to type a new number.
+    const localValue = localText === '' ? 0 : parseFloat(localText);
+    if (localValue !== currentValue) {
+      setLocalText(currentValue.toFixed(2));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentValue]);
+
+  function handleChangeText(t: string) {
+    const sanitized = sanitizeNumericInput(t);
+    setLocalText(sanitized);
+    onValueChange(sanitized);
+  }
 
   const theme = useTheme();
 
@@ -683,8 +706,8 @@ function ParticipantRow({
             className={clsx("text-foreground-secondary font-basteleur-bold text-right min-w-15", {
               "text-foreground!": splitType !== 'equal' && participant.isActive
             })}
-            value={valueText}
-            onChangeText={onValueChange}
+            value={localText}
+            onChangeText={handleChangeText}
             keyboardType="decimal-pad"
             inputAccessoryViewID={Platform.OS === 'ios' ? `hide-keyboard-${participant.user.id}` : undefined}
             editable={splitType !== 'equal' && participant.isActive}

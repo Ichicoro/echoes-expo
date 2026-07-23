@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
 import { Animated, Platform } from 'react-native';
+import { FullWindowOverlay } from 'react-native-screens';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pressable, Text, View } from '@/tw';
 
@@ -99,24 +100,38 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  const overlay = toasts.length > 0 && (
+    <View
+      style={{
+        position: 'absolute',
+        bottom: insets.bottom + (Platform.OS === 'ios' ? 90 : 70),
+        left: 0,
+        right: 0,
+        zIndex: 9999,
+      }}
+      pointerEvents="box-none"
+    >
+      {toasts.map((t) => (
+        <ToastItem key={t.id} toast={t} onDismiss={() => dismiss(t.id)} bottomInset={insets.bottom} />
+      ))}
+    </View>
+  );
+
   return (
     <ToastContext.Provider value={{ show }}>
       {children}
-      {toasts.length > 0 && (
-        <View
-          style={{
-            position: 'absolute',
-            bottom: insets.bottom + (Platform.OS === 'ios' ? 90 : 70),
-            left: 0,
-            right: 0,
-            zIndex: 9999,
-            pointerEvents: 'box-none',
-          }}
-        >
-          {toasts.map((t) => (
-            <ToastItem key={t.id} toast={t} onDismiss={() => dismiss(t.id)} bottomInset={insets.bottom} />
-          ))}
-        </View>
+      {/* React Navigation's `presentation: 'modal'` screens (add-expense,
+          create-board, etc.) present as their own native view controller on
+          iOS via react-native-screens, which visually covers a plain
+          absolutely-positioned sibling view — a toast fired while one of
+          those is open would render invisibly underneath it. FullWindowOverlay
+          is react-native-screens' own escape hatch for content that must sit
+          above every presented screen; Android doesn't have this stacking
+          problem, so it just gets the plain overlay. */}
+      {Platform.OS === 'ios' ? (
+        <FullWindowOverlay>{overlay}</FullWindowOverlay>
+      ) : (
+        overlay
       )}
     </ToastContext.Provider>
   );
