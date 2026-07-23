@@ -72,6 +72,12 @@ export default function UserSettingsScreen() {
     ]);
   }
 
+  async function validateUsername(candidate: string): Promise<string | null> {
+    if (candidate.toLowerCase() === (currentUser?.username ?? '').toLowerCase()) return null;
+    const res = await api.users.checkUsername(candidate);
+    return res.data.available ? null : 'That username is taken.';
+  }
+
   async function performDeleteAccount() {
     if (!currentUser) return;
     try {
@@ -201,6 +207,7 @@ export default function UserSettingsScreen() {
         value={currentUser?.username ?? ''}
         autoCapitalize="none"
         onSave={(value) => updateProfile({ username: value })}
+        onValidate={validateUsername}
       />
 
       <EditFieldSheet

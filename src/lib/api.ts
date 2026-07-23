@@ -76,6 +76,10 @@ export const api = {
     get: (id: string) => apiClient.get<User>(`/api/users/${id}/`),
     update: (id: string, data: Partial<User>) => apiClient.put<User>(`/api/users/${id}/`, data),
     delete: (id: string) => apiClient.delete(`/api/users/${id}/`),
+    checkUsername: (username: string) =>
+      apiClient.get<{ available: boolean }>('/api/users/check-username/', { params: { username } }),
+    checkEmail: (email: string) =>
+      apiClient.get<{ available: boolean }>('/api/users/check-email/', { params: { email } }),
     uploadProfilePicture: (formData: FormData) =>
       apiClient.post('/api/users/me/profile-picture/', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },

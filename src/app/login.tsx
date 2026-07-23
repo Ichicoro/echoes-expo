@@ -1,13 +1,13 @@
 import { Chevron } from '@/components/ui/SegmentedList';
 import { APP_NAME, DEFAULT_BASE_URL } from '@/constants/app';
-import { parseDjangoError } from '@/lib/api';
+import { api, parseDjangoError } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from '@/tw';
 import { Animated } from '@/tw/animated';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { openBrowserAsync } from 'expo-web-browser';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform } from 'react-native';
 import {
   LinearTransition,
@@ -54,6 +54,12 @@ export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [showServerUrl, setShowServerUrl] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  // Result of the most recently completed username/email availability
+  // check, keyed by the text it was run against.
+  const [usernameCheck, setUsernameCheck] = useState<{ text: string; taken: boolean } | null>(
+    null
+  );
+  const [emailCheck, setEmailCheck] = useState<{ text: string; taken: boolean } | null>(null);
 
   const opacity = useSharedValue(1);
   const fadeStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
@@ -87,13 +93,53 @@ export default function LoginScreen() {
   }
 
   const isSignup = mode === 'signup';
+  const trimmedUsername = username.trim();
   const passwordsMatch = !isSignup || password === confirmPassword;
+  const isCheckingUsername =
+    isSignup && !!trimmedUsername && usernameCheck?.text !== trimmedUsername;
+  const usernameTaken =
+    isSignup && usernameCheck?.text === trimmedUsername && usernameCheck.taken;
+  const trimmedEmail = email.trim();
+  const isValidEmailFormat = /\S+@\S+\.\S+/.test(trimmedEmail);
+  const isCheckingEmail =
+    isSignup && isValidEmailFormat && emailCheck?.text !== trimmedEmail;
+  const emailTaken = isSignup && emailCheck?.text === trimmedEmail && emailCheck.taken;
   const canSubmit =
-    username.trim() &&
+    trimmedUsername &&
     password.trim() &&
-    (!isSignup || (email.trim() && confirmPassword.trim())) &&
+    (!isSignup || (trimmedEmail && confirmPassword.trim())) &&
     passwordsMatch &&
+    !isCheckingUsername &&
+    !usernameTaken &&
+    !isCheckingEmail &&
+    !emailTaken &&
     !isLoading;
+
+  useEffect(() => {
+    if (!isSignup || !trimmedUsername) return;
+    const handle = setTimeout(async () => {
+      try {
+        const res = await api.users.checkUsername(trimmedUsername);
+        setUsernameCheck({ text: trimmedUsername, taken: !res.data.available });
+      } catch {
+        setUsernameCheck(null);
+      }
+    }, 400);
+    return () => clearTimeout(handle);
+  }, [isSignup, trimmedUsername]);
+
+  useEffect(() => {
+    if (!isSignup || !isValidEmailFormat) return;
+    const handle = setTimeout(async () => {
+      try {
+        const res = await api.users.checkEmail(trimmedEmail);
+        setEmailCheck({ text: trimmedEmail, taken: !res.data.available });
+      } catch {
+        setEmailCheck(null);
+      }
+    }, 400);
+    return () => clearTimeout(handle);
+  }, [isSignup, trimmedEmail, isValidEmailFormat]);
 
   async function handleSubmit() {
     if (!canSubmit) return;
@@ -160,6 +206,9 @@ export default function LoginScreen() {
             autoCorrect={false}
             returnKeyType="next"
           />
+          {isSignup && usernameTaken && (
+            <Text className="text-red-500 text-sm">That username is taken</Text>
+          )}
           {isSignup && (
             <TextInput
               className={FIELD_CLASS}
@@ -183,6 +232,9 @@ export default function LoginScreen() {
               keyboardType="email-address"
               returnKeyType="next"
             />
+          )}
+          {isSignup && emailTaken && (
+            <Text className="text-red-500 text-sm">An account with that email already exists</Text>
           )}
           <View>
             <TextInput

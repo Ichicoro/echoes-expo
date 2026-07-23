@@ -5,9 +5,11 @@ import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
 import { Pressable, ScrollView, Text, TextInput, View } from '@/tw';
 import BottomSheet, { BottomSheetView } from '@expo/ui/community/bottom-sheet';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { KeyboardTypeOptions } from 'react-native';
 import { ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+
+const VALIDATE_DEBOUNCE_MS = 400;
 
 interface EditFieldSheetProps {
   visible: boolean;
@@ -22,6 +24,13 @@ interface EditFieldSheetProps {
   maxLength?: number;
   onSave: (value: string) => Promise<void>;
   successMessage?: string;
+  /**
+   * Debounced async check run against the trimmed value whenever it differs
+   * from `value`. Return an error message to block saving, or null if fine.
+   * Errors thrown here (e.g. network failure) are swallowed so validation
+   * fails open — the real check still happens server-side on save.
+   */
+  onValidate?: (value: string) => Promise<string | null>;
 }
 
 /**
@@ -43,12 +52,19 @@ export function EditFieldSheet({
   maxLength,
   onSave,
   successMessage = 'Saved!',
+  onValidate,
 }: EditFieldSheetProps) {
   const theme = useTheme();
   const { show: showToast } = useToast();
   const [text, setText] = useState(value);
   const [isSaving, setIsSaving] = useState(false);
   const [prevVisible, setPrevVisible] = useState(visible);
+  // Result of the most recently completed async validation, keyed by the
+  // exact text it was run against (so a stale result for old text is never
+  // mistaken for a fresh one).
+  const [lastChecked, setLastChecked] = useState<{ text: string; error: string | null } | null>(
+    null,
+  );
 
   // Snapshot the current value whenever the sheet opens (adjusting state
   // during render instead of an effect, so there's no stale-text flash).
@@ -58,6 +74,29 @@ export function EditFieldSheet({
   }
 
   const hasChanges = text.trim() !== (value ?? '').trim();
+  const trimmedText = text.trim();
+  const shouldValidate = !!onValidate && hasChanges && !!trimmedText;
+
+  // isValidating/validationError are derived from lastChecked rather than
+  // tracked as their own state, so the effect below only ever calls
+  // setState from inside the debounced async callback (not synchronously in
+  // the effect body).
+  const isValidating = shouldValidate && lastChecked?.text !== trimmedText;
+  const validationError = shouldValidate && lastChecked?.text === trimmedText ? lastChecked.error : null;
+
+  useEffect(() => {
+    if (!shouldValidate) return;
+    const trimmed = trimmedText;
+    const handle = setTimeout(async () => {
+      try {
+        const error = await onValidate!(trimmed);
+        setLastChecked({ text: trimmed, error });
+      } catch {
+        setLastChecked({ text: trimmed, error: null });
+      }
+    }, VALIDATE_DEBOUNCE_MS);
+    return () => clearTimeout(handle);
+  }, [trimmedText, shouldValidate, onValidate]);
 
   function handleClose() {
     if (isSaving) return;
@@ -65,7 +104,7 @@ export function EditFieldSheet({
   }
 
   async function handleSave() {
-    if (isSaving || !hasChanges) return;
+    if (isSaving || !hasChanges || isValidating || validationError) return;
     setIsSaving(true);
     try {
       await onSave(text.trim());
@@ -113,13 +152,18 @@ export function EditFieldSheet({
               </View>
               <Text className="text-[17px] font-semibold text-foreground text-center">{title}</Text>
               <View className="flex-1">
-              <Pressable onPress={handleSave} disabled={isSaving || !hasChanges} hitSlop={8} className="flex items-end">
-                {isSaving ? (
+              <Pressable
+                onPress={handleSave}
+                disabled={isSaving || !hasChanges || isValidating || !!validationError}
+                hitSlop={8}
+                className="flex items-end"
+              >
+                {isSaving || isValidating ? (
                   <ActivityIndicator size="small" />
                 ) : (
                   <Text
                     className={`text-[17px] font-semibold ${
-                      hasChanges ? 'text-foreground' : 'text-foreground-secondary'
+                      hasChanges && !validationError ? 'text-foreground' : 'text-foreground-secondary'
                     }`}
                   >
                     Save
@@ -170,6 +214,10 @@ export function EditFieldSheet({
                 </SegmentedRow>
               </SegmentedList>
             )}
+
+            {validationError ? (
+              <Text className="text-red-500 text-sm mt-2 px-1">{validationError}</Text>
+            ) : null}
           </ScrollView>
         </KeyboardAvoidingView>
       </BottomSheetView>
