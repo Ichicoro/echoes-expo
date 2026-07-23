@@ -28,7 +28,7 @@ import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useNavigation } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, InputAccessoryView, Keyboard, Platform, View as RNView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UserAvatar } from './ui/UserAvatar';
@@ -117,13 +117,13 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   );
   const [showPayerPicker, setShowPayerPicker] = useState(false);
 
-  useEffect(() => {
-    // currentUser may still be loading when this form mounts (e.g. cold
-    // start straight into add-expense); pick it up as soon as it arrives.
-    if (!expense && !selectedPayer && currentUser) {
-      setSelectedPayer(currentUser);
-    }
-  }, [currentUser, expense, selectedPayer]);
+  // currentUser may still be loading when this form mounts (e.g. cold start
+  // straight into add-expense); adjust state during render as soon as it
+  // arrives instead of syncing via an effect. Safe because the `selectedPayer`
+  // guard makes this fire at most once (see https://react.dev/learn/you-might-not-need-an-effect).
+  if (!expense && !selectedPayer && currentUser) {
+    setSelectedPayer(currentUser);
+  }
   const [isLoading, setIsLoading] = useState(false);
 
   const amount = parseFloat(amountText) || 0;
@@ -147,11 +147,14 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     [],
   );
 
-  useEffect(() => {
-    if (splitType === 'equal') {
-      setParticipants((prev) => recalcSplits(prev, 'equal', amount));
-    }
-  }, [amount, amountText, recalcSplits, splitType]);
+  // Equal splits are a pure function of the active participants and the
+  // amount, so derive them for display/submission instead of syncing amount
+  // changes into `participants` state via an effect. Manual per-person edits
+  // for 'amount'/'percentage' modes still live directly in `participants`.
+  const displayParticipants = useMemo(
+    () => (splitType === 'equal' ? recalcSplits(participants, 'equal', amount) : participants),
+    [participants, recalcSplits, splitType, amount],
+  );
 
   function toggleParticipant(userId: string) {
     setParticipants((prev) => {
@@ -178,7 +181,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
 
   function validateSplits(): string | null {
     if (!(currentBoard?.users.length)) return null;
-    const active = participants.filter((p) => p.isActive);
+    const active = displayParticipants.filter((p) => p.isActive);
     if (active.length === 0) return 'Select at least one person to split with.';
     if (splitType === 'percentage') {
       const total = active.reduce((sum, p) => sum + p.percentage, 0);
@@ -216,7 +219,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         date: formatDateForApi(selectedDate),
         split_type: splitType,
         payer_id: selectedPayer?.id,
-        splits: participants
+        splits: displayParticipants
           .filter((p) => p.isActive)
           .map((p) => ({
             user: p.user.id,
@@ -252,7 +255,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     selectedDate,
     splitType,
     selectedPayer,
-    participants,
+    displayParticipants,
     expense,
     updateExpense,
     createExpense,
@@ -311,7 +314,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         ),
       ...headerStyle,
     });
-  }, [navigation, expense, isValid, isLoading, description, amountText, selectedCategory, selectedPayer, selectedDate, splitType, participants, onCancel, handleSubmit, headerStyle, theme]);
+  }, [navigation, expense, isValid, isLoading, description, amountText, selectedCategory, selectedPayer, selectedDate, splitType, displayParticipants, onCancel, handleSubmit, headerStyle, theme]);
 
   return (
     <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
@@ -462,7 +465,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                   />
                 </View>
               </SegmentedRow>
-              {participants.map((p) => (
+              {displayParticipants.map((p) => (
                 <ParticipantRow
                   key={p.user.id}
                   participant={p}

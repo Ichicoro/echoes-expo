@@ -1,7 +1,8 @@
+import { Button } from '@/components/ui/Button';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { useSettingsStore } from '@/store/settings';
-import { Pressable, ScrollView, Text, View } from '@/tw';
+import { ScrollView, Text, View } from '@/tw';
 import { BlurTargetView } from 'expo-blur';
 import { router, useNavigation } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
@@ -73,19 +74,12 @@ export default function CrashReportingConsentScreen() {
           anytime in Settings.
         </Text>
         <View className="gap-3">
-          <Pressable
-            className="rounded-[20px] min-h-[44px] py-3 items-center justify-center"
-            style={{ backgroundColor: theme.accent }}
-            onPress={() => handleAnswer(true)}
-          >
-            <Text className="text-white font-medium">Share crash data</Text>
-          </Pressable>
-          <Pressable
-            className="rounded-[20px] min-h-[44px] py-3 items-center justify-center bg-foreground/10"
-            onPress={() => handleAnswer(false)}
-          >
-            <Text className="text-foreground font-medium">Don&apos;t share crash data</Text>
-          </Pressable>
+          <Button variant="primary" onPress={() => handleAnswer(true)}>
+            Share crash data
+          </Button>
+          <Button variant="secondary" onPress={() => handleAnswer(false)}>
+            Don&apos;t share crash data
+          </Button>
         </View>
       </ScrollView>
     </BlurTargetView>

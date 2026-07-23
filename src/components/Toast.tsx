@@ -66,14 +66,18 @@ function ToastItem({
         ? 'text-white dark:text-black'
         : 'text-white';
 
+  // `anim` is a legacy RN Animated.Value, not a DOM/component ref; it must keep a
+  // stable identity across renders and is designed to be read during render so
+  // Animated can drive native-side style updates.
+  /* eslint-disable react-hooks/refs */
+  const animatedStyle = {
+    opacity: anim,
+    transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }],
+    marginBottom: 8,
+  };
+
   return (
-    <Animated.View
-      style={{
-        opacity: anim,
-        transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }],
-        marginBottom: 8,
-      }}
-    >
+    <Animated.View style={animatedStyle}>
       <Pressable onPress={onDismiss}>
         <View
           className={`${bgClass} rounded-xl px-4 py-3 shadow-lg mx-4`}
@@ -82,6 +86,7 @@ function ToastItem({
           <Text className={`${textClass} text-sm font-medium`}>{toast.message}</Text>
         </View>
       </Pressable>
+      {/* eslint-enable react-hooks/refs */}
     </Animated.View>
   );
 }

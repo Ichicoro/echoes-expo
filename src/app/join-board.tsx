@@ -1,4 +1,5 @@
 import { useToast } from '@/components/Toast';
+import { Button } from '@/components/ui/Button';
 import { HeaderButton } from '@/components/ui/HeaderButton';
 import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { SectionTitle } from '@/components/ui/SegmentedList';
@@ -9,6 +10,7 @@ import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
 import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from '@/tw';
 import { BlurTargetView } from 'expo-blur';
+import * as Clipboard from 'expo-clipboard';
 import { router, useNavigation } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -79,6 +81,34 @@ export default function JoinBoardScreen() {
     setInvalidMessage(null);
   }
 
+  const showError = useCallback(
+    (message: string) => {
+      haptics.error();
+      setInvalidMessage(message);
+      // eslint-disable-next-line react-hooks/immutability -- shared value mutation is the documented Reanimated API
+      shakeX.value = withSequence(
+        withTiming(-8, { duration: 60 }),
+        withTiming(8, { duration: 60 }),
+        withTiming(-6, { duration: 60 }),
+        withTiming(6, { duration: 60 }),
+        withTiming(0, { duration: 60 })
+      );
+      // eslint-disable-next-line react-hooks/immutability -- shared value mutation is the documented Reanimated API
+      flash.value = withSequence(withTiming(1, { duration: 80 }), withTiming(0, { duration: 400 }));
+    },
+    [shakeX, flash]
+  );
+
+  async function handlePaste() {
+    const text = await Clipboard.getStringAsync();
+    const digits = text.replace(/\D/g, '').slice(0, 9);
+    if (digits.length !== 9) {
+      showError('Clipboard doesn’t contain a valid 9-digit code');
+      return;
+    }
+    handleChangeText(digits);
+  }
+
   const handleSubmit = useCallback(async () => {
     const code = rawInput.replace(/\D/g, '').slice(0, 9);
     if (code.length !== 9) return;
@@ -91,22 +121,11 @@ export default function JoinBoardScreen() {
       showToast(`Joined "${board.name}"!`, 'success');
       router.back();
     } catch (err) {
-      haptics.error();
-      setInvalidMessage(parseDjangoError(err));
-      // eslint-disable-next-line react-hooks/immutability -- shared value mutation is the documented Reanimated API
-      shakeX.value = withSequence(
-        withTiming(-8, { duration: 60 }),
-        withTiming(8, { duration: 60 }),
-        withTiming(-6, { duration: 60 }),
-        withTiming(6, { duration: 60 }),
-        withTiming(0, { duration: 60 })
-      );
-      // eslint-disable-next-line react-hooks/immutability -- shared value mutation is the documented Reanimated API
-      flash.value = withSequence(withTiming(1, { duration: 80 }), withTiming(0, { duration: 400 }));
+      showError(parseDjangoError(err));
     } finally {
       setIsLoading(false);
     }
-  }, [rawInput, joinBoard, showToast, shakeX, flash]);
+  }, [rawInput, joinBoard, showToast, showError]);
 
   useEffect(() => {
     navigation.setOptions({
@@ -197,6 +216,9 @@ export default function JoinBoardScreen() {
               Ask a board member for their 9-digit invite code, found under Settings → Invite Users
             </Text>
             </View>
+            <Button variant="light" onPress={handlePaste}>
+              Paste code
+            </Button>
             {invalidMessage && (
               <Animated.Text
                 style={[
