@@ -92,7 +92,8 @@ export const api = {
     create: (data: Partial<Board>) => apiClient.post<Board>('/api/boards/', data),
     update: (id: string, data: Partial<Board>) =>
       apiClient.put<Board>(`/api/boards/${id}/`, data),
-    join: (code: string) => apiClient.post<Board>('/api/boards/join/', { code }),
+    join: (code: string) =>
+      apiClient.post<Board & { already_member: boolean }>('/api/boards/join/', { code }),
     resetJoinCode: (id: string) => apiClient.post<Board>(`/api/boards/${id}/reset-code/`),
     leave: (id: string) => apiClient.post(`/api/boards/${id}/leave/`),
     delete: (id: string) => apiClient.delete(`/api/boards/${id}/`),

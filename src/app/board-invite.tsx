@@ -1,7 +1,7 @@
 import { useToast } from '@/components/Toast';
 import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
-import { SHOW_QR_CODE_LOGO } from '@/constants/app';
+import { DEFAULT_BASE_URL, SHOW_QR_CODE_LOGO } from '@/constants/app';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
@@ -9,7 +9,6 @@ import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
 import { ScrollView, Text, View } from '@/tw';
 import { BlurTargetView } from 'expo-blur';
-import * as Linking from 'expo-linking';
 import { router, useNavigation } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -30,9 +29,7 @@ export default function BoardInviteScreen() {
 
   const [isResetting, setIsResetting] = useState(false);
 
-  const inviteUrl = currentBoard
-    ? Linking.createURL('join-board', { queryParams: { code: currentBoard.join_code } })
-    : null;
+  const inviteUrl = currentBoard ? `${DEFAULT_BASE_URL}/join?code=${currentBoard.join_code}` : null;
 
   useEffect(() => {
     navigation.setOptions({

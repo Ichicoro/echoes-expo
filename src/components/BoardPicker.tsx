@@ -73,7 +73,7 @@ export function BoardPicker({ visible, onClose }: BoardPickerProps) {
           </SegmentedRow>
           <SegmentedRow onPress={() => {
             onClose();
-            requestAnimationFrame(() => router.push('/join-board' as never));
+            requestAnimationFrame(() => router.push('/join' as never));
           }}>
             <Text className="text-accent text-center font-medium">Join board with code</Text>
           </SegmentedRow>

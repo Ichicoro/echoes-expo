@@ -130,7 +130,11 @@ export default function JoinBoardScreen() {
     try {
       const board = await joinBoard(code);
       haptics.success();
-      showToast(`Joined "${board.name}"!`, 'success');
+      if (board.already_member) {
+        showToast(`You're already a member!`, 'warning');
+      } else {
+        showToast(`Joined "${board.name}"!`, 'success');
+      }
       router.back();
     } catch (err) {
       showError(parseDjangoError(err));

@@ -28,7 +28,7 @@ export function NoBoardsScreen() {
           <Text className="text-white font-semibold">Create a board</Text>
         </Pressable>
         <Pressable
-          onPress={() => router.push('/join-board')}
+          onPress={() => router.push('/join')}
           className="rounded-xl py-4 items-center justify-center bg-background-element active:opacity-80"
         >
           <Text className="text-foreground font-semibold">Join with a code</Text>

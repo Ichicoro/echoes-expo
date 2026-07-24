@@ -32,7 +32,7 @@ interface BoardActions {
   switchBoard: (boardId: string) => Promise<void>;
   createBoard: (data: CreateBoardPayload) => Promise<Board>;
   updateBoard: (data: Partial<CreateBoardPayload>) => Promise<void>;
-  joinBoard: (code: string) => Promise<Board>;
+  joinBoard: (code: string) => Promise<Board & { already_member: boolean }>;
   resetJoinCode: () => Promise<void>;
   leaveBoard: () => Promise<void>;
   deleteBoard: () => Promise<void>;
@@ -143,6 +143,7 @@ export const useBoardStore = create<BoardState & BoardActions>()(
     },
 
     joinBoard: async (code) => {
+      const requestId = ++expensesRequestId;
       const { data: board } = await api.boards.join(code);
       set((s) => {
         if (!s.boards.some((b) => b.id === board.id)) {
@@ -152,6 +153,10 @@ export const useBoardStore = create<BoardState & BoardActions>()(
         s.expenses = [];
       });
       await persistLastBoardId(board.id);
+      const { data: expenses } = await api.expenses.list(board.id);
+      if (requestId === expensesRequestId) {
+        set((s) => { s.expenses = sortExpenses(expenses); });
+      }
       return board;
     },
 

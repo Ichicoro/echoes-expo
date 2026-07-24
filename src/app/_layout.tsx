@@ -108,7 +108,7 @@ function RootLayout() {
                 }}
               />
               <Stack.Screen
-                name="join-board"
+                name="join"
                 options={{
                   presentation: 'modal',
                   headerShown: true,

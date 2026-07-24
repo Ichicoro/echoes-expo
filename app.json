@@ -11,6 +11,7 @@
       "icon": "./assets/app-icon.icon",
       "bundleIdentifier": "sh.zelda.echoes",
       "appleTeamId": "ZK989FQ3CP",
+      "associatedDomains": ["applinks:echoes.zelda.sh"],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -22,7 +23,21 @@
         "monochromeImage": "./assets/android-app-icon/adaptive-icon-mono.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "sh.zelda.echoes"
+      "package": "sh.zelda.echoes",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "echoes.zelda.sh",
+              "pathPrefix": "/join"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "web": {
       "output": "static",
