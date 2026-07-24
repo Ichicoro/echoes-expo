@@ -31,7 +31,7 @@ export default function BoardInviteScreen() {
   const [isResetting, setIsResetting] = useState(false);
 
   const inviteUrl = currentBoard
-    ? Linking.createURL('join', { queryParams: { code: currentBoard.join_code } })
+    ? Linking.createURL('join-board', { queryParams: { code: currentBoard.join_code } })
     : null;
 
   useEffect(() => {

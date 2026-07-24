@@ -7,11 +7,12 @@ import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
+import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
 import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from '@/tw';
 import { BlurTargetView } from 'expo-blur';
 import * as Clipboard from 'expo-clipboard';
-import { router, useNavigation } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, View as RNView } from 'react-native';
@@ -41,10 +42,21 @@ export default function JoinBoardScreen() {
   const { show: showToast } = useToast();
   const joinBoard = useBoardStore((s) => s.joinBoard);
   const theme = useTheme();
+  const { code: deepLinkCode } = useLocalSearchParams<{ code?: string }>();
+  const token = useAuthStore((s) => s.token);
+  const authInitialized = useAuthStore((s) => s.initialized);
 
-  const [rawInput, setRawInput] = useState('');
+  const [rawInput, setRawInput] = useState(() => (deepLinkCode ?? '').replace(/\D/g, '').slice(0, 9));
   const [isLoading, setIsLoading] = useState(false);
   const [invalidMessage, setInvalidMessage] = useState<string | null>(null);
+
+  // A tapped invite link can cold-start the app before auth has loaded, or
+  // while logged out entirely — bounce to login rather than showing the form.
+  useEffect(() => {
+    if (!authInitialized || token) return;
+    showToast('Log in first to use an invite link.', 'warning');
+    router.replace('/login');
+  }, [authInitialized, token, showToast]);
 
   const code = rawInput.replace(/\D/g, '').slice(0, 9);
   const groups = maskGroups(code);
@@ -142,6 +154,14 @@ export default function JoinBoardScreen() {
       ...headerStyle,
     });
   }, [navigation, isValid, isLoading, code, headerStyle, handleSubmit]);
+
+  if (!authInitialized || !token) {
+    return (
+      <View className="flex-1 items-center justify-center bg-background">
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
 
   return (
     <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
