@@ -5,13 +5,8 @@ set -eo pipefail
 # relative to this script: it lives at <repo>/ios/ci_scripts/.
 cd "$(dirname "$0")/../.."
 
-# Force the native ARM Homebrew/toolchain. Xcode Cloud runners are Apple
-# Silicon, but an Intel /usr/local/bin/brew earlier on PATH can install an
-# x64 Node that runs under Rosetta - it then reports process.arch "x64" at
-# runtime while bun (native arm64) only installed arm64 native modules,
-# breaking anything with platform-specific binaries (e.g. lightningcss).
-export PATH="/opt/homebrew/bin:$PATH"
-/opt/homebrew/bin/brew install node
+# Xcode Cloud images ship Homebrew but not Node or bun.
+brew install node
 curl -fsSL https://bun.sh/install | bash
 export PATH="$HOME/.bun/bin:$PATH"
 
@@ -26,6 +21,10 @@ echo "bun install exited with code $BUN_INSTALL_EXIT"
 if [ "$BUN_INSTALL_EXIT" -ne 0 ]; then
   exit "$BUN_INSTALL_EXIT"
 fi
+
+echo "lightningcss native binaries present:"
+ls node_modules/ | grep lightningcss || echo "(none found)"
+ls node_modules/lightningcss-darwin-x64 2>&1 || echo "lightningcss-darwin-x64 dir missing"
 
 # The "Bundle React Native code and images" build phase runs in a separate
 # shell later and resolves node via ios/.xcode.env(.local). Point it at the
