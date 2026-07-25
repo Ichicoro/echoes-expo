@@ -10,7 +10,16 @@ brew install node
 curl -fsSL https://bun.sh/install | bash
 export PATH="$HOME/.bun/bin:$PATH"
 
-bun install
+echo "bun version: $(bun --version)"
+
+set +e
+bun install --verbose
+BUN_INSTALL_EXIT=$?
+set -e
+echo "bun install exited with code $BUN_INSTALL_EXIT"
+if [ "$BUN_INSTALL_EXIT" -ne 0 ]; then
+  exit "$BUN_INSTALL_EXIT"
+fi
 
 # The "Bundle React Native code and images" build phase runs in a separate
 # shell later and resolves node via ios/.xcode.env(.local). Point it at the
