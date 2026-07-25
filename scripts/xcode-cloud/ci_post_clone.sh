@@ -1,7 +1,9 @@
 #!/bin/sh
 set -eo pipefail
 
-cd "$CI_WORKSPACE"
+# $CI_WORKSPACE isn't reliably the repo root in this stage, so locate it
+# relative to this script: it lives at <repo>/ios/ci_scripts/.
+cd "$(dirname "$0")/../.."
 
 # Xcode Cloud images ship Homebrew but not Node or bun.
 brew install node
