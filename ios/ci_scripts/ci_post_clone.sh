@@ -7,14 +7,20 @@ cd "$(dirname "$0")/../.."
 
 # Xcode Cloud images ship Homebrew but not Node or bun.
 brew install node
-curl -fsSL https://bun.sh/install | bash
+
+# Node above resolves to the Intel Homebrew build (/usr/local), which runs
+# under Rosetta and reports process.arch "x64" - even on Apple Silicon
+# hardware. Force bun to install as x64 too, so it fetches x64 native
+# modules (e.g. lightningcss) matching what Node will actually load,
+# instead of the arm64 build matching the true hardware.
+arch -x86_64 bash -c "$(curl -fsSL https://bun.sh/install)"
 export PATH="$HOME/.bun/bin:$PATH"
 
 echo "node arch: $(node -p process.arch), path: $(command -v node)"
 echo "bun version: $(bun --version)"
 
 set +e
-bun install --verbose
+arch -x86_64 bun install --verbose
 BUN_INSTALL_EXIT=$?
 set -e
 echo "bun install exited with code $BUN_INSTALL_EXIT"
