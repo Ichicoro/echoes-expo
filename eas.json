@@ -24,12 +24,27 @@
       "env": {
         "APP_VARIANT": "production",
         "EXPO_PUBLIC_API_URL": "https://echoes.zelda.sh"
+      },
+      "distribution": "store",
+      "ios": {
+        "distribution": "store"
+      },
+      "android": {
+        "buildType": "app-bundle"
       }
     }
   },
   "submit": {
     "preview": {
-      "ios": {}
+      "ios": {},
+      "android": {
+        "serviceAccountKeyPath": "./expo-eas-503112-21434d2f2cb9.json"
+      }
+    },
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./expo-eas-503112-21434d2f2cb9.json"
+      }
     }
   }
 }

@@ -5,11 +5,17 @@ set -eo pipefail
 # relative to this script: it lives at <repo>/ios/ci_scripts/.
 cd "$(dirname "$0")/../.."
 
-# Xcode Cloud images ship Homebrew but not Node or bun.
-brew install node
+# Force the native ARM Homebrew/toolchain. Xcode Cloud runners are Apple
+# Silicon, but an Intel /usr/local/bin/brew earlier on PATH can install an
+# x64 Node that runs under Rosetta - it then reports process.arch "x64" at
+# runtime while bun (native arm64) only installed arm64 native modules,
+# breaking anything with platform-specific binaries (e.g. lightningcss).
+export PATH="/opt/homebrew/bin:$PATH"
+/opt/homebrew/bin/brew install node
 curl -fsSL https://bun.sh/install | bash
 export PATH="$HOME/.bun/bin:$PATH"
 
+echo "node arch: $(node -p process.arch), path: $(command -v node)"
 echo "bun version: $(bun --version)"
 
 set +e
