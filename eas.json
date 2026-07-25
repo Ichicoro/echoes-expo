@@ -1,6 +1,6 @@
 {
   "cli": {
-    "appVersionSource": "remote"
+    "appVersionSource": "local"
   },
   "build": {
     "development": {
@@ -15,14 +15,12 @@
       "android": {
         "buildType": "app-bundle"
       },
-      "autoIncrement": true,
       "env": {
         "APP_VARIANT": "production",
         "EXPO_PUBLIC_API_URL": "https://echoes.zelda.sh"
       }
     },
     "production": {
-      "autoIncrement": true,
       "env": {
         "APP_VARIANT": "production",
         "EXPO_PUBLIC_API_URL": "https://echoes.zelda.sh"
