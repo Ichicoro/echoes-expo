@@ -3,20 +3,16 @@ import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { useSettingsStore } from '@/store/settings';
 import { ScrollView, Text, View } from '@/tw';
-import { BlurTargetView } from 'expo-blur';
 import { router, useNavigation } from 'expo-router';
-import { useHeaderHeight } from 'expo-router/react-navigation';
 import { SymbolView } from 'expo-symbols';
-import { useEffect, useRef } from 'react';
-import { BackHandler, View as RNView } from 'react-native';
+import { useEffect } from 'react';
+import { BackHandler } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function CrashReportingConsentScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const blurTargetRef = useRef<RNView>(null);
-  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
+  const headerStyle = useHeaderGlobalStyle();
   const theme = useTheme();
   const answerCrashReportingPrompt = useSettingsStore((s) => s.answerCrashReportingPrompt);
 
@@ -42,7 +38,7 @@ export default function CrashReportingConsentScreen() {
   }
 
   return (
-    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
       <ScrollView
         className="bg-background"
         contentContainerStyle={{
@@ -82,6 +78,6 @@ export default function CrashReportingConsentScreen() {
           </Button>
         </View>
       </ScrollView>
-    </BlurTargetView>
+    </View>
   );
 }

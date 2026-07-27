@@ -16,15 +16,17 @@ export const Colors = {
     textSecondary: '#60646C',
     accent: '#6C5CE7',
     accentLight: '#9F95EF',
+    accentDark: '#594BBD',
   },
   dark: {
-    text: '#ffffff',
-    background: '#19191C',
-    backgroundElement: '#212124',
-    backgroundSelected: '#292930',
+    text: '#f5f5f5',
+    background: '#161616',
+    backgroundElement: '#1c1c1c',
+    backgroundSelected: '#2c2c2c',
     textSecondary: '#B0B4BA',
     accent: '#9F95EF',
     accentLight: '#C2BBFF',
+    accentDark: '#594BBD',
   },
 } as const;
 

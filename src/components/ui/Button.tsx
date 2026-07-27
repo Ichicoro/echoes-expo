@@ -35,9 +35,9 @@ export function Button({ onPress, disabled, children, variant = 'primary' }: But
           className={clsx('font-medium', {
             'text-white': variant === 'primary',
             'text-red-500': variant === 'destructive',
-            "text-accent": variant === 'light',
             'text-foreground': variant === 'secondary',
           })}
+          style={variant === 'light' ? { color: theme.accent } : undefined}
         >
           {children}
         </Text>

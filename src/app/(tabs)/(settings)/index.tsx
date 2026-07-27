@@ -1,7 +1,9 @@
+import { AccentColorSwatches } from '@/components/ui/AccentColorSwatches';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
+import { Colors } from '@/constants/theme';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
-import { useTheme } from '@/hooks/use-theme';
+import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
 import { useSettingsStore } from '@/store/settings';
@@ -10,14 +12,11 @@ import { ScrollView, Text, View } from '@/tw';
 import { userName } from '@/types';
 import { Icon } from '@expo/ui';
 import { MenuView } from '@expo/ui/community/menu';
-import { BlurTargetView } from 'expo-blur';
 import Constants from "expo-constants";
 import { router, Stack } from 'expo-router';
-import { useHeaderHeight } from 'expo-router/react-navigation';
 import { SymbolView } from 'expo-symbols';
 import { openBrowserAsync } from 'expo-web-browser';
-import { useRef } from 'react';
-import { Image, Platform, Switch, View as RNView } from 'react-native';
+import { Image, Platform, Switch } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SvgFromUri } from 'react-native-svg';
 
@@ -39,29 +38,29 @@ export default function SettingsScreen() {
   const baseUrl = useAuthStore((s) => s.baseUrl);
   const themeMode = useSettingsStore((s) => s.themeMode);
   const oledDarkMode = useSettingsStore((s) => s.oledDarkMode);
+  const accentColor = useSettingsStore((s) => s.accentColor);
   const crashReportingEnabled = useSettingsStore((s) => s.crashReportingEnabled);
   const setThemeMode = useSettingsStore((s) => s.setThemeMode);
   const setOledDarkMode = useSettingsStore((s) => s.setOledDarkMode);
+  const setAccentColor = useSettingsStore((s) => s.setAccentColor);
   const setCrashReportingEnabled = useSettingsStore((s) => s.setCrashReportingEnabled);
   const theme = useTheme();
+  const resolvedScheme = useResolvedThemeMode();
   const insets = useSafeAreaInsets();
-  const blurTargetRef = useRef<RNView>(null);
-  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
-  const headerHeight = useHeaderHeight();
+  const headerStyle = useHeaderGlobalStyle();
 
   function handlePrivacyPolicy() {
     openBrowserAsync(`${baseUrl.replace(/\/+$/, '')}/privacy`);
   }
 
   return (
-    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title: 'Settings', ...headerStyle }} />
       <ScrollView
         className="flex-1 bg-background"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 16,
-          paddingTop: Platform.OS === 'android' ? headerHeight + 16 : 16,
           paddingBottom: 16,
         }}
         showsVerticalScrollIndicator={false}
@@ -108,25 +107,23 @@ export default function SettingsScreen() {
               <Switch
                 value={oledDarkMode}
                 onValueChange={setOledDarkMode}
-                trackColor={{ true: theme.accent }}
+                trackColor={{ false: theme.backgroundSelected, true: theme.accent }}
+                thumbColor={Platform.OS === 'android' ? (oledDarkMode ? theme.accentLight : theme.backgroundElement) : undefined}
                 // style={{ transform: [{ scale: 0.85 }] }}
               />
             }
           /> */}
-        </SegmentedList>
-
-        {currentBoard && (
-          <>
-            <SectionTitle>Board</SectionTitle>
-            <SegmentedList>
-              <SegmentedRow
-                leading={<Text className="text-foreground">{currentBoard.name}</Text>}
-                trailing={<Chevron />}
-                onPress={() => router.push('/board-settings' as never)}
+          <SegmentedRow>
+            <View className="flex-col items-start justify-between w-full">
+              <Text className="text-foreground mb-3">Accent Color</Text>
+              <AccentColorSwatches
+                value={accentColor}
+                onChange={setAccentColor}
+                defaultColor={Colors[resolvedScheme].accent}
               />
-            </SegmentedList>
-          </>
-        )}
+              </View>
+          </SegmentedRow>
+        </SegmentedList>
 
         <SectionTitle>Privacy</SectionTitle>
         <SegmentedList className="mb-1">
@@ -136,7 +133,8 @@ export default function SettingsScreen() {
               <Switch
                 value={crashReportingEnabled}
                 onValueChange={setCrashReportingEnabled}
-                trackColor={{ true: theme.accent }}
+                trackColor={{ false: theme.backgroundSelected, true: theme.accent }}
+                thumbColor={Platform.OS === 'android' ? (crashReportingEnabled ? theme.accentLight : theme.backgroundElement) : undefined}
               />
             }
           />
@@ -184,6 +182,6 @@ export default function SettingsScreen() {
           <Text className="text-foreground/16 text-sm mt-3 font-basteleur-bold">Crafted with ♥ by Zelda</Text>
         </View>
       </ScrollView>
-    </BlurTargetView>
+    </View>
   );
 }

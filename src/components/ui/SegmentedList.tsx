@@ -68,7 +68,7 @@ export function SegmentedRow({
         </View>
       )}
       {children && (
-        <View className={`flex-1 ${centerContent ? 'items-center' : ''}`}>
+        <View className={`flex-1 ${centerContent ? 'items-center' : 'items-left'}`}>
           {children}
         </View>
       )}

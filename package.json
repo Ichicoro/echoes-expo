@@ -3,6 +3,7 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "dependencies": {
+    "@expo-google-fonts/material-symbols-rounded": "^0.4.54",
     "@expo/material-symbols": "^0.1.1",
     "@expo/ui": "~57.0.7",
     "@expo/vector-icons": "^15.0.2",
@@ -15,6 +16,7 @@
     "axios": "^1.18.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
+    "dotenv": "^17.4.2",
     "expo": "~57.0.8",
     "expo-blur": "~57.0.2",
     "expo-clipboard": "~57.0.1",
@@ -35,6 +37,7 @@
     "expo-system-ui": "~57.0.0",
     "expo-web-browser": "~57.0.2",
     "immer": "^11.1.11",
+    "lucide-react-native": "^1.27.0",
     "nativewind": "5.0.0-preview.2",
     "react": "19.2.3",
     "react-dom": "19.2.3",
@@ -85,5 +88,8 @@
   "trustedDependencies": [
     "@sentry/cli",
     "unrs-resolver"
-  ]
+  ],
+  "patchedDependencies": {
+    "react-native@0.86.0": "patches/react-native@0.86.0.patch"
+  }
 }

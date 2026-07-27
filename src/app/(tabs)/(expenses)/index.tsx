@@ -14,12 +14,10 @@ import { userName, type Expense } from '@/types';
 import { Button, Host, Icon, Row, Text as UIText } from '@expo/ui';
 import { clip, dropShadow, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
 import { buttonStyle, controlSize, font, padding, tint } from '@expo/ui/swift-ui/modifiers';
-import { BlurTargetView } from 'expo-blur';
 import { router, Stack } from 'expo-router';
-import { useHeaderHeight } from 'expo-router/react-navigation';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { ActionSheetIOS, Alert, Platform, RefreshControl, View as RNView, SectionList } from 'react-native';
+import { useCallback, useEffect, useMemo } from 'react';
+import { Alert, Platform, RefreshControl, SectionList } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -38,10 +36,14 @@ function SwipeActions({
   const deleteStyle = useAnimatedStyle(() => ({
     width: Math.max(SWIPE_ACTION_WIDTH, -translation.value - SWIPE_ACTION_WIDTH),
   }));
+  const theme = useTheme();
 
   return (
     <View className="flex-row h-full">
-      <View style={{ width: SWIPE_ACTION_WIDTH }} className="items-center justify-center bg-accent-500">
+      <View
+        style={{ width: SWIPE_ACTION_WIDTH, backgroundColor: theme.accent }}
+        className="items-center justify-center"
+      >
         <Pressable onPress={onEdit} className="w-full h-full items-center justify-center">
           {Platform.OS === 'ios' ? (
             <SymbolView name="pencil" size={20} tintColor="#fff" />
@@ -83,9 +85,7 @@ function groupExpensesByDay(expenses: Expense[]) {
 
 export default function ExpensesScreen() {
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const blurTargetRef = useRef<RNView>(null);
-  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
+  const headerStyle = useHeaderGlobalStyle();
   const theme = useTheme();
   const { show: showToast } = useToast();
 
@@ -127,36 +127,7 @@ export default function ExpensesScreen() {
     ]);
   }
 
-  function showExpenseActions(expense: Expense) {
-    haptics.light();
-    if (Platform.OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          options: ['Cancel', 'Edit', 'Delete'],
-          cancelButtonIndex: 0,
-          destructiveButtonIndex: 2,
-          title: expense.description ?? 'Expense',
-        },
-        (index) => {
-          if (index === 1) router.push(`/expense/${expense.id}` as never);
-          if (index === 2) confirmDeleteExpense(expense);
-        },
-      );
-    } else {
-      Alert.alert(expense.description ?? 'Expense', undefined, [
-        { text: 'Edit', onPress: () => router.push(`/expense/${expense.id}` as never) },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => confirmDeleteExpense(expense),
-        },
-        { text: 'Cancel', style: 'cancel' },
-      ]);
-    }
-  }
-
   return (
-    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
     <View className="flex-1 bg-background">
       <Stack.Screen
         options={{
@@ -165,11 +136,24 @@ export default function ExpensesScreen() {
         }}
       />
 
+      {Platform.OS === 'android' && (
+        <Stack.Toolbar placement="left">
+          <Stack.Toolbar.Spacer width={48} />
+        </Stack.Toolbar>
+      )}
+
+      <Stack.Toolbar placement='right'>
+        <Stack.Toolbar.Button
+          icon={Icon.select({
+            android: require("@/assets/dashboard_2_gear_rounded_fill.xml"),
+            ios: 'slider.horizontal.3'
+          })}
+          onPress={() => router.push('/board-settings')}
+        />
+      </Stack.Toolbar>
+
       {isLoading && expenses.length === 0 ? (
-        <View
-          className="flex-1 items-center justify-center"
-          style={{ paddingTop: Platform.OS === 'android' ? headerHeight : 0 }}
-        >
+        <View className="flex-1 items-center justify-center">
           <Text className="text-zinc-400">Loading…</Text>
         </View>
       ) : (
@@ -180,12 +164,12 @@ export default function ExpensesScreen() {
           contentInsetAdjustmentBehavior="automatic"
           contentContainerStyle={{
             padding: 16,
-            paddingTop: Platform.OS === 'android' ? headerHeight + 16 : 16,
+            paddingTop: 16,
             paddingBottom: insets.bottom + 100,
             flexGrow: 1,
           }}
           refreshControl={
-            <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor={theme.accentLight} />
+            <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor={theme.accentLight}  />
           }
           ListEmptyComponent={
             <View className="flex-1 items-center justify-center py-24">
@@ -310,6 +294,5 @@ export default function ExpensesScreen() {
         </Host>
       </View>
     </View>
-    </BlurTargetView>
   );
 }

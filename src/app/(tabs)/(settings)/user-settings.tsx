@@ -3,32 +3,30 @@ import { useToast } from '@/components/Toast';
 import { Chevron, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useTheme } from '@/hooks/use-theme';
 import { api, parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
 import { useAuthStore } from '@/store/auth';
 import { useUserStore } from '@/store/user';
 import { Text, View } from '@/tw';
 import { userName } from '@/types';
-import { BlurTargetView } from 'expo-blur';
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack } from 'expo-router';
-import { useHeaderHeight } from 'expo-router/react-navigation';
-import { useRef, useState } from 'react';
-import { Alert, Platform, ScrollView, View as RNView } from 'react-native';
+import { useState } from 'react';
+import { Alert, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type EditingSheet = 'username' | 'name' | null;
 
 export default function UserSettingsScreen() {
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const blurTargetRef = useRef<RNView>(null);
-  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
+  const headerStyle = useHeaderGlobalStyle();
   const { show: showToast } = useToast();
   const currentUser = useUserStore((s) => s.currentUser);
   const uploadProfilePicture = useUserStore((s) => s.uploadProfilePicture);
   const updateProfile = useUserStore((s) => s.updateProfile);
   const logout = useAuthStore((s) => s.logout);
+  const theme = useTheme();
   const [editingSheet, setEditingSheet] = useState<EditingSheet>(null);
 
   async function handlePickImage() {
@@ -125,7 +123,6 @@ export default function UserSettingsScreen() {
   }
 
   return (
-    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
     <View className="flex-1 bg-background">
       <Stack.Screen
         options={{
@@ -140,7 +137,6 @@ export default function UserSettingsScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 16,
-          paddingTop: Platform.OS === 'android' ? headerHeight : 0,
           paddingBottom: insets.bottom + 32,
         }}
         showsVerticalScrollIndicator={false}
@@ -148,7 +144,7 @@ export default function UserSettingsScreen() {
         {/* Avatar */}
         <View className="items-center py-6">
           <UserAvatar user={currentUser} size={60} onPress={handlePickImage} />
-          <Text className="text-xs text-accent-500 mt-2">Change Photo</Text>
+          <Text className="text-xs mt-2" style={{ color: theme.accent }}>Change Photo</Text>
         </View>
 
         {/* Info */}
@@ -219,6 +215,5 @@ export default function UserSettingsScreen() {
         onSave={(value) => updateProfile({ first_name: value })}
       />
     </View>
-    </BlurTargetView>
   );
 }

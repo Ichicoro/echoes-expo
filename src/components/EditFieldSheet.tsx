@@ -130,19 +130,17 @@ export function EditFieldSheet({
       index={visible ? 0 : -1}
       onClose={handleClose}
       enablePanDownToClose={!isSaving}
-      backgroundStyle={{
-        backgroundColor: Platform.select({ ios: `${theme.background}11`, android: theme.background }),
-      }}
+      backgroundStyle={{ backgroundColor: theme.background }}
       handleComponent={null}
     >
       <BottomSheetView>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView
-            className={Platform.select({ ios: 'px-4 pt-5 pb-8', default: 'px-4 pb-6 pt-4' })}
+            className={Platform.select({ ios: 'px-4 pt-1 pb-8', default: 'px-4 pb-6 pt-4' })}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            <View className="flex-row items-center mb-4">
+            <View className="flex-row items-center mb-4 mx-1">
               <View className="flex-1">
                 <Pressable onPress={handleClose} disabled={isSaving} hitSlop={8}>
                   <Text className={`text-[17px] ${isSaving ? 'text-foreground-secondary' : 'text-foreground'}`}>

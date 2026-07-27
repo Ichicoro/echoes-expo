@@ -91,11 +91,13 @@ export const api = {
     get: (id: string) => apiClient.get<Board>(`/api/boards/${id}/`),
     create: (data: Partial<Board>) => apiClient.post<Board>('/api/boards/', data),
     update: (id: string, data: Partial<Board>) =>
-      apiClient.put<Board>(`/api/boards/${id}/`, data),
+      apiClient.patch<Board>(`/api/boards/${id}/`, data),
     join: (code: string) =>
       apiClient.post<Board & { already_member: boolean }>('/api/boards/join/', { code }),
     resetJoinCode: (id: string) => apiClient.post<Board>(`/api/boards/${id}/reset-code/`),
     leave: (id: string) => apiClient.post(`/api/boards/${id}/leave/`),
+    removeUser: (id: string, userId: string) =>
+      apiClient.post(`/api/boards/${id}/remove-user/`, { user_id: userId }),
     delete: (id: string) => apiClient.delete(`/api/boards/${id}/`),
   },
 

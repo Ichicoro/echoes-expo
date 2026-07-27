@@ -2,13 +2,14 @@ import { Chevron } from '@/components/ui/SegmentedList';
 import { APP_NAME, DEFAULT_BASE_URL } from '@/constants/app';
 import { api, parseDjangoError } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
+import { useTheme } from '@/hooks/use-theme';
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from '@/tw';
 import { Animated } from '@/tw/animated';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { openBrowserAsync } from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform } from 'react-native';
+import { ActivityIndicator, Platform, Pressable as RNPressable } from 'react-native';
 import {
   LinearTransition,
   runOnJS,
@@ -42,6 +43,7 @@ export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const login = useAuthStore((s) => s.login);
   const signup = useAuthStore((s) => s.signup);
+  const theme = useTheme();
 
   const [mode, setMode] = useState<Mode>('login');
   const [username, setUsername] = useState('');
@@ -323,12 +325,17 @@ export default function LoginScreen() {
             <Text className="text-red-500 text-sm text-center mt-3">{error}</Text>
           )}
 
-          <Pressable
+          <RNPressable
             onPress={handleSubmit}
             disabled={!canSubmit}
-            className={`mt-6 rounded-xl py-4 items-center justify-center ${
-              !canSubmit ? 'bg-accent-400' : 'bg-accent-500 active:bg-accent-600'
-            }`}
+            style={({ pressed }) => ({
+              backgroundColor: !canSubmit ? theme.accentLight : pressed ? theme.accentDark : theme.accent,
+              marginTop: 24,
+              borderRadius: 12,
+              paddingVertical: 16,
+              alignItems: 'center',
+              justifyContent: 'center',
+            })}
           >
             {isLoading ? (
               <ActivityIndicator color="#fff" />
@@ -337,14 +344,14 @@ export default function LoginScreen() {
                 {isSignup ? 'Sign Up' : 'Sign In'}
               </Text>
             )}
-          </Pressable>
+          </RNPressable>
 
           <Animated.View style={fadeStyle} className="flex-row justify-center mt-6">
             <Text className="text-foreground-secondary">
               {isSignup ? 'Already have an account? ' : "Don't have an account? "}
             </Text>
             <Pressable onPress={() => switchMode(isSignup ? 'login' : 'signup')}>
-              <Text className="text-accent-500 font-semibold">
+              <Text className="font-semibold" style={{ color: theme.accent }}>
                 {isSignup ? 'Login' : 'Sign up'}
               </Text>
             </Pressable>

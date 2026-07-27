@@ -8,20 +8,16 @@ import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
 import { ScrollView, Text, View } from '@/tw';
-import { BlurTargetView } from 'expo-blur';
 import { router, useNavigation } from 'expo-router';
-import { useHeaderHeight } from 'expo-router/react-navigation';
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, View as RNView, Share } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Share } from 'react-native';
 import QRCode from 'react-native-qrcode-styled';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function BoardInviteScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const blurTargetRef = useRef<RNView>(null);
-  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
+  const headerStyle = useHeaderGlobalStyle();
   const { show: showToast } = useToast();
   const theme = useTheme();
   const currentBoard = useBoardStore((s) => s.currentBoard);
@@ -76,12 +72,11 @@ export default function BoardInviteScreen() {
   if (!currentBoard) return null;
 
   return (
-    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
     <ScrollView
       className="flex-1 bg-background"
       contentContainerStyle={{
         padding: 16,
-        paddingTop: Platform.OS === 'android' ? headerHeight + 16 : 16,
+        paddingTop: 16,
         paddingBottom: insets.bottom + 32,
       }}
       contentInsetAdjustmentBehavior="automatic"
@@ -127,7 +122,7 @@ export default function BoardInviteScreen() {
 
       <SegmentedList className="mb-3">
         <SegmentedRow onPress={handleShare} centerContent>
-          <Text className="text-accent font-medium">Share code</Text>
+          <Text className="font-medium" style={{ color: theme.accent }}>Share code</Text>
         </SegmentedRow>
         <SegmentedRow onPress={handleReset} destructive centerContent>
           {isResetting ? (
@@ -141,6 +136,5 @@ export default function BoardInviteScreen() {
         Resetting invalidates the code above — anyone with the old one can no longer join.
       </Text>
     </ScrollView>
-    </BlurTargetView>
   );
 }

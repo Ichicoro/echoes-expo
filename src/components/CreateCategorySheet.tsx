@@ -115,9 +115,7 @@ export function CreateCategorySheet({ visible, onClose, onCreated }: CreateCateg
       index={visible ? 0 : -1}
       onClose={handleClose}
       enablePanDownToClose={!isSaving}
-      backgroundStyle={{
-        backgroundColor: Platform.select({ ios: `${theme.background}11`, android: theme.background }),
-      }}
+      backgroundStyle={{ backgroundColor: theme.background }}
       handleComponent={null}
     >
       <BottomSheetView>
@@ -181,8 +179,9 @@ export function CreateCategorySheet({ visible, onClose, onCreated }: CreateCateg
                   }}
                   disabled={isSaving}
                   className={`w-11 h-11 rounded-full items-center justify-center ${
-                    emoji === e ? 'bg-accent-500/20' : 'bg-background-element'
+                    emoji === e ? '' : 'bg-background-element'
                   }`}
+                  style={emoji === e ? { backgroundColor: `${theme.accent}33` } : undefined}
                 >
                   <Text style={{ fontSize: 22 }}>{e}</Text>
                 </Pressable>
@@ -229,6 +228,7 @@ export function CreateCategorySheet({ visible, onClose, onCreated }: CreateCateg
                   placeholder="Category name"
                   placeholderTextColor="#999"
                   value={name}
+                  minimumFontSize={17}
                   onChangeText={setName}
                   onFocus={() => setShowEmojiKeyboard(false)}
                   autoCapitalize="words"

@@ -9,6 +9,7 @@ import {
   TextInput as RNTextInput,
   View as RNView,
   StyleSheet,
+  type TextStyle,
 } from 'react-native';
 import { useCssElement } from 'react-native-css';
 
@@ -47,6 +48,7 @@ export type TextProps = React.ComponentProps<typeof RNText> & {
   className?: string;
   type?: TextType;
   themeColor?: ThemeColor;
+  minimumFontSize?: number;
 };
 
 export const Text = (props: TextProps) => {
@@ -59,18 +61,27 @@ export const Text = (props: TextProps) => {
     // `minimumFontScale` can't prevent this (it only applies with `adjustsFontSizeToFit`), so
     // instead we only allow the OS to scale text *up* (larger accessibility sizes), never down.
     allowFontScaling = PixelRatio.getFontScale() >= 1,
+    minimumFontSize,
     ...rest
   } = props;
   const theme = useTheme();
   const mergedClassName = withDefaultFontFamily(className);
 
-  // Only build a new style array when there's actually something to merge — react-native-css
-  // treats a changing `style` reference as new input on every render, and an unconditional
-  // `[...]` here was creating one even for plain, unstyled Text, causing an infinite render loop.
+  // react-native-css treats a changing `style` reference as new input on every render — the
+  // original infinite-render-loop bug here was building a new style array with no memoization at
+  // all, not the mere presence of an override. Wrapping in useMemo (keyed on the same props React
+  // already re-renders on) keeps the reference stable, so it's safe to always fold the
+  // minimumFontSize floor in here rather than only when an explicit style.fontSize undercuts it —
+  // with no explicit size the underlying (native default / className-resolved) size is invisible
+  // to us here anyway, so minimumFontSize wins.
   const mergedStyle = useMemo(() => {
-    if (!themeColor && !type) return style;
-    return [themeColor && { color: theme[themeColor] }, type && textTypeStyles[type], style];
-  }, [themeColor, type, style, theme]);
+    const base = !themeColor && !type
+      ? style
+      : [themeColor && { color: theme[themeColor] }, type && textTypeStyles[type], style];
+    const flatFontSize = (StyleSheet.flatten(base) as TextStyle | undefined)?.fontSize;
+    const floored = typeof flatFontSize === 'number' ? Math.max(flatFontSize, minimumFontSize) : minimumFontSize;
+    return [base, { fontSize: floored }];
+  }, [themeColor, type, style, theme, minimumFontSize]);
 
   return useCssElement(
     RNText,
@@ -156,12 +167,31 @@ Pressable.displayName = 'CSS(Pressable)';
 
 export const TextInput = forwardRef<
   RNTextInput,
-  React.ComponentProps<typeof RNTextInput> & { className?: string }
+  React.ComponentProps<typeof RNTextInput> & { className?: string; minimumFontSize?: number }
 >((props, ref) => {
-  const { className, ...rest } = props;
+  const { className, minimumFontSize = 17, style, cursorColor, selectionColor, ...rest } = props;
+  const theme = useTheme();
+  // Same fix as Text's mergedStyle above: the useMemo (not the presence or
+  // absence of an override) is what keeps the style reference stable across
+  // renders, so it's safe to always fold minimumFontSize in as a floor. With
+  // no explicit style.fontSize, the underlying size is invisible to us here,
+  // so minimumFontSize wins rather than being treated as a no-op.
+  const mergedStyle = useMemo(() => {
+    if (minimumFontSize == null || Platform.OS === "android") return style;
+    const flatFontSize = (StyleSheet.flatten(style) as TextStyle | undefined)?.fontSize;
+    const floored = typeof flatFontSize === 'number' ? Math.max(flatFontSize, minimumFontSize) : minimumFontSize;
+    return [style, { fontSize: floored }];
+  }, [style, minimumFontSize]);
   return (useCssElement as (...args: unknown[]) => React.ReactElement)(
     RNTextInput,
-    { ...rest, ref, className: withDefaultFontFamily(className) },
+    {
+      ...rest, ref,
+      className: withDefaultFontFamily(className),
+      minimumFontSize,
+      cursorColor: cursorColor ?? theme.accent,
+      selectionColor: selectionColor ?? theme.accent,
+      style: mergedStyle,
+    },
     { className: 'style' }
   );
 });

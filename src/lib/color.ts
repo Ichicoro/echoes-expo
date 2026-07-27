@@ -33,3 +33,22 @@ export function darkenForWhiteText(hex: string, minContrast = 4.5): string {
 function rgbToHex(r: number, g: number, b: number): string {
   return `#${[r, g, b].map((c) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('')}`;
 }
+
+function hexToRgb(hex: string): [number, number, number] {
+  const normalized = hex.startsWith('#') ? hex : `#${hex}`;
+  return [1, 3, 5].map((i) => parseInt(normalized.slice(i, i + 2), 16)) as [number, number, number];
+}
+
+/** Blends a hex color toward white by `amount` (0-1). */
+export function lighten(hex: string, amount: number): string {
+  const [r, g, b] = hexToRgb(hex);
+  const mix = (c: number) => Math.round(c + (255 - c) * amount);
+  return rgbToHex(mix(r), mix(g), mix(b));
+}
+
+/** Blends a hex color toward black by `amount` (0-1). */
+export function darken(hex: string, amount: number): string {
+  const [r, g, b] = hexToRgb(hex);
+  const mix = (c: number) => Math.round(c * (1 - amount));
+  return rgbToHex(mix(r), mix(g), mix(b));
+}

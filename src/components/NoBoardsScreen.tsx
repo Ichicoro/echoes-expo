@@ -1,12 +1,15 @@
 import { APP_NAME } from '@/constants/app';
+import { useTheme } from '@/hooks/use-theme';
 import { useAuthStore } from '@/store/auth';
 import { Pressable, Text, View } from '@/tw';
 import { router } from 'expo-router';
+import { Pressable as RNPressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export function NoBoardsScreen() {
   const insets = useSafeAreaInsets();
   const logout = useAuthStore((s) => s.logout);
+  const theme = useTheme();
 
   return (
     <View
@@ -21,12 +24,18 @@ export function NoBoardsScreen() {
       </Text>
 
       <View className="w-full gap-3">
-        <Pressable
+        <RNPressable
           onPress={() => router.push('/create-board')}
-          className="rounded-xl py-4 items-center justify-center bg-accent-500 active:bg-accent-600"
+          style={({ pressed }) => ({
+            borderRadius: 12,
+            paddingVertical: 16,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: pressed ? theme.accentDark : theme.accent,
+          })}
         >
           <Text className="text-white font-semibold">Create a board</Text>
-        </Pressable>
+        </RNPressable>
         <Pressable
           onPress={() => router.push('/join')}
           className="rounded-xl py-4 items-center justify-center bg-background-element active:opacity-80"

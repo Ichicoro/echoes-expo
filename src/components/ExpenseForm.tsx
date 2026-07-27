@@ -23,13 +23,11 @@ import { userName } from '@/types';
 import BottomSheet, { BottomSheetView } from '@expo/ui/community/bottom-sheet';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { format } from 'date-fns';
-import { BlurTargetView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useNavigation } from 'expo-router';
-import { useHeaderHeight } from 'expo-router/react-navigation';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, InputAccessoryView, Keyboard, Platform, View as RNView } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, InputAccessoryView, Keyboard, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UserAvatar } from './ui/UserAvatar';
 
@@ -84,9 +82,7 @@ function buildParticipants(board: Board, expense?: Expense): Participant[] {
 export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const blurTargetRef = useRef<RNView>(null);
-  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
+  const headerStyle = useHeaderGlobalStyle();
   const { show: showToast } = useToast();
   const theme = useTheme();
   const currentBoard = useBoardStore((s) => s.currentBoard);
@@ -319,188 +315,222 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   }, [navigation, expense, isValid, isLoading, description, amountText, selectedCategory, selectedPayer, selectedDate, splitType, displayParticipants, onCancel, handleSubmit, headerStyle, theme]);
 
   return (
-    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
     <View className="flex-1">
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView
-        className="flex-1 bg-background"
-        contentContainerStyle={{
-          padding: 16,
-          paddingTop: Platform.OS === 'android' ? headerHeight + 16 : 16,
-          paddingBottom: insets.bottom + 32,
-        }}
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        {/* Description + Amount */}
-        <SegmentedList className="mb-3">
-          <SegmentedRow
-            trailing={
-              <TextInput
-                className="text-foreground min-w-50 max-w-[80%] text-right"
-                style={{ includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
-                placeholder="Description"
-                placeholderTextColor="#999"
-                value={description}
-                onChangeText={setDescription}
-                returnKeyType="next"
-                autoCorrect={false}
-                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              />
-            }
-          >
-            <Text className="text-foreground min-w-fit">Name</Text>
-          </SegmentedRow>
-
-          <SegmentedRow
-            trailing={
-              <View className="flex-row items-center gap-1 font-basteleur-bold">
-                <Text
-                  className={`text-sm font-basteleur-bold ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-gray-500 dark:text-gray-500'}`}
-                >
-                  {CURRENCY_SYMBOL}
-                </Text>
-                <TextInput
-                  className={`text-right font-basteleur-bold ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-foreground'}`}
-                  style={{ minWidth: 50, includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
-                  placeholder="0.00"
-                  placeholderTextColor="#999"
-                  value={amountText}
-                  onChangeText={(t) => setAmountText(sanitizeNumericInput(t))}
-                  keyboardType="decimal-pad"
-                  inputAccessoryViewID={Platform.OS === 'ios' ? 'hide-keyboard-amount' : undefined}
-                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                />
-                <HideKeyboardAccessory nativeID="hide-keyboard-amount" />
-              </View>
-            }
-          >
-            <Text className="text-foreground">Amount</Text>
-          </SegmentedRow>
-
-          {/* Date */}
-          <SegmentedRow
-            onPress={() => setShowDatePicker(true)}
-            trailing={
-              <View className="flex-row items-center gap-2">
-                <Text className="text-foreground-secondary">
-                  {format(selectedDate, 'EEE, MMM d, yyyy')}
-                </Text>
-                <Chevron />
-              </View>
-            }
-          >
-            <Text className="text-foreground">Date</Text>
-          </SegmentedRow>
-          {showDatePicker && Platform.OS === 'android' && (
-            <DateTimePicker
-              value={selectedDate}
-              mode="date"
-              display="default"
-              presentation="dialog"
-              onValueChange={(_, date) => {
-                setShowDatePicker(false);
-                setSelectedDate(date);
-              }}
-              onDismiss={() => setShowDatePicker(false)}
-            />
-          )}
-
-          {/* Category */}
-          <SegmentedRow
-            onPress={() => setShowCategoryPicker(true)}
-            trailing={
-              <View className="flex-row items-center gap-2">
-                <Text className="text-foreground-secondary">
-                  {selectedCategory ? `${selectedCategory.emoji} ${selectedCategory.name}` : 'None'}
-                </Text>
-                <Chevron />
-              </View>
-            }
-          >
-            <Text className="text-foreground">Category</Text>
-          </SegmentedRow>
-
-          {/* Paid by */}
-          {members.length > 0 && (
+        <ScrollView
+          className="flex-1 bg-background"
+          contentContainerStyle={{
+            padding: 16,
+            paddingBottom: insets.bottom + 32,
+          }}
+          contentInsetAdjustmentBehavior="automatic"
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
+          {/* Description + Amount */}
+          <SegmentedList className="mb-3">
             <SegmentedRow
-              onPress={() => setShowPayerPicker(true)}
+              trailing={
+                <View className="flex items-center mt-0.5">
+                  <TextInput
+                    className="text-foreground min-w-50 max-w-[80%] text-right"
+                    style={{ includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
+                    placeholder="Description"
+                    placeholderTextColor="#999"
+                    value={description}
+                    onChangeText={setDescription}
+                    minimumFontSize={Platform.OS === 'ios' ? 17 : undefined}
+                    returnKeyType="next"
+                    autoCorrect={false}
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                  />
+                </View>
+              }
+            >
+              <Text className="text-foreground min-w-fit">Name</Text>
+            </SegmentedRow>
+
+            <SegmentedRow
+              trailing={
+                <View className="flex-row items-center gap-1 font-basteleur-bold">
+                  <Text
+                    className={`text-sm font-basteleur-bold ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-gray-500 dark:text-gray-500'}`}
+                  >
+                    {CURRENCY_SYMBOL}
+                  </Text>
+                  <TextInput
+                    className={`text-right font-basteleur-bold ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-foreground'}`}
+                    style={{ minWidth: 50, includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
+                    placeholder="0.00"
+                    placeholderTextColor="#999"
+                    value={amountText}
+                    numberOfLines={1}
+                    minimumFontSize={17}
+                    onChangeText={(t) => setAmountText(sanitizeNumericInput(t))}
+                    keyboardType="decimal-pad"
+                    inputAccessoryViewID={Platform.OS === 'ios' ? 'hide-keyboard-amount' : undefined}
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                  />
+                  <HideKeyboardAccessory nativeID="hide-keyboard-amount" />
+                </View>
+              }
+            >
+              <Text className="text-foreground">Amount</Text>
+            </SegmentedRow>
+
+            {/* Date */}
+            <SegmentedRow
+              onPress={() => setShowDatePicker(true)}
               trailing={
                 <View className="flex-row items-center gap-2">
                   <Text className="text-foreground-secondary">
-                    {selectedPayer ? userName(selectedPayer) : 'Select'}
+                    {format(selectedDate, 'EEE, MMM d, yyyy')}
                   </Text>
                   <Chevron />
                 </View>
               }
             >
-              <Text className="text-foreground">Paid by</Text>
+              <Text className="text-foreground">Date</Text>
             </SegmentedRow>
-          )}
-        </SegmentedList>
+            {showDatePicker && Platform.OS === 'android' && (
+              <DateTimePicker
+                value={selectedDate}
+                mode="date"
+                display="default"
+                presentation="dialog"
+                onValueChange={(_, date) => {
+                  setShowDatePicker(false);
+                  setSelectedDate(date);
+                }}
+                onDismiss={() => setShowDatePicker(false)}
+              />
+            )}
 
-        {/* Split section */}
-        {members.length > 0 && (
-          <>
-            <SectionTitle>Split</SectionTitle>
-            <SegmentedList className="mb-3">
-              <SegmentedRow>
-                <View className="flex-row items-end gap-2 w-full"> 
-                  <Picker
-                    style={{ width: "100%" }}
-                    options={[
-                      { label: 'Equal', value: 'equal' as SplitTypeEnum },
-                      { label: 'Percent', value: 'percentage' as SplitTypeEnum },
-                      { label: 'Amount', value: 'amount' as SplitTypeEnum },
-                    ]}
-                    tintColor={theme.accentLight}
-                    textColor={theme.text}
-                    value={splitType}
-                    onChange={(v) => {
-                      setSplitType(v);
-                      setParticipants((prev) => recalcSplits(prev, v, amount));
-                    }}
-                  />
+            {/* Category */}
+            <SegmentedRow
+              onPress={() => setShowCategoryPicker(true)}
+              trailing={
+                <View className="flex-row items-center gap-2">
+                  <Text className="text-foreground-secondary">
+                    {selectedCategory ? `${selectedCategory.emoji} ${selectedCategory.name}` : 'None'}
+                  </Text>
+                  <Chevron />
                 </View>
+              }
+            >
+              <Text className="text-foreground">Category</Text>
+            </SegmentedRow>
+
+            {/* Paid by */}
+            {members.length > 0 && (
+              <SegmentedRow
+                onPress={() => setShowPayerPicker(true)}
+                trailing={
+                  <View className="flex-row items-center gap-2">
+                    <Text className="text-foreground-secondary">
+                      {selectedPayer ? userName(selectedPayer) : 'Select'}
+                    </Text>
+                    <Chevron />
+                  </View>
+                }
+              >
+                <Text className="text-foreground">Paid by</Text>
               </SegmentedRow>
-              {displayParticipants.map((p) => (
-                <ParticipantRow
-                  key={p.user.id}
-                  participant={p}
-                  splitType={splitType}
-                  onToggle={() => toggleParticipant(p.user.id)}
-                  onValueChange={(v) => updateParticipantValue(p.user.id, v)}
+            )}
+          </SegmentedList>
+
+          {/* Split section */}
+          {members.length > 0 && (
+            <>
+              <SectionTitle>Split</SectionTitle>
+              <SegmentedList className="mb-3">
+                <SegmentedRow>
+                  <View className="flex-row items-end gap-2 w-full"> 
+                    <Picker
+                      style={{ width: "100%" }}
+                      options={[
+                        { label: 'Equal', value: 'equal' as SplitTypeEnum },
+                        { label: 'Percent', value: 'percentage' as SplitTypeEnum },
+                        { label: 'Amount', value: 'amount' as SplitTypeEnum },
+                      ]}
+                      tintColor={theme.accentLight}
+                      textColor={theme.text}
+                      value={splitType}
+                      onChange={(v) => {
+                        setSplitType(v);
+                        setParticipants((prev) => recalcSplits(prev, v, amount));
+                      }}
+                    />
+                  </View>
+                </SegmentedRow>
+                {displayParticipants.map((p) => (
+                  <ParticipantRow
+                    key={p.user.id}
+                    participant={p}
+                    splitType={splitType}
+                    onToggle={() => toggleParticipant(p.user.id)}
+                    onValueChange={(v) => updateParticipantValue(p.user.id, v)}
+                  />
+                ))}
+              </SegmentedList>
+            </>
+          )}
+
+          {/* Delete (edit mode) */}
+          {expense && (
+            <>
+              <Text className="text-xs text-foreground-secondary text-center mb-3">
+                Created {format(new Date(expense.created_at), 'MMM d, yyyy HH:mm')}
+              </Text>
+              <SegmentedList className="mt-3">
+                <SegmentedRow onPress={handleDelete} destructive centerContent>
+                  <Text className="text-red-500 font-medium">Delete Expense</Text>
+                </SegmentedRow>
+              </SegmentedList>
+            </>
+          )}
+        </ScrollView>
+
+        {/* Date picker sheet (iOS only — Android uses its native dialog above) */}
+        {Platform.OS === 'ios' && (
+          <BottomSheet
+            index={showDatePicker ? 0 : -1}
+            onClose={() => setShowDatePicker(false)}
+            enablePanDownToClose
+            handleComponent={null}
+            backgroundStyle={{ backgroundColor: theme.background }}
+          >
+            <BottomSheetView>
+              <ScrollView
+                className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-3 pt-4' })}
+                showsVerticalScrollIndicator={false}
+              >
+                <SectionTitle first>Date</SectionTitle>
+                <DateTimePicker
+                  value={selectedDate}
+                  accentColor={theme.accent}
+                  style={{ marginTop: -20 }}
+                  mode="date"
+                  display="inline"
+                  onValueChange={(_, date) => {
+                    setSelectedDate(date);
+                    setShowDatePicker(false);
+                  }}
                 />
-              ))}
-            </SegmentedList>
-          </>
+              </ScrollView>
+            </BottomSheetView>
+          </BottomSheet>
         )}
 
-        {/* Delete (edit mode) */}
-        {expense && (
-          <>
-            <Text className="text-xs text-foreground-secondary text-center mb-3">
-              Created {format(new Date(expense.created_at), 'MMM d, yyyy HH:mm')}
-            </Text>
-            <SegmentedList className="mt-3">
-              <SegmentedRow onPress={handleDelete} destructive centerContent>
-                <Text className="text-red-500 font-medium">Delete Expense</Text>
-              </SegmentedRow>
-            </SegmentedList>
-          </>
-        )}
-      </ScrollView>
-
-      {/* Date picker sheet (iOS only — Android uses its native dialog above) */}
-      {Platform.OS === 'ios' && (
+        {/* Category picker sheet */}
         <BottomSheet
-          index={showDatePicker ? 0 : -1}
-          onClose={() => setShowDatePicker(false)}
+          index={showCategoryPicker ? 0 : -1}
+          onClose={() => setShowCategoryPicker(false)}
           enablePanDownToClose
+          backgroundStyle={{ backgroundColor: theme.background }}
           handleComponent={null}
         >
           <BottomSheetView>
@@ -508,117 +538,86 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
               className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-3 pt-4' })}
               showsVerticalScrollIndicator={false}
             >
-              <SectionTitle first>Date</SectionTitle>
-              <DateTimePicker
-                value={selectedDate}
-                accentColor={theme.accent}
-                style={{ marginTop: -20 }}
-                mode="date"
-                display="inline"
-                onValueChange={(_, date) => {
-                  setSelectedDate(date);
-                  setShowDatePicker(false);
-                }}
-              />
+              <SectionTitle first>Category</SectionTitle>
+              <SegmentedList>
+                <SegmentedRow
+                  onPress={() => { setSelectedCategory(null); setShowCategoryPicker(false); }}
+                  trailing={!selectedCategory ? <SymbolView name={{ ios: "checkmark", android: "check" }} size={16} tintColor={theme.accent} /> : null}
+                >
+                  <View className="flex-row items-center gap-3 -ml-0.5">
+                    <CategoryIcon category={undefined} size={32} />
+                    <Text className="text-foreground">None</Text>
+                  </View>
+                </SegmentedRow>
+                {categories.map((cat) => (
+                  <SegmentedRow
+                    key={cat.id}
+                    onPress={() => { setSelectedCategory(cat); setShowCategoryPicker(false); }}
+                    trailing={selectedCategory?.id === cat.id ? <SymbolView name={{ ios: "checkmark", android: "check" }} size={16} tintColor={theme.accent} /> : null}
+                  >
+                    <View className="flex-row items-center gap-3 -ml-0.5">
+                      <CategoryIcon category={cat} size={32} />
+                      <Text className="text-foreground">{cat.name}</Text>
+                    </View>
+                  </SegmentedRow>
+                ))}
+              </SegmentedList>
+              <SegmentedList className='mt-3'>
+                <SegmentedRow onPress={() => setShowCreateCategory(true)} trailing={<Chevron />}>
+                  <Text className="text-foreground">Add Category</Text>
+                </SegmentedRow>
+              </SegmentedList>
             </ScrollView>
           </BottomSheetView>
         </BottomSheet>
-      )}
 
-      {/* Category picker sheet */}
-      <BottomSheet
-        index={showCategoryPicker ? 0 : -1}
-        onClose={() => setShowCategoryPicker(false)}
-        enablePanDownToClose
-        backgroundStyle={{ backgroundColor: Platform.select({ ios: `${theme.background}11`, android: theme.background }) }}
-        handleComponent={null}
-      >
-        <BottomSheetView>
-          <ScrollView
-            className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-3 pt-4' })}
-            showsVerticalScrollIndicator={false}
-          >
-            <SectionTitle first>Category</SectionTitle>
-            <SegmentedList>
-              <SegmentedRow
-                onPress={() => { setSelectedCategory(null); setShowCategoryPicker(false); }}
-                trailing={!selectedCategory ? <SymbolView name={{ ios: "checkmark", android: "check" }} size={16} tintColor={theme.accent} /> : null}
-              >
-                <View className="flex-row items-center gap-3 -ml-0.5">
-                  <CategoryIcon category={undefined} size={32} />
-                  <Text className="text-foreground">None</Text>
-                </View>
-              </SegmentedRow>
-              {categories.map((cat) => (
-                <SegmentedRow
-                  key={cat.id}
-                  onPress={() => { setSelectedCategory(cat); setShowCategoryPicker(false); }}
-                  trailing={selectedCategory?.id === cat.id ? <SymbolView name={{ ios: "checkmark", android: "check" }} size={16} tintColor={theme.accent} /> : null}
-                >
-                  <View className="flex-row items-center gap-3 -ml-0.5">
-                    <CategoryIcon category={cat} size={32} />
-                    <Text className="text-foreground">{cat.name}</Text>
-                  </View>
-                </SegmentedRow>
-              ))}
-            </SegmentedList>
-            <SegmentedList className='mt-3'>
-              <SegmentedRow onPress={() => setShowCreateCategory(true)} trailing={<Chevron />}>
-                <Text className="text-foreground">Add Category</Text>
-              </SegmentedRow>
-            </SegmentedList>
-          </ScrollView>
-        </BottomSheetView>
-      </BottomSheet>
+        {/* Add category sheet */}
+        <CreateCategorySheet
+          visible={showCreateCategory}
+          onClose={() => setShowCreateCategory(false)}
+          onCreated={(category) => {
+            setSelectedCategory(category);
+            setShowCategoryPicker(false);
+          }}
+        />
 
-      {/* Add category sheet */}
-      <CreateCategorySheet
-        visible={showCreateCategory}
-        onClose={() => setShowCreateCategory(false)}
-        onCreated={(category) => {
-          setSelectedCategory(category);
-          setShowCategoryPicker(false);
-        }}
-      />
-
-      {/* Payer picker sheet */}
-      <BottomSheet
-        index={showPayerPicker ? 0 : -1}
-        onClose={() => setShowPayerPicker(false)}
-        enablePanDownToClose
-        backgroundStyle={{ backgroundColor: Platform.select({ ios: `${theme.background}11`, android: theme.background }) }}
-        handleComponent={null}
-      >
-        <BottomSheetView>
-          <ScrollView
-            className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-3 pt-4' })}
-            showsVerticalScrollIndicator={false}
-          >
-            <SectionTitle first>Paid by</SectionTitle>
-            <SegmentedList>
-              {members.map((user) => (
-                <SegmentedRow
-                  key={user.id}
-                  onPress={() => { setSelectedPayer(user); setShowPayerPicker(false); }}
-                  trailing={
-                    selectedPayer?.id === user.id
-                      ? <SymbolView name={{ ios: "checkmark", android: "check" }} size={16} tintColor={theme.accent} />
-                      : null
-                  }
-                >
-                  <View className="flex-row items-center gap-3">
-                    <UserAvatar user={user} size={32} />
-                    <Text className="text-foreground">{userName(user)}</Text>
-                  </View>
-                </SegmentedRow>
-              ))}
-            </SegmentedList>
-          </ScrollView>
-        </BottomSheetView>
-      </BottomSheet>
-    </KeyboardAvoidingView>
-      </View>
-    </BlurTargetView>
+        {/* Payer picker sheet */}
+        <BottomSheet
+          index={showPayerPicker ? 0 : -1}
+          onClose={() => setShowPayerPicker(false)}
+          enablePanDownToClose
+          backgroundStyle={{ backgroundColor: theme.background }}
+          handleComponent={null}
+        >
+          <BottomSheetView>
+            <ScrollView
+              className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-3 pt-4' })}
+              showsVerticalScrollIndicator={false}
+            >
+              <SectionTitle first>Paid by</SectionTitle>
+              <SegmentedList>
+                {members.map((user) => (
+                  <SegmentedRow
+                    key={user.id}
+                    onPress={() => { setSelectedPayer(user); setShowPayerPicker(false); }}
+                    trailing={
+                      selectedPayer?.id === user.id
+                        ? <SymbolView name={{ ios: "checkmark", android: "check" }} size={16} tintColor={theme.accent} />
+                        : null
+                    }
+                  >
+                    <View className="flex-row items-center gap-3">
+                      <UserAvatar user={user} size={32} />
+                      <Text className="text-foreground">{userName(user)}</Text>
+                    </View>
+                  </SegmentedRow>
+                ))}
+              </SegmentedList>
+            </ScrollView>
+          </BottomSheetView>
+        </BottomSheet>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
@@ -678,7 +677,7 @@ function ParticipantRow({
   const displayName =
     participant.user.first_name || participant.user.username;
   const currentValue =
-    splitType === 'percentage' ? participant.percentage : participant.amount;
+    (splitType === 'percentage' ? participant.percentage : participant.amount) ?? 0;
 
   const [localText, setLocalText] = useState(currentValue.toFixed(2));
   const [prevCurrentValue, setPrevCurrentValue] = useState(currentValue);
@@ -691,10 +690,13 @@ function ParticipantRow({
   // empty field parses as 0 same as the underlying value, so it's left alone
   // instead of being snapped back to "0.00" — otherwise there'd be no way to
   // clear the field to type a new number.
-  if (prevCurrentValue !== currentValue) {
+  // Object.is (not !==) because `!==` never converges when currentValue is
+  // NaN — NaN !== NaN is always true, which pins this in a render-phase
+  // update loop until React's re-render limit throws.
+  if (!Object.is(prevCurrentValue, currentValue)) {
     setPrevCurrentValue(currentValue);
     const localValue = localText === '' ? 0 : parseFloat(localText);
-    if (localValue !== currentValue) {
+    if (!Object.is(localValue, currentValue)) {
       setLocalText(currentValue.toFixed(2));
     }
   }
@@ -714,10 +716,13 @@ function ParticipantRow({
           <View className="flex-row items-center gap-3">
             <View
               className={`transition-colors w-5 h-5 rounded-full border-2 items-center justify-center ${
-                participant.isActive
-                  ? 'bg-accent-500 border-accent-500'
-                  : 'border-zinc-400'
+                participant.isActive ? '' : 'border-zinc-400'
               }`}
+              style={
+                participant.isActive
+                  ? { backgroundColor: theme.accent, borderColor: theme.accent }
+                  : undefined
+              }
             >
               {participant.isActive && (
                 <SymbolView name={{ ios: "checkmark", android: "check" }} size={12} tintColor={"white"} />
@@ -745,6 +750,8 @@ function ParticipantRow({
             style={{ includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
             value={localText}
             onChangeText={handleChangeText}
+            numberOfLines={1}
+            minimumFontSize={17}
             keyboardType="decimal-pad"
             inputAccessoryViewID={Platform.OS === 'ios' ? `hide-keyboard-${participant.user.id}` : undefined}
             editable={splitType !== 'equal' && participant.isActive}

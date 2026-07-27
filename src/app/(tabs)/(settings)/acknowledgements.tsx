@@ -3,22 +3,17 @@ import { fontAcknowledgements, packageAcknowledgements } from '@/data/acknowledg
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { Text, View } from '@/tw';
-import { BlurTargetView } from 'expo-blur';
 import { router, Stack } from 'expo-router';
-import { useHeaderHeight } from 'expo-router/react-navigation';
-import { useRef } from 'react';
-import { Platform, View as RNView, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function AcknowledgementsScreen() {
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const blurTargetRef = useRef<RNView>(null);
-  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
+  const headerStyle = useHeaderGlobalStyle();
   const theme = useTheme();
 
   return (
-    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
       <Stack.Screen
         options={{
           headerShown: true,
@@ -33,7 +28,6 @@ export default function AcknowledgementsScreen() {
         style={{ flex: 1, backgroundColor: theme.background }}
         contentContainerStyle={{
           padding: 16,
-          paddingTop: Platform.OS === 'android' ? headerHeight : 0,
           paddingBottom: insets.bottom + 32,
         }}
         showsVerticalScrollIndicator={false}
@@ -85,6 +79,6 @@ export default function AcknowledgementsScreen() {
           ))}
         </SegmentedList>
       </ScrollView>
-    </BlurTargetView>
+    </View>
   );
 }

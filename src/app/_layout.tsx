@@ -9,7 +9,7 @@ import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-rout
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { Appearance, useColorScheme } from 'react-native';
+import { Appearance, Platform, useColorScheme } from 'react-native';
 import { colorScheme } from 'react-native-css';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
@@ -116,6 +116,21 @@ function RootLayout() {
                   headerBlurEffect: undefined,
                   headerShadowVisible: true,
                   headerBackVisible: true,
+                }}
+              />
+              <Stack.Screen
+                name="board-settings"
+                options={{
+                  headerShown: true,
+                  ...(Platform.OS === 'ios'
+                    ? {
+                        presentation: 'modal',
+                        headerTransparent: true,
+                        headerBlurEffect: undefined,
+                        headerShadowVisible: true,
+                        headerBackVisible: true,
+                      }
+                    : {}),
                 }}
               />
               <Stack.Screen

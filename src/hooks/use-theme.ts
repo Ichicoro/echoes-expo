@@ -5,6 +5,7 @@
 
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { darken, lighten } from '@/lib/color';
 import { useSettingsStore } from '@/store/settings';
 
 export function useResolvedThemeMode(): 'light' | 'dark' {
@@ -19,5 +20,14 @@ export function useResolvedThemeMode(): 'light' | 'dark' {
 }
 
 export function useTheme() {
-  return Colors[useResolvedThemeMode()];
+  const base = Colors[useResolvedThemeMode()];
+  const accentColor = useSettingsStore((s) => s.accentColor);
+
+  if (!accentColor) return base;
+  return {
+    ...base,
+    accent: accentColor,
+    accentLight: lighten(accentColor, 0.35),
+    accentDark: darken(accentColor, 0.18),
+  };
 }

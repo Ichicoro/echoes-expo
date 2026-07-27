@@ -6,19 +6,15 @@ import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
 import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from '@/tw';
-import { BlurTargetView } from 'expo-blur';
 import { router, useNavigation } from 'expo-router';
-import { useHeaderHeight } from 'expo-router/react-navigation';
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, View as RNView } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function CreateBoardScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const blurTargetRef = useRef<RNView>(null);
-  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
+  const headerStyle = useHeaderGlobalStyle();
   const { show: showToast } = useToast();
   const createBoard = useBoardStore((s) => s.createBoard);
 
@@ -65,7 +61,6 @@ export default function CreateBoardScreen() {
   }, [navigation, isValid, isLoading, name, description, headerStyle]);
 
   return (
-    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
     <View className="flex-1">
       <KeyboardAvoidingView
         className="flex-1"
@@ -75,7 +70,7 @@ export default function CreateBoardScreen() {
           className="flex-1 bg-background"
           contentContainerStyle={{
             padding: 16,
-            paddingTop: Platform.OS === 'android' ? headerHeight + 16 : 16,
+            paddingTop: 16,
             paddingBottom: insets.bottom + 32,
           }}
           contentInsetAdjustmentBehavior="automatic"
@@ -118,6 +113,5 @@ export default function CreateBoardScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
-    </BlurTargetView>
   );
 }

@@ -1,25 +1,20 @@
 import { fontAcknowledgements, packageAcknowledgements } from '@/data/acknowledgements';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { Text, View } from '@/tw';
-import { BlurTargetView } from 'expo-blur';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useHeaderHeight } from 'expo-router/react-navigation';
-import { useRef } from 'react';
-import { Platform, ScrollView, View as RNView } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function AcknowledgementDetailScreen() {
   const { name, source } = useLocalSearchParams<{ name: string; source?: string }>();
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const blurTargetRef = useRef<RNView>(null);
-  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
+  const headerStyle = useHeaderGlobalStyle();
 
   const list = source === 'fonts' ? fontAcknowledgements : packageAcknowledgements;
   const item = list.find((entry) => entry.name === name);
 
   return (
-    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
       <Stack.Screen
         options={{
           headerShown: true,
@@ -33,7 +28,6 @@ export default function AcknowledgementDetailScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 16,
-          paddingTop: Platform.OS === 'android' ? headerHeight + 16 : 16,
           paddingBottom: insets.bottom + 32,
         }}
         showsVerticalScrollIndicator={false}
@@ -55,6 +49,6 @@ export default function AcknowledgementDetailScreen() {
           <Text className="text-foreground-secondary">Not found.</Text>
         )}
       </ScrollView>
-    </BlurTargetView>
+    </View>
   );
 }

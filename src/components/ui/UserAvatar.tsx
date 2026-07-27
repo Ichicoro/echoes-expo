@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme';
 import { apiClient } from '@/lib/api';
 import { Pressable, Text, View } from '@/tw';
 import type { User } from '@/types';
@@ -18,11 +19,12 @@ function resolveImageUri(path: string): string {
 export function UserAvatar({ user, size = 36, onPress }: UserAvatarProps) {
   const initials = user ? userName(user)[0]?.toUpperCase() ?? '?' : '?';
   const hasImage = Boolean(user?.profile_picture);
+  const theme = useTheme();
 
   const avatar = (
     <View
-      style={{ width: size, height: size, borderRadius: size / 2 }}
-      className="bg-accent-500 items-center justify-center overflow-hidden"
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: theme.accent }}
+      className="items-center justify-center overflow-hidden"
     >
       {hasImage ? (
         <Image

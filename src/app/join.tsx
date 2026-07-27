@@ -10,12 +10,10 @@ import { haptics } from '@/lib/haptics';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
 import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from '@/tw';
-import { BlurTargetView } from 'expo-blur';
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useHeaderHeight } from 'expo-router/react-navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, View as RNView } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Platform } from 'react-native';
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
@@ -36,9 +34,7 @@ function maskGroups(code: string): string[] {
 export default function JoinBoardScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const blurTargetRef = useRef<RNView>(null);
-  const headerStyle = useHeaderGlobalStyle(blurTargetRef);
+  const headerStyle = useHeaderGlobalStyle();
   const { show: showToast } = useToast();
   const joinBoard = useBoardStore((s) => s.joinBoard);
   const theme = useTheme();
@@ -168,7 +164,6 @@ export default function JoinBoardScreen() {
   }
 
   return (
-    <BlurTargetView ref={blurTargetRef} style={{ flex: 1 }}>
     <View className="flex-1">
       <KeyboardAvoidingView
         className="flex-1"
@@ -178,7 +173,7 @@ export default function JoinBoardScreen() {
           className="flex-1 bg-background"
           contentContainerStyle={{
             padding: 16,
-            paddingTop: Platform.OS === 'android' ? headerHeight + 16 : 16,
+            paddingTop: 16,
             paddingBottom: insets.bottom + 32,
           }}
           contentInsetAdjustmentBehavior="automatic"
@@ -256,6 +251,5 @@ export default function JoinBoardScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
-    </BlurTargetView>
   );
 }

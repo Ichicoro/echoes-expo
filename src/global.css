@@ -4,13 +4,9 @@
 
 @layer theme {
   @theme {
-    --color-accent-400: #9f95ef;
-    --color-accent-500: #6c5ce7;
-    --color-accent-600: #594bbd;
-    --color-accent: #6C5CE7;
-    --color-background: #f2f2f7;
+    --color-background: #f2f2f2;
     --color-background-element: #ffffff;
-    --color-background-selected: #e0e1e6;
+    --color-background-selected: #e0e1e0;
     --color-foreground: #000000;
     --color-foreground-secondary: #60646c;
 
@@ -29,12 +25,11 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-background: #19191C;
-    --color-background-element: #212124;
-    --color-background-selected: #292930;
+    --color-background: #161616;
+    --color-background-element: #1c1c1c;
+    --color-background-selected: #2c2c2c;
     --color-foreground: #ffffff;
     --color-foreground-secondary: #b0b4ba;
-    --color-accent: #9f95ef;
   }
 }
 

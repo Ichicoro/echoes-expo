@@ -44,7 +44,7 @@ export function BoardPicker({ visible, onClose }: BoardPickerProps) {
               }
               trailing={
                 board.id === currentBoard?.id ? (
-                  <Text className="text-accent-500 text-sm font-medium">✓</Text>
+                  <Text className="text-sm font-medium" style={{ color: theme.accent }}>✓</Text>
                 ) : null
               }
               onPress={async () => {
@@ -60,7 +60,7 @@ export function BoardPicker({ visible, onClose }: BoardPickerProps) {
               onClose();
               requestAnimationFrame(() => router.push('/board-invite' as never));
             }}>
-              <Text className="text-accent text-center font-medium">Invite people to {currentBoard.name}</Text>
+              <Text className="text-center font-medium" style={{ color: theme.accent }}>Invite people to {currentBoard.name}</Text>
             </SegmentedRow>
           </SegmentedList>
         )}
@@ -69,13 +69,13 @@ export function BoardPicker({ visible, onClose }: BoardPickerProps) {
             onClose();
             requestAnimationFrame(() => router.push('/create-board' as never));
           }}>
-            <Text className="text-accent text-center font-medium">+ Create new board</Text>
+            <Text className="text-center font-medium" style={{ color: theme.accent }}>+ Create new board</Text>
           </SegmentedRow>
           <SegmentedRow onPress={() => {
             onClose();
             requestAnimationFrame(() => router.push('/join' as never));
           }}>
-            <Text className="text-accent text-center font-medium">Join board with code</Text>
+            <Text className="text-center font-medium" style={{ color: theme.accent }}>Join board with code</Text>
           </SegmentedRow>
         </SegmentedList>
       </ScrollView>

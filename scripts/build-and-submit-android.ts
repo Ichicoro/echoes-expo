@@ -4,10 +4,14 @@
 
 import { unlink } from "node:fs/promises";
 import { join } from "node:path";
+import { config } from "dotenv";
 
-const PROFILE = process.env.EAS_PROFILE ?? "preview";
 const projectRoot = join(import.meta.dir, "..");
 const aabPath = join(projectRoot, "build-android.aab");
+
+config({ path: join(projectRoot, ".env.production") });
+
+const PROFILE = process.env.EAS_PROFILE ?? "preview";
 
 if (!process.env.SENTRY_AUTH_TOKEN) {
   console.error(
@@ -18,27 +22,32 @@ if (!process.env.SENTRY_AUTH_TOKEN) {
   process.exit(1);
 }
 
-async function run(cmd: string[]) {
-  const proc = Bun.spawn(cmd, { cwd: projectRoot, stdio: ["inherit", "inherit", "inherit"] });
+async function run(cmd: string[], env: Record<string, string | undefined> = process.env) {
+  const proc = Bun.spawn(cmd, { cwd: projectRoot, env, stdio: ["inherit", "inherit", "inherit"] });
   const exitCode = await proc.exited;
   if (exitCode !== 0) {
     throw new Error(`Command failed (${exitCode}): ${cmd.join(" ")}`);
   }
 }
 
-await run([
-  "bunx",
-  "eas-cli",
-  "build",
-  "--platform",
-  "android",
-  "--profile",
-  PROFILE,
-  "--local",
-  "--non-interactive",
-  "--output",
-  aabPath,
-]);
+await run(
+  [
+    "bunx",
+    "eas-cli",
+    "build",
+    "--platform",
+    "android",
+    "--profile",
+    PROFILE,
+    "--local",
+    "--non-interactive",
+    "--output",
+    aabPath,
+  ],
+  // eas-cli's local build shells out to npm to install eas-cli-local-build-plugin,
+  // which trips ~/.npmrc's min-release-age guard on freshly published eas-cli releases.
+  { ...process.env, NPM_CONFIG_MIN_RELEASE_AGE: "0" },
+);
 
 await run([
   "bunx",

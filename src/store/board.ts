@@ -36,6 +36,7 @@ interface BoardActions {
   resetJoinCode: () => Promise<void>;
   leaveBoard: () => Promise<void>;
   deleteBoard: () => Promise<void>;
+  removeUser: (userId: string) => Promise<void>;
   createExpense: (data: CreateExpensePayload) => Promise<void>;
   updateExpense: (id: string, data: CreateExpensePayload) => Promise<void>;
   deleteExpense: (id: string) => Promise<void>;
@@ -209,6 +210,20 @@ export const useBoardStore = create<BoardState & BoardActions>()(
         if (requestId !== expensesRequestId) return;
         set((s) => { s.expenses = sortExpenses(data); });
       }
+    },
+
+    removeUser: async (userId) => {
+      const { currentBoard } = get();
+      if (!currentBoard) return;
+      await api.boards.removeUser(currentBoard.id, userId);
+      set((s) => {
+        if (s.currentBoard) {
+          s.currentBoard.users = s.currentBoard.users.filter((u) => u.id !== userId);
+        }
+        s.boards = s.boards.map((b) => (b.id === currentBoard.id
+          ? { ...b, users: b.users.filter((u) => u.id !== userId) }
+          : b));
+      });
     },
 
     createExpense: async (data) => {
