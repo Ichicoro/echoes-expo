@@ -4,6 +4,7 @@ import { SymbolView } from 'expo-symbols';
 /** Curated palette; the first entry (`null`) resets to the theme's default accent. */
 const PRESETS: (string | null)[] = [
   null,
+  '#A195F5',
   '#6C5CE7',
   '#E74C3C',
   '#E67E22',
@@ -12,7 +13,6 @@ const PRESETS: (string | null)[] = [
   '#1ABC9C',
   '#3498DB',
   '#E84393',
-  '#517A57'
 ];
 
 interface AccentColorSwatchesProps {
