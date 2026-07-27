@@ -1,6 +1,17 @@
 #!/bin/sh
 set -eo pipefail
 
+# Xcode Cloud can launch this script under Rosetta even on Apple Silicon
+# runners, which makes the system ruby/CocoaPods run as x86_64 too. That's
+# what "Do not use pod install from inside Rosetta2" is warning about, and
+# it's a plausible cause of `pod install` failing to fetch arch-specific
+# pods like hermes-engine. Re-exec natively under arm64 before anything else
+# runs, rather than just letting Node/bun be the only things forced native.
+if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = "1" ] && [ "$(uname -m)" != "arm64" ]; then
+  echo "Re-executing under native arm64 (was $(uname -m) via Rosetta)"
+  exec arch -arm64 /bin/sh "$0" "$@"
+fi
+
 # $CI_WORKSPACE isn't reliably the repo root in this stage, so locate it
 # relative to this script: it lives at <repo>/ios/ci_scripts/.
 cd "$(dirname "$0")/../.."
