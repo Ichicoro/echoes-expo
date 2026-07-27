@@ -28,7 +28,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>echoes</string>
-				<string>sh.zelda.echoes</string>
+				<string>sh.zelda.echoes.dev</string>
 			</array>
 		</dict>
 	</array>

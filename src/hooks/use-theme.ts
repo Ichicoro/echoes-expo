@@ -7,16 +7,17 @@ import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSettingsStore } from '@/store/settings';
 
-export function useTheme() {
+export function useResolvedThemeMode(): 'light' | 'dark' {
   const systemScheme = useColorScheme();
   const themeMode = useSettingsStore((s) => s.themeMode);
 
-  const theme =
-    themeMode === 'system'
-      ? systemScheme === 'unspecified' || !systemScheme
-        ? 'light'
-        : systemScheme
-      : themeMode;
+  return themeMode === 'system'
+    ? systemScheme === 'unspecified' || !systemScheme
+      ? 'light'
+      : systemScheme
+    : themeMode;
+}
 
-  return Colors[theme];
+export function useTheme() {
+  return Colors[useResolvedThemeMode()];
 }

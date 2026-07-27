@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { api } from '@/lib/api';
-import type { Board, CreateExpensePayload, Expense } from '@/types';
+import type { Board, CreateExpensePayload, Expense, ExpenseCategory } from '@/types';
 
 const LAST_BOARD_KEY = 'board_last_board_id';
 
@@ -40,6 +40,7 @@ interface BoardActions {
   updateExpense: (id: string, data: CreateExpensePayload) => Promise<void>;
   deleteExpense: (id: string) => Promise<void>;
   refreshExpenses: () => Promise<void>;
+  createExpenseCategory: (data: { name: string; emoji: string }) => Promise<ExpenseCategory>;
 }
 
 function sortExpenses(data: Expense[]): Expense[] {
@@ -225,6 +226,19 @@ export const useBoardStore = create<BoardState & BoardActions>()(
     deleteExpense: async (id) => {
       await api.expenses.delete(id);
       set((s) => { s.expenses = s.expenses.filter((e) => e.id !== id); });
+    },
+
+    createExpenseCategory: async (data) => {
+      const { currentBoard } = get();
+      if (!currentBoard) throw new Error('No active board');
+      const { data: category } = await api.expenseCategories.create(currentBoard.id, data);
+      set((s) => {
+        if (s.currentBoard) s.currentBoard.expense_categories = [...s.currentBoard.expense_categories, category];
+        s.boards = s.boards.map((b) => (b.id === currentBoard.id
+          ? { ...b, expense_categories: [...b.expense_categories, category] }
+          : b));
+      });
+      return category;
     },
   })),
 );

@@ -34,6 +34,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UserAvatar } from './ui/UserAvatar';
 
 import clsx from "clsx";
+import { CreateCategorySheet } from './CreateCategorySheet';
 import { HeaderCloseButton } from './ui/HeaderCloseButton';
 import { Picker } from './ui/Picker';
 
@@ -106,6 +107,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     expense?.category ?? null,
   );
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
+  const [showCreateCategory, setShowCreateCategory] = useState(false);
   const [splitType, setSplitType] = useState<SplitTypeEnum>(
     expense?.split_type ?? 'equal',
   );
@@ -560,9 +562,24 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 </SegmentedRow>
               ))}
             </SegmentedList>
+            <SegmentedList className='mt-3'>
+              <SegmentedRow onPress={() => setShowCreateCategory(true)} trailing={<Chevron />}>
+                <Text className="text-foreground">Add Category</Text>
+              </SegmentedRow>
+            </SegmentedList>
           </ScrollView>
         </BottomSheetView>
       </BottomSheet>
+
+      {/* Add category sheet */}
+      <CreateCategorySheet
+        visible={showCreateCategory}
+        onClose={() => setShowCreateCategory(false)}
+        onCreated={(category) => {
+          setSelectedCategory(category);
+          setShowCategoryPicker(false);
+        }}
+      />
 
       {/* Payer picker sheet */}
       <BottomSheet

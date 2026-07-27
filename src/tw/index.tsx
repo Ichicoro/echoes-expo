@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { forwardRef, useMemo } from 'react';
 import {
   PixelRatio,
   Platform,
@@ -127,17 +127,22 @@ const textTypeStyles = StyleSheet.create({
   },
 });
 
-export const ScrollView = (
-  props: React.ComponentProps<typeof RNScrollView> & {
+export const ScrollView = forwardRef<
+  RNScrollView,
+  React.ComponentProps<typeof RNScrollView> & {
     className?: string;
     contentContainerClassName?: string;
   }
-) => {
-  return (useCssElement as (...args: unknown[]) => React.ReactElement)(RNScrollView, props, {
-    className: 'style',
-    contentContainerClassName: 'contentContainerStyle',
-  });
-};
+>((props, ref) => {
+  return (useCssElement as (...args: unknown[]) => React.ReactElement)(
+    RNScrollView,
+    { ...props, ref },
+    {
+      className: 'style',
+      contentContainerClassName: 'contentContainerStyle',
+    }
+  );
+});
 ScrollView.displayName = 'CSS(ScrollView)';
 
 export const Pressable = (
@@ -149,16 +154,17 @@ export const Pressable = (
 };
 Pressable.displayName = 'CSS(Pressable)';
 
-export const TextInput = (
-  props: React.ComponentProps<typeof RNTextInput> & { className?: string }
-) => {
+export const TextInput = forwardRef<
+  RNTextInput,
+  React.ComponentProps<typeof RNTextInput> & { className?: string }
+>((props, ref) => {
   const { className, ...rest } = props;
-  return useCssElement(
+  return (useCssElement as (...args: unknown[]) => React.ReactElement)(
     RNTextInput,
-    { ...rest, className: withDefaultFontFamily(className) },
+    { ...rest, ref, className: withDefaultFontFamily(className) },
     { className: 'style' }
   );
-};
+});
 TextInput.displayName = 'CSS(TextInput)';
 
 export const KeyboardAvoidingView = (
