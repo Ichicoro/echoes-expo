@@ -51,6 +51,13 @@ echo "lightningcss native binaries present:"
 ls node_modules/ | grep lightningcss || echo "(none found)"
 ls node_modules/lightningcss-darwin-arm64 2>&1 || echo "lightningcss-darwin-arm64 dir missing"
 
+# ios/ is committed in dev config (bundle id sh.zelda.echoes.dev, dev icon)
+# so local `bun run prebuild` never dirties the tree. Xcode Cloud always
+# ships prod, so regenerate ios/ into prod config here before pod install.
+# This also restores ios/ci_scripts/ci_post_clone.sh via the postprebuild:prod
+# hook, so it's safe to keep running from this same script mid-flight.
+bun run prebuild:prod
+
 # The "Bundle React Native code and images" build phase runs in a separate
 # shell later and resolves node via ios/.xcode.env(.local). Point it at the
 # node we just installed since PATH changes above don't carry over.
