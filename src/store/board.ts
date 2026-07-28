@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
-import { api } from '@/lib/api';
+import { api, parseDjangoError } from '@/lib/api';
 import type { Board, CreateExpensePayload, Expense, ExpenseCategory } from '@/types';
 
 const LAST_BOARD_KEY = 'board_last_board_id';
@@ -20,6 +20,7 @@ interface BoardState {
   expenses: Expense[];
   isLoading: boolean;
   isRefreshing: boolean;
+  boardsError: string | null;
 }
 
 interface CreateBoardPayload {
@@ -29,6 +30,7 @@ interface CreateBoardPayload {
 
 interface BoardActions {
   fetchData: (opts?: { force?: boolean }) => Promise<void>;
+  reset: () => void;
   switchBoard: (boardId: string) => Promise<void>;
   createBoard: (data: CreateBoardPayload) => Promise<Board>;
   updateBoard: (data: Partial<CreateBoardPayload>) => Promise<void>;
@@ -63,6 +65,7 @@ export const useBoardStore = create<BoardState & BoardActions>()(
     expenses: [],
     isLoading: false,
     isRefreshing: false,
+    boardsError: null,
 
     fetchData: async ({ force = false } = {}) => {
       const state = get();
@@ -88,9 +91,26 @@ export const useBoardStore = create<BoardState & BoardActions>()(
           if (requestId !== expensesRequestId) return;
           set((s) => { s.expenses = sortExpenses(data); });
         }
+        set((s) => { s.boardsError = null; });
+      } catch (err) {
+        // Distinguish "fetch failed" from "user genuinely has no boards" so the
+        // UI doesn't render the empty-state welcome screen on a transient error.
+        set((s) => { s.boardsError = parseDjangoError(err); });
+        throw err;
       } finally {
         set((s) => { s.isLoading = false; });
       }
+    },
+
+    reset: () => {
+      set((s) => {
+        s.boards = [];
+        s.currentBoard = null;
+        s.expenses = [];
+        s.isLoading = false;
+        s.isRefreshing = false;
+        s.boardsError = null;
+      });
     },
 
     refreshExpenses: async () => {

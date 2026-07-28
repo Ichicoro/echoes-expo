@@ -4,9 +4,9 @@ import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
 import { Redirect } from 'expo-router';
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Platform } from 'react-native';
-import { View } from '@/tw';
+import { Pressable, Text, View } from '@/tw';
 
 const HIDE_TAB_BAR_LABELS_IOS = false
 
@@ -14,15 +14,20 @@ export default function TabsLayout() {
   const token = useAuthStore((s) => s.token);
   const initialized = useAuthStore((s) => s.initialized);
   const boards = useBoardStore((s) => s.boards);
+  const boardsError = useBoardStore((s) => s.boardsError);
   const fetchData = useBoardStore((s) => s.fetchData);
   const theme = useTheme();
 
   const [checkedBoards, setCheckedBoards] = useState(false);
 
+  const load = useCallback((opts?: { force?: boolean }) => {
+    fetchData(opts).catch(() => {}).finally(() => setCheckedBoards(true));
+  }, [fetchData]);
+
   useEffect(() => {
     if (!token) return;
-    fetchData().finally(() => setCheckedBoards(true));
-  }, [token]);
+    load();
+  }, [token, load]);
 
   if (!initialized) return null;
   if (!token) return <Redirect href="/login" />;
@@ -31,6 +36,27 @@ export default function TabsLayout() {
     return (
       <View className="flex-1 items-center justify-center bg-background">
         <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
+  // A failed fetch must not be treated as "user has no boards" — that would
+  // silently hide boards the user actually belongs to (e.g. on a network blip).
+  if (boardsError && boards.length === 0) {
+    return (
+      <View className="flex-1 items-center justify-center bg-background px-6">
+        <Text className="text-foreground text-center mb-4">
+          Couldn't load your boards. {boardsError}
+        </Text>
+        <Pressable
+          onPress={() => {
+            setCheckedBoards(false);
+            load({ force: true });
+          }}
+          className="rounded-xl py-3 px-6 bg-background-element active:opacity-80"
+        >
+          <Text className="text-foreground font-semibold">Retry</Text>
+        </Pressable>
       </View>
     );
   }

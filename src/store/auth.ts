@@ -5,6 +5,7 @@ import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { apiClient, api, setApiBaseUrl, setApiToken } from '@/lib/api';
 import { DEFAULT_BASE_URL } from '@/constants/app';
+import { useBoardStore } from '@/store/board';
 
 const TOKEN_KEY = 'auth_token';
 const BASE_URL_KEY = 'base_url';
@@ -102,6 +103,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       setApiToken(null);
       await SecureStore.deleteItemAsync(TOKEN_KEY);
       set((s) => { s.token = null; });
+      useBoardStore.getState().reset();
     },
   })),
 );
