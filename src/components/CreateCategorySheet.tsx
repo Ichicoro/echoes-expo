@@ -29,36 +29,46 @@ interface CreateCategorySheetProps {
   visible: boolean;
   onClose: () => void;
   onCreated?: (category: ExpenseCategory) => void;
+  /** When set, the sheet edits this category in place instead of creating a new one. */
+  category?: ExpenseCategory;
 }
 
 /**
- * Reusable bottom sheet for creating a new expense category (emoji + name)
+ * Reusable bottom sheet for creating or editing an expense category (emoji + name)
  * scoped to the current board.
  */
-export function CreateCategorySheet({ visible, onClose, onCreated }: CreateCategorySheetProps) {
+export function CreateCategorySheet({ visible, onClose, onCreated, category }: CreateCategorySheetProps) {
   const theme = useTheme();
   const colorScheme = useResolvedThemeMode();
   const { show: showToast } = useToast();
   const createExpenseCategory = useBoardStore((s) => s.createExpenseCategory);
+  const updateExpenseCategory = useBoardStore((s) => s.updateExpenseCategory);
 
   const scrollRef = useRef<RNScrollView>(null);
   const nameInputRef = useRef<RNTextInput>(null);
 
-  const [name, setName] = useState('');
-  const [emoji, setEmoji] = useState('💰');
+  const [name, setName] = useState(category?.name ?? '');
+  const [emoji, setEmoji] = useState(category?.emoji ?? '💰');
   const [isSaving, setIsSaving] = useState(false);
   const [prevVisible, setPrevVisible] = useState(visible);
   const [showEmojiKeyboard, setShowEmojiKeyboard] = useState(false);
+  // Mirrors `category`, but only while the sheet is open — the caller clears
+  // `category` as soon as it closes the sheet, which would otherwise flash
+  // the title/button back to "create" mode during the close animation.
+  const [activeCategory, setActiveCategory] = useState(category);
 
   // Reset the form whenever the sheet opens (adjusting state during render
   // instead of an effect, so there's no stale-form flash).
   if (visible !== prevVisible) {
     setPrevVisible(visible);
     if (visible) {
-      setName('');
-      setEmoji('💰');
+      setName(category?.name ?? '');
+      setEmoji(category?.emoji ?? '💰');
+      setActiveCategory(category);
     }
   }
+
+  const isEditing = !!activeCategory;
 
   const isValid = name.trim().length > 0 && emoji.trim().length > 0;
 
@@ -72,10 +82,12 @@ export function CreateCategorySheet({ visible, onClose, onCreated }: CreateCateg
     setIsSaving(true);
     haptics.medium();
     try {
-      const category = await createExpenseCategory({ name: name.trim(), emoji: emoji.trim() });
+      const saved = activeCategory
+        ? await updateExpenseCategory(activeCategory.id, { name: name.trim(), emoji: emoji.trim() })
+        : await createExpenseCategory({ name: name.trim(), emoji: emoji.trim() });
       haptics.success();
-      showToast('Category created!', 'success');
-      onCreated?.(category);
+      showToast(isEditing ? 'Category updated!' : 'Category created!', 'success');
+      onCreated?.(saved);
       onClose();
     } catch (err) {
       haptics.error();
@@ -134,7 +146,9 @@ export function CreateCategorySheet({ visible, onClose, onCreated }: CreateCateg
                   </Text>
                 </Pressable>
               </View>
-              <Text className="text-[17px] font-semibold text-foreground text-center">New Category</Text>
+              <Text className="text-[17px] font-semibold text-foreground text-center">
+                {isEditing ? 'Edit Category' : 'New Category'}
+              </Text>
               <View className="flex-1">
                 <Pressable
                   onPress={handleSave}

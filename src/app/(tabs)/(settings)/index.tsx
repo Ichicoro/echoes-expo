@@ -1,3 +1,4 @@
+import { ExternalLink } from '@/components/external-link';
 import { AccentColorSwatches } from '@/components/ui/AccentColorSwatches';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
@@ -12,11 +13,12 @@ import { ScrollView, Text, View } from '@/tw';
 import { userName } from '@/types';
 import { Icon } from '@expo/ui';
 import { MenuView } from '@expo/ui/community/menu';
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import Constants from "expo-constants";
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { openBrowserAsync } from 'expo-web-browser';
-import { Image, Platform, Switch } from 'react-native';
+import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
+import { Image, Platform, Pressable, Switch } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SvgFromUri } from 'react-native-svg';
 
@@ -48,6 +50,8 @@ export default function SettingsScreen() {
   const resolvedScheme = useResolvedThemeMode();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
+
+  const iconColor = `${theme.text}${parseInt("24", 16)}`;
 
   function handlePrivacyPolicy() {
     openBrowserAsync(`${baseUrl.replace(/\/+$/, '')}/privacy`);
@@ -152,9 +156,24 @@ export default function SettingsScreen() {
             trailing={<Chevron />}
             onPress={() => router.push('/acknowledgements' as never)}
           />
+          <SegmentedRow
+            leading={
+              <View className="flex-row items-center gap-0.5">
+                <Text className="text-foreground">Donate on&nbsp;</Text>
+                <SvgFromUri
+                  uri={Image.resolveAssetSource(require('@/assets/kofi_logo.svg')).uri}
+                  width={48}
+                  height={20}
+                  color={`${theme.text}${parseInt("16", 16)}`}
+                />
+              </View>
+            }
+            trailing={<Chevron />}
+            onPress={() => openBrowserAsync('https://ko-fi.com/zezelda', { presentationStyle: WebBrowserPresentationStyle.PAGE_SHEET })}
+          />
         </SegmentedList>
 
-        {__DEV__ && (
+        {__DEV__ && false && (
           <View className="mt-3">
             <SectionTitle>Developer</SectionTitle>
             <SegmentedList>
@@ -180,6 +199,22 @@ export default function SettingsScreen() {
             android: Constants.expoConfig?.android?.versionCode || ""
           })})</Text>
           <Text className="text-foreground/16 text-sm mt-3 font-basteleur-bold">Crafted with ♥ by Zelda</Text>
+          <View className="flex-row items-center justify-center gap-3 mt-3">
+            <ExternalLink href="https://zelda.sh" style={{ justifyContent: "flex-end", height: 20, transform: [{ translateY: 1.5}] }} asChild>
+              <Pressable>{({pressed}) => (
+                <SymbolView style={{ justifyContent: "flex-end", height: 22, opacity: pressed ? 0.75 : 1.0 }} name={{ ios: "safari", android: "public" }} size={20} tintColor={iconColor} />
+              )}</Pressable>
+            </ExternalLink>
+            <ExternalLink href="https://bsky.app/profile/zelda.sh">
+              <FontAwesome6 name="bluesky" size={20} color={iconColor} />
+            </ExternalLink>
+            <ExternalLink href="https://threads.com/zezelda.lol">
+              <FontAwesome6 name="threads" size={22} color={iconColor} />
+            </ExternalLink>
+            <ExternalLink href="https://signal.me/#eu/NtmQaprPsXHHKY9y_u3YxvHOLTOG0X0muEzv36zQUuK0bNJNfFtOy5XhmnLH1v1T">
+              <FontAwesome6 name="signal-messenger" size={22} color={iconColor} />
+            </ExternalLink>
+          </View>
         </View>
       </ScrollView>
     </View>

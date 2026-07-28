@@ -22,6 +22,7 @@ export interface ExpenseCategory {
   name: string;
   emoji: string;
   board?: string | null;
+  in_use: boolean;
 }
 
 export interface Board {

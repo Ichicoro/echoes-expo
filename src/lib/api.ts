@@ -116,5 +116,9 @@ export const api = {
   expenseCategories: {
     create: (boardId: string, data: { name: string; emoji: string }) =>
       apiClient.post<ExpenseCategory>(`/api/boards/${boardId}/expense-categories/`, data),
+    update: (boardId: string, categoryId: string, data: { name: string; emoji: string }) =>
+      apiClient.patch<ExpenseCategory>(`/api/boards/${boardId}/expense-categories/${categoryId}/`, data),
+    delete: (boardId: string, categoryId: string) =>
+      apiClient.delete(`/api/boards/${boardId}/expense-categories/${categoryId}/`),
   },
 };

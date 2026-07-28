@@ -16,9 +16,9 @@ import { clip, dropShadow, paddingAll } from '@expo/ui/jetpack-compose/modifiers
 import { buttonStyle, controlSize, font, padding, tint } from '@expo/ui/swift-ui/modifiers';
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Alert, Platform, RefreshControl, SectionList } from 'react-native';
-import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -65,6 +65,110 @@ function SwipeActions({
   );
 }
 
+function ExpenseRow({
+  expense,
+  cornerStyle,
+  openSwipeableRef,
+  onDelete,
+}: {
+  expense: Expense;
+  cornerStyle: {
+    borderTopLeftRadius: number;
+    borderTopRightRadius: number;
+    borderBottomLeftRadius: number;
+    borderBottomRightRadius: number;
+    overflow: 'hidden';
+    borderCurve: 'continuous';
+  };
+  openSwipeableRef: React.RefObject<SwipeableMethods | null>;
+  onDelete: (expense: Expense) => void;
+}) {
+  const swipeableRef = useRef<SwipeableMethods>(null);
+  // The underlying Pressable's touch responder isn't reconciled with the
+  // swipe pan gesture, so a drag that reveals the actions and then snaps
+  // back closed (row never actually opens) still lets the Pressable see a
+  // tap on release. Suppress onPress for the duration of any drag.
+  const isSwiping = useRef(false);
+
+  return (
+    <Swipeable
+      ref={swipeableRef}
+      containerStyle={cornerStyle}
+      animationOptions={{
+        mass: 0.5,
+        damping: 20,
+        stiffness: 300,
+        overshootClamping: false,
+      }}
+      onSwipeableOpenStartDrag={() => {
+        isSwiping.current = true;
+        if (openSwipeableRef.current && openSwipeableRef.current !== swipeableRef.current) {
+          openSwipeableRef.current.close();
+        }
+        openSwipeableRef.current = swipeableRef.current;
+      }}
+      onSwipeableCloseStartDrag={() => { isSwiping.current = true; }}
+      onSwipeableClose={() => {
+        isSwiping.current = false;
+        if (openSwipeableRef.current === swipeableRef.current) {
+          openSwipeableRef.current = null;
+        }
+      }}
+      renderRightActions={(_progress, translation, swipeable) => (
+        <SwipeActions
+          translation={translation}
+          onEdit={() => {
+            swipeable.close();
+            router.push(`/expense/${expense.id}` as never);
+          }}
+          onDelete={() => {
+            swipeable.close();
+            onDelete(expense);
+          }}
+        />
+      )}
+    >
+      <Pressable
+        onPress={() => {
+          if (isSwiping.current) return;
+          if (openSwipeableRef.current && openSwipeableRef.current !== swipeableRef.current) {
+            openSwipeableRef.current.close();
+            openSwipeableRef.current = null;
+          }
+          router.push(`/expense/${expense.id}` as never);
+        }}
+        // onLongPress={() => showExpenseActions(expense)}
+        android_ripple={{ color: 'rgba(0,0,0,0.05)' }}
+        style={({ pressed }) => ({
+          opacity: pressed && Platform.OS === 'ios' ? 0.6 : 1,
+        })}
+      >
+        <View className="flex-row items-center px-4 py-3 bg-background-element">
+          <View className="mr-3">
+            <CategoryIcon category={expense.category} />
+          </View>
+
+          <View className="flex-1">
+            <Text
+              className="font-medium text-foreground"
+              numberOfLines={1}
+            >
+              {expense.description ?? '???'}
+            </Text>
+            <Text className="text-xs text-foreground-secondary mt-0.5">
+              by {userName(expense.payer)}
+            </Text>
+          </View>
+
+          <View className="items-end">
+            <MoneyText amount={expense.amount} />
+          </View>
+        </View>
+      </Pressable>
+    </Swipeable>
+  );
+}
+
 function groupExpensesByDay(expenses: Expense[]) {
   const sections: { title: string; data: Expense[] }[] = [];
   const indexByTitle = new Map<string, number>();
@@ -95,6 +199,7 @@ export default function ExpensesScreen() {
   const fetchData = useBoardStore((s) => s.fetchData);
   const deleteExpense = useBoardStore((s) => s.deleteExpense);
   const fetchCurrentUser = useUserStore((s) => s.fetchCurrentUser);
+  const openSwipeableRef = useRef<SwipeableMethods | null>(null);
 
   const sections = useMemo(() => groupExpensesByDay(expenses), [expenses]);
 
@@ -171,6 +276,10 @@ export default function ExpensesScreen() {
           refreshControl={
             <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor={theme.accentLight}  />
           }
+          onScrollBeginDrag={() => {
+            openSwipeableRef.current?.close();
+            openSwipeableRef.current = null;
+          }}
           ListEmptyComponent={
             <View className="flex-1 items-center justify-center py-24">
               <Text className="text-zinc-400 text-center">
@@ -205,59 +314,12 @@ export default function ExpensesScreen() {
                 {!isFirst && (
                   <View className="h-px bg-black/8 dark:bg-black/8" />
                 )}
-                <Swipeable
-                  containerStyle={cornerStyle}
-                  animationOptions={{
-                    mass: 0.5,
-                    damping: 20,
-                    stiffness: 300,
-                    overshootClamping: false,
-                  }}
-                  renderRightActions={(_progress, translation, swipeable) => (
-                    <SwipeActions
-                      translation={translation}
-                      onEdit={() => {
-                        swipeable.close();
-                        router.push(`/expense/${expense.id}` as never);
-                      }}
-                      onDelete={() => {
-                        swipeable.close();
-                        confirmDeleteExpense(expense);
-                      }}
-                    />
-                  )}
-                >
-                  <Pressable
-                    onPress={() => router.push(`/expense/${expense.id}` as never)}
-                    // onLongPress={() => showExpenseActions(expense)}
-                    android_ripple={{ color: 'rgba(0,0,0,0.05)' }}
-                    style={({ pressed }) => ({
-                      opacity: pressed && Platform.OS === 'ios' ? 0.6 : 1,
-                    })}
-                  >
-                    <View className="flex-row items-center px-4 py-3 bg-background-element">
-                      <View className="mr-3">
-                        <CategoryIcon category={expense.category} />
-                      </View>
-
-                      <View className="flex-1">
-                        <Text
-                          className="font-medium text-foreground"
-                          numberOfLines={1}
-                        >
-                          {expense.description ?? '???'}
-                        </Text>
-                        <Text className="text-xs text-foreground-secondary mt-0.5">
-                          by {userName(expense.payer)}
-                        </Text>
-                      </View>
-
-                      <View className="items-end">
-                        <MoneyText amount={expense.amount} />
-                      </View>
-                    </View>
-                  </Pressable>
-                </Swipeable>
+                <ExpenseRow
+                  expense={expense}
+                  cornerStyle={cornerStyle}
+                  openSwipeableRef={openSwipeableRef}
+                  onDelete={confirmDeleteExpense}
+                />
               </>
             );
           }}

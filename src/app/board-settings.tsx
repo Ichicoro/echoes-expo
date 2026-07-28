@@ -1,6 +1,8 @@
+import { CreateCategorySheet } from '@/components/CreateCategorySheet';
 import { EditFieldSheet } from '@/components/EditFieldSheet';
 import { useToast } from '@/components/Toast';
-import { Chevron, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
+import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
@@ -9,7 +11,7 @@ import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
 import { useUserStore } from '@/store/user';
 import { Pressable, ScrollView, Text, View } from '@/tw';
-import { userName, type User } from '@/types';
+import { ExpenseCategory, userName, type User } from '@/types';
 import { Icon } from '@expo/ui';
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
@@ -24,7 +26,7 @@ const SHOW_SHARE_BUTTON_HEADER = false
 
 const REMOVE_ACTION_WIDTH = 70;
 
-function RemoveUserAction({ onPress }: { onPress: () => void }) {
+function RemoveAction({ onPress }: { onPress: () => void }) {
   return (
     <View style={{ minWidth: REMOVE_ACTION_WIDTH, backgroundColor: '#fb2c36' }}>
       <Pressable onPress={onPress} className="w-full h-full items-center justify-center">
@@ -45,10 +47,12 @@ function UserRow({
   user,
   enabled,
   onRemove,
+  openSwipeableRef,
 }: {
   user: User;
   enabled: boolean;
   onRemove: (user: User) => void;
+  openSwipeableRef: React.RefObject<SwipeableMethods | null>;
 }) {
   const swipeableRef = useRef<SwipeableMethods>(null);
 
@@ -57,8 +61,19 @@ function UserRow({
       ref={swipeableRef}
       enabled={enabled}
       overshootRight
+      onSwipeableOpenStartDrag={() => {
+        if (openSwipeableRef.current && openSwipeableRef.current !== swipeableRef.current) {
+          openSwipeableRef.current.close();
+        }
+        openSwipeableRef.current = swipeableRef.current;
+      }}
+      onSwipeableClose={() => {
+        if (openSwipeableRef.current === swipeableRef.current) {
+          openSwipeableRef.current = null;
+        }
+      }}
       renderRightActions={() => (
-        <RemoveUserAction
+        <RemoveAction
           onPress={() => {
             swipeableRef.current?.close();
             onRemove(user);
@@ -72,6 +87,82 @@ function UserRow({
           <Text className="text-foreground">{userName(user)}</Text>
         </View>
       </SegmentedRow>
+    </Swipeable>
+  );
+}
+
+function ExpenseCategoryRow({
+  category,
+  enabled,
+  onRemove,
+  onEdit,
+  openSwipeableRef,
+}: {
+  category: ExpenseCategory;
+  enabled: boolean;
+  onRemove: (category: ExpenseCategory) => void;
+  onEdit: (category: ExpenseCategory) => void;
+  openSwipeableRef: React.RefObject<SwipeableMethods | null>;
+}) {
+  const swipeableRef = useRef<SwipeableMethods>(null);
+  // The underlying Pressable's touch responder isn't reconciled with the
+  // swipe pan gesture, so a drag that reveals the trash icon and then snaps
+  // back closed (row never actually opens) still lets the Pressable see a
+  // tap on release. Suppress onPress for the duration of any drag.
+  const isSwiping = useRef(false);
+
+  return (
+    <Swipeable
+      ref={swipeableRef}
+      enabled={enabled}
+      overshootRight
+      onSwipeableOpenStartDrag={() => {
+        isSwiping.current = true;
+        if (openSwipeableRef.current && openSwipeableRef.current !== swipeableRef.current) {
+          openSwipeableRef.current.close();
+        }
+        openSwipeableRef.current = swipeableRef.current;
+      }}
+      onSwipeableCloseStartDrag={() => { isSwiping.current = true; }}
+      onSwipeableClose={() => {
+        isSwiping.current = false;
+        if (openSwipeableRef.current === swipeableRef.current) {
+          openSwipeableRef.current = null;
+        }
+      }}
+      renderRightActions={() => (
+        <RemoveAction
+          onPress={() => {
+            swipeableRef.current?.close();
+            onRemove(category);
+          }}
+        />
+      )}
+    >
+      <SegmentedRow
+        onPress={() => {
+          if (isSwiping.current) return;
+          if (openSwipeableRef.current && openSwipeableRef.current !== swipeableRef.current) {
+            openSwipeableRef.current.close();
+            openSwipeableRef.current = null;
+          }
+          onEdit(category);
+        }}
+        leading={
+          <View className="flex-row items-center gap-3">
+            <CategoryIcon category={category} />
+            <Text className="text-foreground">{category.name}</Text>
+          </View>
+        }
+        trailing={
+          <View className="flex-row gap-2 items-center">
+            {category.in_use ? (
+              <Text className="text-foreground-secondary text-sm">In use</Text>
+            ) : undefined}
+            <Chevron />
+          </View>
+        }
+      />
     </Swipeable>
   );
 }
@@ -103,6 +194,7 @@ export default function BoardSettingsScreen() {
   const deleteBoard = useBoardStore((s) => s.deleteBoard);
   const updateBoard = useBoardStore((s) => s.updateBoard);
   const removeUser = useBoardStore((s) => s.removeUser);
+  const deleteExpenseCategory = useBoardStore((s) => s.deleteExpenseCategory);
   const currentUser = useUserStore((s) => s.currentUser);
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
@@ -110,7 +202,10 @@ export default function BoardSettingsScreen() {
   const [isLeaving, setIsLeaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [editingSheet, setEditingSheet] = useState<EditingSheet>(null);
+  const [showAddCategory, setShowAddCategory] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<ExpenseCategory | null>(null);
   const theme = useTheme();
+  const openSwipeableRef = useRef<SwipeableMethods | null>(null);
 
   function handleLeave() {
     if (!currentBoard) return;
@@ -148,6 +243,30 @@ export default function BoardSettingsScreen() {
               await removeUser(user.id);
               haptics.success();
               showToast(`${userName(user)} removed`, 'success');
+            } catch (err) {
+              haptics.error();
+              showToast(parseDjangoError(err), 'error');
+            }
+          },
+        },
+      ],
+    );
+  }
+
+  function confirmRemoveCategory(category: ExpenseCategory) {
+    Alert.alert(
+      'Remove Category',
+      `Remove "${category.name}" from "${currentBoard?.name}"? This will not delete any expenses in this category.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteExpenseCategory(category.id);
+              haptics.success();
+              showToast(`"${category.name}" removed`, 'success');
             } catch (err) {
               haptics.error();
               showToast(parseDjangoError(err), 'error');
@@ -213,6 +332,10 @@ export default function BoardSettingsScreen() {
           paddingBottom: insets.bottom + 32,
         }}
         showsVerticalScrollIndicator={false}
+        onScrollBeginDrag={() => {
+          openSwipeableRef.current?.close();
+          openSwipeableRef.current = null;
+        }}
       >
         {currentBoard && (
           <>
@@ -222,7 +345,7 @@ export default function BoardSettingsScreen() {
                 {currentBoard.description ?? 'No description'}
               </Text>
             </View>
-            <SegmentedList className="mb-3">
+            <SegmentedList>
               <SegmentedRow
                 leading={<Text className="text-foreground">Name</Text>}
                 trailing={
@@ -246,7 +369,8 @@ export default function BoardSettingsScreen() {
                 onPress={() => setEditingSheet('description')}
               />
             </SegmentedList>
-            <SegmentedList className="mb-3">
+            <SectionTitle>Users</SectionTitle>
+            <SegmentedList>
               {currentBoard.users.map((user) => (
                 <UserRow
                   key={user.id}
@@ -257,6 +381,7 @@ export default function BoardSettingsScreen() {
                     && user.id !== currentBoard.created_by
                   }
                   onRemove={confirmRemoveUser}
+                  openSwipeableRef={openSwipeableRef}
                 />
               ))}
               <SegmentedRow
@@ -264,6 +389,26 @@ export default function BoardSettingsScreen() {
                 centerContent
               >
                 <Text className="font-medium" style={{ color: theme.accent }}>Invite Users</Text>
+              </SegmentedRow>
+            </SegmentedList>
+
+            <SectionTitle>Expense Categories</SectionTitle>
+            <SegmentedList className="mb-3">
+              {currentBoard.expense_categories.filter(x => x.board !== null).map((category) => (
+                <ExpenseCategoryRow
+                  enabled={!category.in_use}
+                  key={category.id}
+                  category={category}
+                  onRemove={confirmRemoveCategory}
+                  onEdit={setEditingCategory}
+                  openSwipeableRef={openSwipeableRef}
+                />
+              ))}
+              <SegmentedRow
+                onPress={() => setShowAddCategory(true)}
+                centerContent
+              >
+                <Text className="font-medium" style={{ color: theme.accent }}>Add Category</Text>
               </SegmentedRow>
             </SegmentedList>
 
@@ -309,6 +454,15 @@ export default function BoardSettingsScreen() {
             value={currentBoard.description ?? ''}
             multiline
             onSave={(value) => updateBoard({ description: value })}
+          />
+
+          <CreateCategorySheet
+            visible={showAddCategory || editingCategory !== null}
+            category={editingCategory ?? undefined}
+            onClose={() => {
+              setShowAddCategory(false);
+              setEditingCategory(null);
+            }}
           />
         </>
       )}

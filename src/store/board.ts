@@ -43,7 +43,10 @@ interface BoardActions {
   updateExpense: (id: string, data: CreateExpensePayload) => Promise<void>;
   deleteExpense: (id: string) => Promise<void>;
   refreshExpenses: () => Promise<void>;
+  refreshBoard: () => Promise<void>;
   createExpenseCategory: (data: { name: string; emoji: string }) => Promise<ExpenseCategory>;
+  updateExpenseCategory: (categoryId: string, data: { name: string; emoji: string }) => Promise<ExpenseCategory>;
+  deleteExpenseCategory: (categoryId: string) => Promise<void>;
 }
 
 function sortExpenses(data: Expense[]): Expense[] {
@@ -58,6 +61,12 @@ function sortExpenses(data: Expense[]): Expense[] {
 // current by the time it resolves.
 let expensesRequestId = 0;
 
+// Concurrent non-force callers of fetchData share this promise instead of
+// each firing their own request — otherwise a second caller (e.g. an effect
+// re-firing on remount) would resolve immediately without having fetched
+// anything, tricking callers into thinking the load finished.
+let inFlightFetch: Promise<void> | null = null;
+
 export const useBoardStore = create<BoardState & BoardActions>()(
   immer((set, get) => ({
     boards: [],
@@ -67,39 +76,48 @@ export const useBoardStore = create<BoardState & BoardActions>()(
     isRefreshing: false,
     boardsError: null,
 
-    fetchData: async ({ force = false } = {}) => {
-      const state = get();
-      if (state.isLoading && !force) return;
-      set((s) => { s.isLoading = true; });
-      try {
-        let boards = state.boards;
-        if (boards.length === 0 || force) {
-          const { data } = await api.boards.list();
-          boards = data;
-          set((s) => { s.boards = data; });
+    fetchData: ({ force = false } = {}) => {
+      if (inFlightFetch && !force) return inFlightFetch;
+
+      const run = async () => {
+        const state = get();
+        set((s) => { s.isLoading = true; });
+        try {
+          let boards = state.boards;
+          if (boards.length === 0 || force) {
+            const { data } = await api.boards.list();
+            boards = data;
+            set((s) => { s.boards = data; });
+          }
+          let currentBoard = state.currentBoard;
+          if (!currentBoard && boards.length > 0) {
+            const lastBoardId = await AsyncStorage.getItem(LAST_BOARD_KEY);
+            currentBoard = boards.find((b) => b.id === lastBoardId) ?? boards[0];
+            set((s) => { s.currentBoard = currentBoard; });
+            await persistLastBoardId(currentBoard.id);
+          }
+          if (currentBoard && (state.expenses.length === 0 || force)) {
+            const requestId = ++expensesRequestId;
+            const { data } = await api.expenses.list(currentBoard.id);
+            if (requestId !== expensesRequestId) return;
+            set((s) => { s.expenses = sortExpenses(data); });
+          }
+          set((s) => { s.boardsError = null; });
+        } catch (err) {
+          // Distinguish "fetch failed" from "user genuinely has no boards" so the
+          // UI doesn't render the empty-state welcome screen on a transient error.
+          set((s) => { s.boardsError = parseDjangoError(err); });
+          throw err;
+        } finally {
+          set((s) => { s.isLoading = false; });
         }
-        let currentBoard = state.currentBoard;
-        if (!currentBoard && boards.length > 0) {
-          const lastBoardId = await AsyncStorage.getItem(LAST_BOARD_KEY);
-          currentBoard = boards.find((b) => b.id === lastBoardId) ?? boards[0];
-          set((s) => { s.currentBoard = currentBoard; });
-          await persistLastBoardId(currentBoard.id);
-        }
-        if (currentBoard && (state.expenses.length === 0 || force)) {
-          const requestId = ++expensesRequestId;
-          const { data } = await api.expenses.list(currentBoard.id);
-          if (requestId !== expensesRequestId) return;
-          set((s) => { s.expenses = sortExpenses(data); });
-        }
-        set((s) => { s.boardsError = null; });
-      } catch (err) {
-        // Distinguish "fetch failed" from "user genuinely has no boards" so the
-        // UI doesn't render the empty-state welcome screen on a transient error.
-        set((s) => { s.boardsError = parseDjangoError(err); });
-        throw err;
-      } finally {
-        set((s) => { s.isLoading = false; });
-      }
+      };
+
+      const promise = run().finally(() => {
+        if (inFlightFetch === promise) inFlightFetch = null;
+      });
+      inFlightFetch = promise;
+      return promise;
     },
 
     reset: () => {
@@ -125,6 +143,16 @@ export const useBoardStore = create<BoardState & BoardActions>()(
       } finally {
         set((s) => { s.isRefreshing = false; });
       }
+    },
+
+    refreshBoard: async () => {
+      const { currentBoard } = get();
+      if (!currentBoard) return;
+      const { data: board } = await api.boards.get(currentBoard.id);
+      set((s) => {
+        if (s.currentBoard?.id === board.id) s.currentBoard = board;
+        s.boards = s.boards.map((b) => (b.id === board.id ? board : b));
+      });
     },
 
     switchBoard: async (boardId) => {
@@ -250,17 +278,18 @@ export const useBoardStore = create<BoardState & BoardActions>()(
       const { currentBoard } = get();
       if (!currentBoard) throw new Error('No active board');
       await api.expenses.create(currentBoard.id, data);
-      await get().refreshExpenses();
+      await Promise.all([get().refreshExpenses(), get().refreshBoard()]);
     },
 
     updateExpense: async (id, data) => {
       await api.expenses.update(id, data);
-      await get().refreshExpenses();
+      await Promise.all([get().refreshExpenses(), get().refreshBoard()]);
     },
 
     deleteExpense: async (id) => {
       await api.expenses.delete(id);
       set((s) => { s.expenses = s.expenses.filter((e) => e.id !== id); });
+      await get().refreshBoard();
     },
 
     createExpenseCategory: async (data) => {
@@ -274,6 +303,38 @@ export const useBoardStore = create<BoardState & BoardActions>()(
           : b));
       });
       return category;
+    },
+
+    updateExpenseCategory: async (categoryId, data) => {
+      const { currentBoard } = get();
+      if (!currentBoard) throw new Error('No active board');
+      const { data: category } = await api.expenseCategories.update(currentBoard.id, categoryId, data);
+      set((s) => {
+        if (s.currentBoard) {
+          s.currentBoard.expense_categories = s.currentBoard.expense_categories.map((c) =>
+            (c.id === categoryId ? category : c));
+        }
+        s.boards = s.boards.map((b) => (b.id === currentBoard.id
+          ? { ...b, expense_categories: b.expense_categories.map((c) => (c.id === categoryId ? category : c)) }
+          : b));
+      });
+      return category;
+    },
+
+    deleteExpenseCategory: async (categoryId) => {
+      const { currentBoard } = get();
+      if (!currentBoard) return;
+      await api.expenseCategories.delete(currentBoard.id, categoryId);
+      set((s) => {
+        if (s.currentBoard) {
+          s.currentBoard.expense_categories = s.currentBoard.expense_categories.filter(
+            (c) => c.id !== categoryId,
+          );
+        }
+        s.boards = s.boards.map((b) => (b.id === currentBoard.id
+          ? { ...b, expense_categories: b.expense_categories.filter((c) => c.id !== categoryId) }
+          : b));
+      });
     },
   })),
 );
