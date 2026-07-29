@@ -49,3 +49,7 @@ sentry.properties
 .env.production
 .env
 expo-eas-503112-21434d2f2cb9.json
+
+# firebase
+google-services.json
+*firebase-adminsdk*.json

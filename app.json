@@ -25,6 +25,7 @@
         "foregroundImage": "./assets/android-app-icon/adaptive-icon.png",
         "monochromeImage": "./assets/android-app-icon/adaptive-icon-mono.png"
       },
+      "googleServicesFile": "./google-services.json",
       "predictiveBackGestureEnabled": false,
       "package": "sh.zelda.echoes",
       "versionCode": 15,
