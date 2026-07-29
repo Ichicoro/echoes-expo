@@ -5,6 +5,7 @@ import { UserAvatar } from '@/components/ui/UserAvatar';
 import { Colors } from '@/constants/theme';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
+import { registerForPushNotifications } from '@/lib/push-notifications';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
 import { useSettingsStore } from '@/store/settings';
@@ -46,6 +47,7 @@ export default function SettingsScreen() {
   const setOledDarkMode = useSettingsStore((s) => s.setOledDarkMode);
   const setAccentColor = useSettingsStore((s) => s.setAccentColor);
   const setCrashReportingEnabled = useSettingsStore((s) => s.setCrashReportingEnabled);
+  const setPushNotificationsEnabled = useUserStore((s) => s.setPushNotificationsEnabled);
   const theme = useTheme();
   const resolvedScheme = useResolvedThemeMode();
   const insets = useSafeAreaInsets();
@@ -127,6 +129,24 @@ export default function SettingsScreen() {
               />
               </View>
           </SegmentedRow>
+        </SegmentedList>
+
+        <SectionTitle>Notifications</SectionTitle>
+        <SegmentedList className="mb-1">
+          <SegmentedRow
+            leading={<Text className="text-foreground">Push Notifications</Text>}
+            trailing={
+              <Switch
+                value={currentUser?.push_notifications_enabled ?? true}
+                onValueChange={async (value) => {
+                  await setPushNotificationsEnabled(value);
+                  if (value) await registerForPushNotifications({ allowPrompt: true });
+                }}
+                trackColor={{ false: theme.backgroundSelected, true: theme.accent }}
+                thumbColor={Platform.OS === 'android' ? (currentUser?.push_notifications_enabled ? theme.accentLight : theme.backgroundElement) : undefined}
+              />
+            }
+          />
         </SegmentedList>
 
         <SectionTitle>Privacy</SectionTitle>

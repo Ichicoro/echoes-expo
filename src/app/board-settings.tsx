@@ -16,7 +16,7 @@ import { Icon } from '@expo/ui';
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Platform } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Switch } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -193,6 +193,7 @@ export default function BoardSettingsScreen() {
   const leaveBoard = useBoardStore((s) => s.leaveBoard);
   const deleteBoard = useBoardStore((s) => s.deleteBoard);
   const updateBoard = useBoardStore((s) => s.updateBoard);
+  const setNotifyOnExpense = useBoardStore((s) => s.setNotifyOnExpense);
   const removeUser = useBoardStore((s) => s.removeUser);
   const deleteExpenseCategory = useBoardStore((s) => s.deleteExpenseCategory);
   const currentUser = useUserStore((s) => s.currentUser);
@@ -369,6 +370,22 @@ export default function BoardSettingsScreen() {
                 onPress={() => setEditingSheet('description')}
               />
             </SegmentedList>
+
+            <SectionTitle>Notifications</SectionTitle>
+            <SegmentedList>
+              <SegmentedRow
+                leading={<Text className="text-foreground">Notify on New Expense</Text>}
+                trailing={
+                  <Switch
+                    value={currentBoard.notify_on_expense ?? true}
+                    onValueChange={setNotifyOnExpense}
+                    trackColor={{ false: theme.backgroundSelected, true: theme.accent }}
+                    thumbColor={Platform.OS === 'android' ? (currentBoard.notify_on_expense ? theme.accentLight : theme.backgroundElement) : undefined}
+                  />
+                }
+              />
+            </SegmentedList>
+
             <SectionTitle>Users</SectionTitle>
             <SegmentedList>
               {currentBoard.users.map((user) => (

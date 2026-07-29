@@ -1,6 +1,6 @@
 # Privacy Policy for Echoes
 
-**Effective date:** July 21, 2026
+**Effective date:** July 29, 2026
 
 Echoes ("Echoes," "we," "us") is a mobile app for tracking shared habits and splitting expenses with the people you live with or share responsibilities with, organized into "boards." This policy explains what information Echoes collects, how it's used, and the choices you have.
 
@@ -16,6 +16,8 @@ Echoes is operated by Zelda, based in Italy, who is the data controller for the 
 
 **Device and diagnostic data.** We use [Sentry](https://sentry.io) for crash and error reporting, on both the app and our backend. When something goes wrong, Sentry receives a stack trace, the app/OS version, and device type. Our backend is configured to strip personal data (`send_default_pii=False`) from these reports before they're sent.
 
+**Push notification tokens.** If you enable push notifications, we store a device push token tied to your account, used to alert you when someone adds an expense to a board you're on. You can turn notifications off at any time, both app-wide and per board, from within the app.
+
 We do not use advertising or analytics SDKs, and we do not sell your data to anyone.
 
 ## Legal basis for processing (GDPR)
@@ -26,6 +28,7 @@ If you're in the EEA/UK, here's what we rely on to process each category of data
 - **Habit and board data** — processed under **contractual necessity**: tracking habits within boards is the core service you're signing up for.
 - **Expense data** — processed under **contractual necessity**: logging and splitting expenses within a board is a core service feature.
 - **Device and diagnostic data (Sentry)** — processed under **legitimate interest** (Art. 6(1)(f)): our interest is keeping the app working and fixing crashes, weighed against your privacy by stripping personal data from these reports before they're sent (`send_default_pii=False`) and limiting what's collected to stack traces and device/app version.
+- **Push notification tokens** — processed under **legitimate interest**: keeping board members aware of new expenses is part of the core board experience, weighed against your privacy by giving you an easy, always-available opt-out at both the app-wide and per-board level.
 - **Throttling and abuse prevention** (e.g. rate limits on login, registration, and board join attempts) — processed under **legitimate interest**: protecting the service and other users' accounts from brute-force and abuse.
 
 Where we rely on legitimate interest, we've limited collection to what's needed for that purpose and weighed it against your privacy — you can object at any time using the contact below, and we'll stop unless we have a compelling override.
@@ -37,6 +40,7 @@ Echoes is built around shared boards — other members of a board you join can s
 Beyond board members, we don't share your information with third parties, except:
 
 - **Sentry**, our error-monitoring provider, which processes crash/diagnostic data as described above.
+- **Expo** (Expo Application Services), which relays push notifications to Apple/Google on our behalf using your device's push token, if you have notifications enabled.
 - **Hosting infrastructure** that stores the database and any uploaded profile pictures on our behalf.
 - If required to comply with a legal obligation, or to protect the rights, safety, and property of Echoes or its users.
 
@@ -47,6 +51,7 @@ Your data is stored on servers we control, encrypted in transit via HTTPS/TLS. A
 ## Your choices
 
 - **Edit or remove your profile picture** at any time from within the app.
+- **Turn push notifications on or off**, either for the whole app or per board, from Settings and Board Settings within the app.
 - **Leave a board** at any time — your past contributions to that board (habits, expenses) remain, since they're shared history for other members, but you stop receiving new updates from it.
 - **Delete your account** at any time from within the app. This permanently removes your account and profile picture. Contributions you made to boards you shared with others (habit entries, expenses) may remain visible to other board members as part of the board's shared history.
 
@@ -58,7 +63,7 @@ If you're in the EEA/UK, you have the right to access, correct, export, or delet
 
 ## How long we keep your data
 
-We keep your account, habit, board, and expense data for as long as your account is active. If you delete your account, your account record and profile picture are removed immediately; data you contributed to shared boards may persist as part of other members' board history, as described above. Diagnostic data sent to Sentry is retained per Sentry's own retention settings, currently 90 days.
+We keep your account, habit, board, and expense data for as long as your account is active. If you delete your account, your account record, profile picture, and any push notification tokens are removed immediately; data you contributed to shared boards may persist as part of other members' board history, as described above. Diagnostic data sent to Sentry is retained per Sentry's own retention settings, currently 90 days.
 
 ## Children's privacy
 

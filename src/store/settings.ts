@@ -11,6 +11,7 @@ interface SettingsState {
   accentColor: string | null;
   crashReportingEnabled: boolean;
   crashReportingPromptSeen: boolean;
+  pushNotificationsPromptSeen: boolean;
   loaded: boolean;
 }
 
@@ -22,6 +23,7 @@ interface SettingsActions {
   setCrashReportingEnabled: (enabled: boolean) => Promise<void>;
   answerCrashReportingPrompt: (enabled: boolean) => Promise<void>;
   resetCrashReportingPrompt: () => Promise<void>;
+  markPushNotificationsPromptSeen: () => Promise<void>;
 }
 
 const THEME_KEY = 'settings_theme_mode';
@@ -29,6 +31,7 @@ const OLED_KEY = 'settings_oled_dark_mode';
 const ACCENT_COLOR_KEY = 'settings_accent_color';
 const CRASH_REPORTING_ENABLED_KEY = 'settings_crash_reporting_enabled';
 const CRASH_REPORTING_PROMPT_SEEN_KEY = 'settings_crash_reporting_prompt_seen';
+const PUSH_NOTIFICATIONS_PROMPT_SEEN_KEY = 'settings_push_notifications_prompt_seen';
 
 export const useSettingsStore = create<SettingsState & SettingsActions>()(
   immer((set) => ({
@@ -37,15 +40,24 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
     accentColor: null,
     crashReportingEnabled: false,
     crashReportingPromptSeen: false,
+    pushNotificationsPromptSeen: false,
     loaded: false,
 
     load: async () => {
-      const [theme, oled, accentColor, crashReportingEnabled, crashReportingPromptSeen] = await Promise.all([
+      const [
+        theme,
+        oled,
+        accentColor,
+        crashReportingEnabled,
+        crashReportingPromptSeen,
+        pushNotificationsPromptSeen,
+      ] = await Promise.all([
         AsyncStorage.getItem(THEME_KEY),
         AsyncStorage.getItem(OLED_KEY),
         AsyncStorage.getItem(ACCENT_COLOR_KEY),
         AsyncStorage.getItem(CRASH_REPORTING_ENABLED_KEY),
         AsyncStorage.getItem(CRASH_REPORTING_PROMPT_SEEN_KEY),
+        AsyncStorage.getItem(PUSH_NOTIFICATIONS_PROMPT_SEEN_KEY),
       ]);
       set((s) => {
         s.themeMode = (theme as ThemeMode | null) ?? 'system';
@@ -53,6 +65,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         s.accentColor = accentColor ?? null;
         s.crashReportingEnabled = crashReportingEnabled === 'true';
         s.crashReportingPromptSeen = crashReportingPromptSeen === 'true';
+        s.pushNotificationsPromptSeen = pushNotificationsPromptSeen === 'true';
         s.loaded = true;
       });
     },
@@ -95,6 +108,11 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
     resetCrashReportingPrompt: async () => {
       set((s) => { s.crashReportingPromptSeen = false; });
       await AsyncStorage.setItem(CRASH_REPORTING_PROMPT_SEEN_KEY, 'false');
+    },
+
+    markPushNotificationsPromptSeen: async () => {
+      set((s) => { s.pushNotificationsPromptSeen = true; });
+      await AsyncStorage.setItem(PUSH_NOTIFICATIONS_PROMPT_SEEN_KEY, 'true');
     },
   })),
 );

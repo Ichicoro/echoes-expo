@@ -34,6 +34,7 @@ interface BoardActions {
   switchBoard: (boardId: string) => Promise<void>;
   createBoard: (data: CreateBoardPayload) => Promise<Board>;
   updateBoard: (data: Partial<CreateBoardPayload>) => Promise<void>;
+  setNotifyOnExpense: (enabled: boolean) => Promise<void>;
   joinBoard: (code: string) => Promise<Board & { already_member: boolean }>;
   resetJoinCode: () => Promise<void>;
   leaveBoard: () => Promise<void>;
@@ -186,6 +187,16 @@ export const useBoardStore = create<BoardState & BoardActions>()(
       const { currentBoard } = get();
       if (!currentBoard) return;
       const { data: board } = await api.boards.update(currentBoard.id, data);
+      set((s) => {
+        s.currentBoard = board;
+        s.boards = s.boards.map((b) => (b.id === board.id ? board : b));
+      });
+    },
+
+    setNotifyOnExpense: async (enabled) => {
+      const { currentBoard } = get();
+      if (!currentBoard) return;
+      const { data: board } = await api.boards.updateNotifications(currentBoard.id, enabled);
       set((s) => {
         s.currentBoard = board;
         s.boards = s.boards.map((b) => (b.id === board.id ? board : b));

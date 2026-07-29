@@ -1,5 +1,5 @@
 import { DEFAULT_BASE_URL } from '@/constants/app';
-import type { Board, CreateExpensePayload, Expense, ExpenseCategory, User } from '@/types';
+import type { Board, CreateExpensePayload, Expense, ExpenseCategory, PushToken, User } from '@/types';
 import axios, { AxiosError } from 'axios';
 
 export const apiClient = axios.create({
@@ -75,6 +75,10 @@ export const api = {
     me: () => apiClient.get<User>('/api/users/me/'),
     get: (id: string) => apiClient.get<User>(`/api/users/${id}/`),
     update: (id: string, data: Partial<User>) => apiClient.put<User>(`/api/users/${id}/`, data),
+    // Unlike update() above (PUT, needs the full object), this PATCHes just
+    // the given fields - used for standalone toggles like push notifications.
+    updatePartial: (id: string, data: Partial<User>) =>
+      apiClient.patch<User>(`/api/users/${id}/`, data),
     delete: (id: string) => apiClient.delete(`/api/users/${id}/`),
     checkUsername: (username: string) =>
       apiClient.get<{ available: boolean }>('/api/users/check-username/', { params: { username } }),
@@ -98,7 +102,16 @@ export const api = {
     leave: (id: string) => apiClient.post(`/api/boards/${id}/leave/`),
     removeUser: (id: string, userId: string) =>
       apiClient.post(`/api/boards/${id}/remove-user/`, { user_id: userId }),
+    updateNotifications: (id: string, notifyOnExpense: boolean) =>
+      apiClient.patch<Board>(`/api/boards/${id}/notifications/`, {
+        notify_on_expense: notifyOnExpense,
+      }),
     delete: (id: string) => apiClient.delete(`/api/boards/${id}/`),
+  },
+
+  pushTokens: {
+    register: (token: string) => apiClient.post<PushToken>('/api/push-tokens/', { token }),
+    unregister: (id: string) => apiClient.delete(`/api/push-tokens/${id}/`),
   },
 
   expenses: {

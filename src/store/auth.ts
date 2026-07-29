@@ -5,6 +5,7 @@ import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { apiClient, api, setApiBaseUrl, setApiToken } from '@/lib/api';
 import { DEFAULT_BASE_URL } from '@/constants/app';
+import { registerForPushNotifications } from '@/lib/push-notifications';
 import { useBoardStore } from '@/store/board';
 
 const TOKEN_KEY = 'auth_token';
@@ -49,7 +50,12 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         ]);
         const resolvedUrl = baseUrl ?? DEFAULT_BASE_URL;
         setApiBaseUrl(resolvedUrl);
-        if (token) setApiToken(token);
+        if (token) {
+          setApiToken(token);
+          // Silent refresh only - never re-prompts. First-time consent is
+          // handled by the push-notifications-consent screen instead.
+          registerForPushNotifications({ allowPrompt: false });
+        }
         set((s) => {
           s.token = token ?? null;
           s.baseUrl = resolvedUrl;
@@ -77,6 +83,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         s.token = data.token;
         s.initError = null;
       });
+      // The push-notifications-consent screen (triggered from the root
+      // layout once `token` is set) handles the first-time permission ask.
     },
 
     signup: async (username, email, password, firstName, baseUrl) => {
@@ -97,6 +105,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         s.token = data.token;
         s.initError = null;
       });
+      // The push-notifications-consent screen (triggered from the root
+      // layout once `token` is set) handles the first-time permission ask.
     },
 
     logout: async () => {

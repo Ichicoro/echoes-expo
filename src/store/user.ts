@@ -26,6 +26,7 @@ interface UserActions {
   fetchCurrentUser: () => Promise<void>;
   uploadProfilePicture: (uri: string, filename: string, type: string) => Promise<void>;
   updateProfile: (data: Partial<User>) => Promise<void>;
+  setPushNotificationsEnabled: (enabled: boolean) => Promise<void>;
 }
 
 export const useUserStore = create<UserState & UserActions>()(
@@ -62,6 +63,15 @@ export const useUserStore = create<UserState & UserActions>()(
       const { data: updated } = await api.users.update(currentUser.id, data);
       set((s) => { s.currentUser = updated; });
       syncUserIntoBoards(updated);
+    },
+
+    setPushNotificationsEnabled: async (enabled) => {
+      const { currentUser } = useUserStore.getState();
+      if (!currentUser) return;
+      const { data: updated } = await api.users.updatePartial(currentUser.id, {
+        push_notifications_enabled: enabled,
+      });
+      set((s) => { s.currentUser = updated; });
     },
   })),
 );

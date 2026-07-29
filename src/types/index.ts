@@ -8,6 +8,14 @@ export interface User {
   first_name?: string | null;
   last_name?: string | null;
   profile_picture?: string | null;
+  push_notifications_enabled?: boolean;
+}
+
+export interface PushToken {
+  id: string;
+  token: string;
+  created_at: string;
+  last_seen_at: string;
 }
 
 export function userName(user: User): string {
@@ -35,6 +43,9 @@ export interface Board {
   users: User[];
   expense_categories: ExpenseCategory[];
   join_code: string;
+  // The requesting user's own notification preference for this board; null
+  // if they're not a member (shouldn't normally happen for boards we show).
+  notify_on_expense: boolean | null;
 }
 
 export interface ExpenseSplit {

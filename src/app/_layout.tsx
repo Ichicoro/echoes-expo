@@ -3,9 +3,11 @@ import '@/global.css';
 import { ToastProvider } from '@/components/Toast';
 import { SENTRY_DSN } from '@/constants/app';
 import { useAuthStore } from '@/store/auth';
+import { useBoardStore } from '@/store/board';
 import { useSettingsStore } from '@/store/settings';
 import * as Sentry from '@sentry/react-native';
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
+import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -41,6 +43,8 @@ function RootLayout() {
   const themeMode = useSettingsStore((s) => s.themeMode);
   const settingsLoaded = useSettingsStore((s) => s.loaded);
   const crashReportingPromptSeen = useSettingsStore((s) => s.crashReportingPromptSeen);
+  const pushNotificationsPromptSeen = useSettingsStore((s) => s.pushNotificationsPromptSeen);
+  const authToken = useAuthStore((s) => s.token);
   const systemScheme = useColorScheme();
 
   useEffect(() => {
@@ -54,6 +58,41 @@ function RootLayout() {
       router.push('/crash-reporting-consent');
     }
   }, [settingsLoaded, crashReportingPromptSeen]);
+
+  useEffect(() => {
+    // Wait for the crash-reporting prompt to be answered first so the two
+    // consent screens don't stack on a fresh install.
+    if (settingsLoaded && crashReportingPromptSeen && authToken && !pushNotificationsPromptSeen) {
+      router.push('/push-notifications-consent');
+    }
+  }, [settingsLoaded, crashReportingPromptSeen, authToken, pushNotificationsPromptSeen]);
+
+  useEffect(() => {
+    function handleResponse(response: Notifications.NotificationResponse) {
+      const { token } = useAuthStore.getState();
+      const data = response.notification.request.content.data as {
+        boardId?: string;
+        expenseId?: string;
+      };
+      if (!token || !data?.expenseId) return;
+      (async () => {
+        if (data.boardId) {
+          try {
+            await useBoardStore.getState().switchBoard(data.boardId);
+          } catch (err) {
+            console.warn('[push-notifications] failed to switch board from tap', err);
+          }
+        }
+        router.push(`/expense/${data.expenseId}` as never);
+      })();
+    }
+
+    Notifications.getLastNotificationResponseAsync().then((response) => {
+      if (response) handleResponse(response);
+    });
+    const subscription = Notifications.addNotificationResponseReceivedListener(handleResponse);
+    return () => subscription.remove();
+  }, []);
 
   const effectiveScheme =
     themeMode === 'system' ? systemScheme : themeMode === 'dark' ? 'dark' : 'light';
@@ -146,6 +185,18 @@ function RootLayout() {
               />
               <Stack.Screen
                 name="crash-reporting-consent"
+                options={{
+                  presentation: 'modal',
+                  headerShown: false,
+                  headerTransparent: true,
+                  headerBlurEffect: undefined,
+                  headerShadowVisible: true,
+                  headerBackVisible: false,
+                  gestureEnabled: false,
+                }}
+              />
+              <Stack.Screen
+                name="push-notifications-consent"
                 options={{
                   presentation: 'modal',
                   headerShown: false,
