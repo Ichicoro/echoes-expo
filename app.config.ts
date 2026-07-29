@@ -17,6 +17,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     ...config.android,
     package: IS_DEV ? 'sh.zelda.echoes.dev' : 'sh.zelda.echoes',
+    // google-services.json is gitignored (contains Firebase project config) and
+    // therefore isn't in the tree EAS Build snapshots. Locally it's just read
+    // straight off disk; on EAS it's supplied via an uploaded secret file, whose
+    // path EAS injects into this env var at build time.
+    googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
   },
   plugins: [
     ...(config.plugins ?? []),

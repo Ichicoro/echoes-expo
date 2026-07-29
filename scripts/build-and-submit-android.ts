@@ -2,12 +2,14 @@
 // Builds an Android app-bundle locally, submits it to the Play Store,
 // then deletes the local .aab. Usage: bun scripts/build-and-submit-android.ts
 
+import { existsSync } from "node:fs";
 import { unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { config } from "dotenv";
 
 const projectRoot = join(import.meta.dir, "..");
 const aabPath = join(projectRoot, "build-android.aab");
+const googleServicesPath = join(projectRoot, "google-services.json");
 
 config({ path: join(projectRoot, ".env.production") });
 
@@ -18,6 +20,15 @@ if (!process.env.SENTRY_AUTH_TOKEN) {
     "SENTRY_AUTH_TOKEN is not set. It's required for the local build's " +
       "sourcemap upload step (it's an EAS secret, so it can't be read " +
       "automatically for local builds) - export it and re-run.",
+  );
+  process.exit(1);
+}
+
+if (!existsSync(googleServicesPath)) {
+  console.error(
+    `${googleServicesPath} is missing. It's required for the Android build ` +
+      "(also an EAS secret that local builds can't fetch automatically) - " +
+      "download it from the Firebase console and place it there.",
   );
   process.exit(1);
 }
@@ -46,7 +57,13 @@ await run(
   ],
   // eas-cli's local build shells out to npm to install eas-cli-local-build-plugin,
   // which trips ~/.npmrc's min-release-age guard on freshly published eas-cli releases.
-  { ...process.env, NPM_CONFIG_MIN_RELEASE_AGE: "0" },
+  // GOOGLE_SERVICES_JSON: same story as SENTRY_AUTH_TOKEN above - it's an EAS
+  // secret, but local builds don't fetch those, so point it at the real file.
+  {
+    ...process.env,
+    NPM_CONFIG_MIN_RELEASE_AGE: "0",
+    GOOGLE_SERVICES_JSON: googleServicesPath,
+  },
 );
 
 await run([
