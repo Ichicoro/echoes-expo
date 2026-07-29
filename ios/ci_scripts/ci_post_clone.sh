@@ -54,9 +54,16 @@ ls node_modules/lightningcss-darwin-arm64 2>&1 || echo "lightningcss-darwin-arm6
 # ios/ is committed in dev config (bundle id sh.zelda.echoes.dev, dev icon)
 # so local `bun run prebuild` never dirties the tree. Xcode Cloud always
 # ships prod, so regenerate ios/ into prod config here before pod install.
-# This also restores ios/ci_scripts/ci_post_clone.sh via the postprebuild:prod
+# This also restores ios/ci_scripts/ci_post_clone.sh via the postprebuild:prod:ios
 # hook, so it's safe to keep running from this same script mid-flight.
-bun run prebuild:prod
+#
+# --platform ios only: a full prebuild also regenerates android/ and runs
+# the withAndroidDangerousBaseMod plugin, which tries to copy
+# google-services.json. That file is gitignored and only supplied via EAS's
+# secret-file env var injection (see app.config.ts) - Xcode Cloud has no
+# such mechanism, so a full prebuild fails here. android/ isn't committed
+# and isn't needed for an iOS build anyway.
+bun run prebuild:prod:ios
 
 # The "Bundle React Native code and images" build phase runs in a separate
 # shell later and resolves node via ios/.xcode.env(.local). Point it at the
