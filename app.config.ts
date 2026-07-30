@@ -10,6 +10,7 @@ const IS_DEV = process.env.APP_VARIANT !== 'production';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...(config as ExpoConfig),
+  name: IS_DEV && config.name ? `${config.name} (DEV)` : config.name,
   ios: {
     ...config.ios,
     // Hand-edited copy of app-icon.icon with a "DEV" ribbon layer added in Icon Composer.

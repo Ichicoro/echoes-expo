@@ -1,8 +1,8 @@
+import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useTheme } from '@/hooks/use-theme';
 import { useBoardStore } from '@/store/board';
 import { ScrollView, Text, View } from '@/tw';
-import BottomSheet from '@expo/ui/community/bottom-sheet';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
@@ -19,8 +19,9 @@ export function BoardPicker({ visible, onClose }: BoardPickerProps) {
 
   return (
     <BottomSheet index={visible ? 0 : -1} onClose={onClose} enablePanDownToClose backgroundStyle={{ backgroundColor: Platform.select({ ios: `${theme.background}11`, android: theme.background  }) }} handleComponent={null}>
+      <BottomSheetView>
       <ScrollView
-        className={Platform.select({ ios: 'px-4 pt-3', default: 'px-4 pb-3 pt-4' })}
+        className={Platform.select({ ios: 'px-4 pt-3', default: 'px-4 pb-10' })}
         showsVerticalScrollIndicator={false}
       >
         {/* <SectionTitle first>Select board</SectionTitle> */}
@@ -79,6 +80,7 @@ export function BoardPicker({ visible, onClose }: BoardPickerProps) {
           </SegmentedRow>
         </SegmentedList>
       </ScrollView>
+      </BottomSheetView>
     </BottomSheet>
   );
 }

@@ -1,22 +1,27 @@
+import { BoardPicker } from '@/components/BoardPicker';
 import { NoBoardsScreen } from '@/components/NoBoardsScreen';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
+import { useBoardPickerStore } from '@/store/boardPicker';
+import { Pressable, Text, View } from '@/tw';
 import { Redirect } from 'expo-router';
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Platform } from 'react-native';
-import { Pressable, Text, View } from '@/tw';
 
 const HIDE_TAB_BAR_LABELS_IOS = false
 
 export default function TabsLayout() {
   const token = useAuthStore((s) => s.token);
   const initialized = useAuthStore((s) => s.initialized);
+  const logout = useAuthStore((s) => s.logout);
   const boards = useBoardStore((s) => s.boards);
   const boardsError = useBoardStore((s) => s.boardsError);
   const fetchData = useBoardStore((s) => s.fetchData);
   const theme = useTheme();
+  const boardPickerVisible = useBoardPickerStore((s) => s.visible);
+  const closeBoardPicker = useBoardPickerStore((s) => s.close);
 
   const [checkedBoards, setCheckedBoards] = useState(false);
 
@@ -44,7 +49,7 @@ export default function TabsLayout() {
   // silently hide boards the user actually belongs to (e.g. on a network blip).
   if (boardsError && boards.length === 0) {
     return (
-      <View className="flex-1 items-center justify-center bg-background px-6">
+      <View className="flex-1 items-center justify-center bg-background px-6 gap-3">
         <Text className="text-foreground text-center mb-4">
           Couldn't load your boards. {boardsError}
         </Text>
@@ -57,6 +62,14 @@ export default function TabsLayout() {
         >
           <Text className="text-foreground font-semibold">Retry</Text>
         </Pressable>
+        <Pressable
+          onPress={() => {
+            logout();
+          }}
+          className="rounded-xl py-3 px-6 bg-red-600 active:opacity-80"
+        >
+          <Text className="text-foreground font-semibold">Logout</Text>
+        </Pressable>
       </View>
     );
   }
@@ -66,6 +79,7 @@ export default function TabsLayout() {
   }
 
   return (
+    <>
     <NativeTabs
       tintColor={theme.accent}
       backgroundColor={theme.background}
@@ -91,5 +105,8 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label hidden={Platform.OS === "ios" && HIDE_TAB_BAR_LABELS_IOS}>Settings</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
+
+    <BoardPicker visible={boardPickerVisible} onClose={closeBoardPicker} />
+    </>
   );
 }

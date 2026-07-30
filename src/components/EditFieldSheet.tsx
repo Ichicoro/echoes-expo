@@ -4,7 +4,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
 import { Pressable, ScrollView, Text, TextInput, View } from '@/tw';
-import BottomSheet, { BottomSheetView } from '@expo/ui/community/bottom-sheet';
+import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
 import { useEffect, useState } from 'react';
 import type { KeyboardTypeOptions } from 'react-native';
 import { ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';

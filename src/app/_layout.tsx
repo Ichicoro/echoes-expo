@@ -2,6 +2,8 @@ import '@/global.css';
 
 import { ToastProvider } from '@/components/Toast';
 import { SENTRY_DSN } from '@/constants/app';
+import { KeyboardHeightProvider } from '@/hooks/use-keyboard-height';
+import { SheetHostProvider } from '@/hooks/use-sheet-host';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
 import { useSettingsStore } from '@/store/settings';
@@ -104,7 +106,9 @@ function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <SheetHostProvider>
+      <KeyboardHeightProvider>
+        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <ThemeProvider value={effectiveScheme === 'dark' ? DarkTheme : DefaultTheme}>
           <ToastProvider>
             <Stack screenOptions={{ headerShown: false, headerTitleAlign: 'center', headerTitleStyle: {
@@ -212,6 +216,8 @@ function RootLayout() {
           </ToastProvider>
         </ThemeProvider>
       </SafeAreaProvider>
+      </KeyboardHeightProvider>
+      </SheetHostProvider>
     </GestureHandlerRootView>
   );
 }

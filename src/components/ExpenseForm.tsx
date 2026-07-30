@@ -1,4 +1,5 @@
 import { useToast } from '@/components/Toast';
+import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { HeaderButton } from '@/components/ui/HeaderButton';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
@@ -20,7 +21,6 @@ import {
 } from '@/tw';
 import type { Board, Expense, ExpenseCategory, SplitTypeEnum, User } from '@/types';
 import { userName } from '@/types';
-import BottomSheet, { BottomSheetView } from '@expo/ui/community/bottom-sheet';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { format } from 'date-fns';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
@@ -535,7 +535,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         >
           <BottomSheetView>
             <ScrollView
-              className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-3 pt-4' })}
+              className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-10' })}
               showsVerticalScrollIndicator={false}
             >
               <SectionTitle first>Category</SectionTitle>
@@ -563,7 +563,13 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 ))}
               </SegmentedList>
               <SegmentedList className='mt-3'>
-                <SegmentedRow onPress={() => setShowCreateCategory(true)} trailing={<Chevron />}>
+                <SegmentedRow
+                  onPress={() => {
+                    setShowCategoryPicker(false);
+                    setShowCreateCategory(true);
+                  }}
+                  trailing={<Chevron />}
+                >
                   <Text className="text-foreground">Add Category</Text>
                 </SegmentedRow>
               </SegmentedList>
@@ -591,7 +597,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         >
           <BottomSheetView>
             <ScrollView
-              className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-3 pt-4' })}
+              className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-10' })}
               showsVerticalScrollIndicator={false}
             >
               <SectionTitle first>Paid by</SectionTitle>

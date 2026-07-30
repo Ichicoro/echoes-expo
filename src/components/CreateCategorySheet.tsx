@@ -6,7 +6,7 @@ import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
 import { Pressable, ScrollView, Text, TextInput, View } from '@/tw';
 import type { ExpenseCategory } from '@/types';
-import BottomSheet, { BottomSheetView } from '@expo/ui/community/bottom-sheet';
+import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
 import { EmojiKeyboard, type EmojiType } from '@softwhere-uz/react-native-emoji-keyboard';
 import { useRef, useState } from 'react';
 import {
@@ -74,6 +74,7 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
 
   function handleClose() {
     if (isSaving) return;
+    Keyboard.dismiss();
     onClose();
   }
 
