@@ -4,13 +4,12 @@
     "slug": "echoes",
     "version": "1.0.0",
     "orientation": "portrait",
-    // "icon": "./assets/images/icon.png",
     "scheme": "echoes",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/app-icon.icon",
       "bundleIdentifier": "sh.zelda.echoes",
-      "buildNumber": "18",
+      "buildNumber": "19",
       "appleTeamId": "ZK989FQ3CP",
       "associatedDomains": [
         "applinks:echoes.zelda.sh"
@@ -27,7 +26,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "sh.zelda.echoes",
-      "versionCode": 18,
+      "versionCode": 19,
       "intentFilters": [
         {
           "action": "VIEW",
@@ -46,10 +45,6 @@
         }
       ]
     },
-    // "web": {
-    //   "output": "static",
-    //   "favicon": "./assets/images/favicon.png"
-    // },
     "plugins": [
       "expo-router",
       [
