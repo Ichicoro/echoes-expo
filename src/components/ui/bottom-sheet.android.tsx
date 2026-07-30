@@ -119,9 +119,16 @@ export default function BottomSheet({
       backdropOpacity.value = withTiming(1, { duration: OPEN_DURATION });
     } else {
       translateY.value = withTiming(windowHeight, { duration: CLOSE_DURATION, easing: Easing.in(Easing.cubic) });
-      backdropOpacity.value = withTiming(0, { duration: CLOSE_DURATION }, (finished) => {
-        if (finished) runOnJS(setMountedIfStillClosed)();
-      });
+      backdropOpacity.value = withTiming(0, { duration: CLOSE_DURATION });
+      // Flip `mounted` off a plain JS-thread timer rather than via the
+      // withTiming completion callback's runOnJS(). That callback crosses
+      // from the UI thread back to JS through Worklets' scheduleOnRN, which
+      // has a known use-after-free crash (jsi.h assertion "isObject()"
+      // failed, https://github.com/software-mansion/react-native-reanimated/issues/9776)
+      // when the queued JS function reference gets released before the
+      // delayed task runs — reliably reproduced here on every sheet close.
+      const timer = setTimeout(setMountedIfStillClosed, CLOSE_DURATION);
+      return () => clearTimeout(timer);
     }
     // windowHeight is read for its current value on each transition, not tracked as a dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
