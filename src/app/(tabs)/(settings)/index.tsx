@@ -7,7 +7,6 @@ import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { registerForPushNotifications } from '@/lib/push-notifications';
 import { useAuthStore } from '@/store/auth';
-import { useBoardStore } from '@/store/board';
 import { useSettingsStore } from '@/store/settings';
 import { useUserStore } from '@/store/user';
 import { ScrollView, Text, View } from '@/tw';
@@ -20,7 +19,6 @@ import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
 import { Image, Platform, Pressable, Switch } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SvgFromUri } from 'react-native-svg';
 
 type ThemeMode = 'system' | 'light' | 'dark';
@@ -37,20 +35,20 @@ const selectionIcon = Icon.select({
 
 export default function SettingsScreen() {
   const currentUser = useUserStore((s) => s.currentUser);
-  const currentBoard = useBoardStore((s) => s.currentBoard);
+  // const currentBoard = useBoardStore((s) => s.currentBoard);
   const baseUrl = useAuthStore((s) => s.baseUrl);
   const themeMode = useSettingsStore((s) => s.themeMode);
-  const oledDarkMode = useSettingsStore((s) => s.oledDarkMode);
+  // const oledDarkMode = useSettingsStore((s) => s.oledDarkMode);
   const accentColor = useSettingsStore((s) => s.accentColor);
   const crashReportingEnabled = useSettingsStore((s) => s.crashReportingEnabled);
   const setThemeMode = useSettingsStore((s) => s.setThemeMode);
-  const setOledDarkMode = useSettingsStore((s) => s.setOledDarkMode);
+  // const setOledDarkMode = useSettingsStore((s) => s.setOledDarkMode);
   const setAccentColor = useSettingsStore((s) => s.setAccentColor);
   const setCrashReportingEnabled = useSettingsStore((s) => s.setCrashReportingEnabled);
   const setPushNotificationsEnabled = useUserStore((s) => s.setPushNotificationsEnabled);
   const theme = useTheme();
   const resolvedScheme = useResolvedThemeMode();
-  const insets = useSafeAreaInsets();
+  // const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
 
   const iconColor = `${theme.text}${parseInt("24", 16)}`;
@@ -164,6 +162,19 @@ export default function SettingsScreen() {
           />
         </SegmentedList>
 
+        {__DEV__ && (
+          <View>
+            <SectionTitle>Developer</SectionTitle>
+            <SegmentedList>
+              <SegmentedRow
+                leading={<Text className="text-foreground">Developer Options</Text>}
+                trailing={<Chevron />}
+                onPress={() => router.push('/developer-options' as never)}
+              />
+            </SegmentedList>
+          </View>
+        )}
+
         <SectionTitle>About</SectionTitle>
         <SegmentedList>
           <SegmentedRow
@@ -192,19 +203,6 @@ export default function SettingsScreen() {
             onPress={() => openBrowserAsync('https://ko-fi.com/zezelda', { presentationStyle: WebBrowserPresentationStyle.PAGE_SHEET })}
           />
         </SegmentedList>
-
-        {__DEV__ && false && (
-          <View className="mt-3">
-            <SectionTitle>Developer</SectionTitle>
-            <SegmentedList>
-              <SegmentedRow
-                leading={<Text className="text-foreground">Developer Options</Text>}
-                trailing={<Chevron />}
-                onPress={() => router.push('/developer-options' as never)}
-              />
-            </SegmentedList>
-          </View>
-        )}
 
         <View className="items-center py-6">
           <SvgFromUri
