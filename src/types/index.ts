@@ -4,6 +4,7 @@ export type SplitTypeEnum = 'equal' | 'amount' | 'percentage';
 export interface User {
   id: string;
   username: string;
+  name: string;
   email: string;
   first_name?: string | null;
   last_name?: string | null;
@@ -66,6 +67,7 @@ export interface Expense {
   date: string;
   board: string;
   payer: User;
+  created_by: User | null;
   category?: ExpenseCategory | null;
 }
 
