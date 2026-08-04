@@ -1,15 +1,35 @@
 import { CURRENCY_SYMBOL } from '@/constants/app';
 import { Text, View } from '@/tw';
 
+type MoneyTextSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+type MoneyTextTone = 'neutral' | 'positive' | 'negative';
+
 interface MoneyTextProps {
   amount: number;
-  size?: 'sm' | 'md' | 'lg';
+  size?: MoneyTextSize;
+  tone?: MoneyTextTone;
   className?: string;
 }
 
-export function MoneyText({ amount, size = 'md', className }: MoneyTextProps) {
-  const symbolSize = size === 'sm' ? 10 : size === 'md' ? 12 : 16;
-  const amountSize = size === 'sm' ? 13 : size === 'md' ? 16 : 22;
+const SIZE_MAP: Record<MoneyTextSize, { symbol: number; amount: number }> = {
+  sm: { symbol: 10, amount: 13 },
+  md: { symbol: 12, amount: 16 },
+  lg: { symbol: 16, amount: 22 },
+  xl: { symbol: 18, amount: 26 },
+  '2xl': { symbol: 24, amount: 30 },
+};
+
+// Neutral matches the app's default money color; positive/negative are for
+// balance-style figures (e.g. "you're owed" vs "you owe") where the sign is
+// meaningful and shouldn't rely on the +/- prefix alone.
+const TONE_MAP: Record<MoneyTextTone, string> = {
+  neutral: 'text-gray-800 dark:text-gray-200',
+  positive: 'text-green-400 dark:text-green-600',
+  negative: 'text-red-400 dark:text-red-600',
+};
+
+export function MoneyText({ amount, size = 'md', tone = 'neutral', className }: MoneyTextProps) {
+  const { symbol: symbolSize, amount: amountSize } = SIZE_MAP[size];
 
   return (
     <View className={`flex-row items-baseline gap-0.5 ${className ?? ''}`}>
@@ -21,7 +41,7 @@ export function MoneyText({ amount, size = 'md', className }: MoneyTextProps) {
       </Text>
       <Text
         style={{ fontSize: amountSize }}
-        className="text-gray-800 dark:text-gray-200 font-basteleur-bold"
+        className={`${TONE_MAP[tone]} font-basteleur-bold`}
       >
         {amount.toFixed(2)}
       </Text>

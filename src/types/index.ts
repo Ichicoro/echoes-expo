@@ -71,6 +71,13 @@ export interface Expense {
   category?: ExpenseCategory | null;
 }
 
+export interface BoardStats {
+  total: number;
+  by_user: { user: User; total: number }[];
+  by_category: { category: ExpenseCategory | null; total: number }[];
+  balances: { user: User; balance: number }[];
+}
+
 export interface CreateExpensePayload {
   amount: number;
   description: string;

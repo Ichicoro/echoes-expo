@@ -1,5 +1,5 @@
 import { DEFAULT_BASE_URL } from '@/constants/app';
-import type { Board, CreateExpensePayload, Expense, ExpenseCategory, PushToken, User } from '@/types';
+import type { Board, BoardStats, CreateExpensePayload, Expense, ExpenseCategory, PushToken, User } from '@/types';
 import axios, { AxiosError } from 'axios';
 
 export const apiClient = axios.create({
@@ -124,6 +124,10 @@ export const api = {
     update: (id: string, data: CreateExpensePayload) =>
       apiClient.put<Expense>(`/api/expenses/${id}/`, data),
     delete: (id: string) => apiClient.delete(`/api/expenses/${id}/`),
+  },
+
+  stats: {
+    get: (boardId: string) => apiClient.get<BoardStats>(`/api/boards/${boardId}/expenses/stats/`),
   },
 
   expenseCategories: {

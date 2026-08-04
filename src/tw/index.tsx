@@ -78,6 +78,7 @@ export const Text = (props: TextProps) => {
     const base = !themeColor && !type
       ? style
       : [themeColor && { color: theme[themeColor] }, type && textTypeStyles[type], style];
+    if (minimumFontSize == null) return base;
     const flatFontSize = (StyleSheet.flatten(base) as TextStyle | undefined)?.fontSize;
     const floored = typeof flatFontSize === 'number' ? Math.max(flatFontSize, minimumFontSize) : minimumFontSize;
     return [base, { fontSize: floored }];
