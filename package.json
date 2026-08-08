@@ -22,6 +22,7 @@
     "expo-blur": "~57.0.2",
     "expo-clipboard": "~57.0.1",
     "expo-constants": "~57.0.8",
+    "expo-custom-refresh": "^0.0.1",
     "expo-device": "~57.0.0",
     "expo-font": "~57.0.1",
     "expo-glass-effect": "~57.0.0",
@@ -39,6 +40,7 @@
     "expo-system-ui": "~57.0.2",
     "expo-web-browser": "~57.0.2",
     "immer": "^11.1.11",
+    "lottie-react-native": "~7.3.8",
     "lucide-react-native": "^1.27.0",
     "nativewind": "5.0.0-preview.2",
     "react": "19.2.3",
@@ -95,6 +97,7 @@
     "unrs-resolver"
   ],
   "patchedDependencies": {
-    "react-native@0.86.0": "patches/react-native@0.86.0.patch"
+    "react-native@0.86.0": "patches/react-native@0.86.0.patch",
+    "expo-custom-refresh@0.0.1": "patches/expo-custom-refresh@0.0.1.patch"
   }
 }

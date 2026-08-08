@@ -24,6 +24,7 @@
         "expo-blur": "~57.0.2",
         "expo-clipboard": "~57.0.1",
         "expo-constants": "~57.0.8",
+        "expo-custom-refresh": "^0.0.1",
         "expo-device": "~57.0.0",
         "expo-font": "~57.0.1",
         "expo-glass-effect": "~57.0.0",
@@ -41,6 +42,7 @@
         "expo-system-ui": "~57.0.2",
         "expo-web-browser": "~57.0.2",
         "immer": "^11.1.11",
+        "lottie-react-native": "~7.3.8",
         "lucide-react-native": "^1.27.0",
         "nativewind": "5.0.0-preview.2",
         "react": "19.2.3",
@@ -76,6 +78,9 @@
     "unrs-resolver",
     "@sentry/cli",
   ],
+  "patchedDependencies": {
+    "expo-custom-refresh@0.0.1": "patches/expo-custom-refresh@0.0.1.patch",
+  },
   "overrides": {
     "lightningcss": "1.30.1",
   },
@@ -1068,6 +1073,8 @@
 
     "expo-constants": ["expo-constants@57.0.8", "", { "dependencies": { "@expo/env": "~2.4.2" }, "peerDependencies": { "expo": "*", "react-native": "*" } }, "sha512-ts+B7E5076BtkblrKGy7+Sm/R2obHfTwqhmYQVYbWRtilv3+C/xNwHZhyNEnAvzM/JjKqx7UdaITUBYaeFreZw=="],
 
+    "expo-custom-refresh": ["expo-custom-refresh@0.0.1", "", { "peerDependencies": { "expo": "*", "react": "*", "react-native": "*" } }, "sha512-tt9yk020NlZYf94cHj5Ll7yq7QNGyoZnWZoKrJYtRYBnjCqzZnrAztWPSo9myLm8xkfByFSonzZTfgFNjqOEOQ=="],
+
     "expo-device": ["expo-device@57.0.1", "", { "dependencies": { "ua-parser-js": "^0.7.33" }, "peerDependencies": { "expo": "*" } }, "sha512-jyEMDUticH+dhcL3GHa2aiifOvGXJsmb3oVT2R2q4i8bN7Bddy61+NkpMmuS2VAZrvoLQwf0TJJ/1vi1ukvutA=="],
 
     "expo-file-system": ["expo-file-system@57.0.1", "", { "peerDependencies": { "expo": "*", "react-native": "*" } }, "sha512-w7/ERvQFrGP2apTO9lDtZ+O6JQIhfakL7+Xqzh+rfMO9B4LB4qwrz+YvLgir8KFRVX64JHBnRuYBVLY1oQZcqw=="],
@@ -1417,6 +1424,8 @@
     "log-symbols": ["log-symbols@2.2.0", "", { "dependencies": { "chalk": "^2.0.1" } }, "sha512-VeIAFslyIerEJLXHziedo2basKbMKtTw3vfn5IzG0XTjhAVEJyNHnL2p7vc+wBDSdQuUpNw3M2u6xb9QsAY5Eg=="],
 
     "loose-envify": ["loose-envify@1.4.0", "", { "dependencies": { "js-tokens": "^3.0.0 || ^4.0.0" }, "bin": { "loose-envify": "cli.js" } }, "sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q=="],
+
+    "lottie-react-native": ["lottie-react-native@7.3.8", "", { "peerDependencies": { "@lottiefiles/dotlottie-react": "^0.13.5", "react": "*", "react-native": ">=0.46", "react-native-windows": ">=0.63.x" }, "optionalPeers": ["@lottiefiles/dotlottie-react", "react-native-windows"] }, "sha512-GAOl99TKi0c6xCcB1AJ+o70mgOPIAI/7K2G+Gs+o4po/qBhgvWijPNCKH8h6yNmlwFTg+RN3DmzRvHNFGxZMKQ=="],
 
     "lru-cache": ["lru-cache@5.1.1", "", { "dependencies": { "yallist": "^3.0.2" } }, "sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w=="],
 

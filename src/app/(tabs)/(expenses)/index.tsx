@@ -14,15 +14,79 @@ import { userName, type Expense } from '@/types';
 import { Button, Host, Icon, Row, Text as UIText } from '@expo/ui';
 import { clip, dropShadow, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
 import { buttonStyle, controlSize, font, padding, tint } from '@expo/ui/swift-ui/modifiers';
+import { CustomRefreshControl } from 'expo-custom-refresh';
 import { router, Stack } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/build/react-navigation';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Alert, Platform, RefreshControl, SectionList } from 'react-native';
+import { Alert, Platform, SectionList } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
-import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SWIPE_ACTION_WIDTH = 70;
+
+function useBounceStyle(dot: SharedValue<number>) {
+  return useAnimatedStyle(() => ({
+    transform: [{ translateY: interpolate(dot.value, [0, 1], [0, -10]) }],
+  }));
+}
+
+const BouncingDots = ({ animate, pulse }: { animate: boolean; pulse: boolean }) => {
+  const theme = useTheme();
+  const dot1 = useSharedValue(0);
+  const dot2 = useSharedValue(0);
+  const dot3 = useSharedValue(0);
+  const scale = useSharedValue(1);
+
+  useEffect(() => {
+    if (!animate) {
+      dot1.value = withTiming(0, { duration: 150 });
+      dot2.value = withTiming(0, { duration: 150 });
+      dot3.value = withTiming(0, { duration: 150 });
+      return;
+    }
+
+    const bounce = () => withRepeat(
+      withSequence(withTiming(1, { duration: 200 }), withTiming(0, { duration: 200 })),
+      -1,
+    );
+    dot1.value = bounce();
+    dot2.value = withDelay(100, bounce());
+    dot3.value = withDelay(200, bounce());
+  }, [animate, dot1, dot2, dot3]);
+
+  useEffect(() => {
+    if (pulse) {
+      scale.value = withSequence(withTiming(1.3, { duration: 100 }), withTiming(1, { duration: 100 }));
+    }
+  }, [pulse, scale]);
+
+  const dot1Style = useBounceStyle(dot1);
+  const dot2Style = useBounceStyle(dot2);
+  const dot3Style = useBounceStyle(dot3);
+  const rowStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+
+  const dotStyle = { width: 8, height: 8, borderRadius: 4, backgroundColor: theme.accent };
+
+  return (
+    <Animated.View style={[{ flexDirection: 'row', gap: 8 }, rowStyle]}>
+      <Animated.View style={[dotStyle, dot1Style]} />
+      <Animated.View style={[dotStyle, dot2Style]} />
+      <Animated.View style={[dotStyle, dot3Style]} />
+    </Animated.View>
+  );
+};
+
 
 function SwipeActions({
   translation,
@@ -61,6 +125,26 @@ function SwipeActions({
           )}
         </Pressable>
       </Animated.View>
+    </View>
+  );
+}
+
+function PullRefreshIndicator({
+  progress,
+  state,
+}: {
+  progress: number;
+  state: 'idle' | 'pulling' | 'triggered' | 'refreshing';
+}) {
+  if (state === 'idle') {
+    return null;
+  }
+
+  const opacity = state === 'pulling' ? progress : 1;
+
+  return (
+    <View className="flex-1 items-center justify-end translate-y-5" style={{ opacity }}>
+      <BouncingDots animate={state === 'refreshing'} pulse={state === 'triggered'} />
     </View>
   );
 }
@@ -191,12 +275,15 @@ export default function ExpensesScreen() {
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
   const theme = useTheme();
+  const headerHeight = useHeaderHeight();
   const { show: showToast } = useToast();
 
   const expenses = useBoardStore((s) => s.expenses);
   const isLoading = useBoardStore((s) => s.isLoading);
   const isRefreshing = useBoardStore((s) => s.isRefreshing);
   const fetchData = useBoardStore((s) => s.fetchData);
+  const refreshExpenses = useBoardStore((s) => s.refreshExpenses);
+  const refreshBoard = useBoardStore((s) => s.refreshBoard);
   const deleteExpense = useBoardStore((s) => s.deleteExpense);
   const fetchCurrentUser = useUserStore((s) => s.fetchCurrentUser);
   const openSwipeableRef = useRef<SwipeableMethods | null>(null);
@@ -209,8 +296,8 @@ export default function ExpensesScreen() {
   }, []);
 
   const handleRefresh = useCallback(async () => {
-    await fetchData({ force: true });
-  }, []);
+    await Promise.all([refreshExpenses(), refreshBoard()]);
+  }, [refreshExpenses, refreshBoard]);
 
   function confirmDeleteExpense(expense: Expense) {
     Alert.alert('Delete Expense', 'Are you sure? This cannot be undone.', [
@@ -262,6 +349,18 @@ export default function ExpensesScreen() {
           <Text className="text-zinc-400">Loading…</Text>
         </View>
       ) : (
+        <CustomRefreshControl
+          refreshing={isRefreshing}
+          indicatorHeight={30}
+          indicatorBoxHeight={headerHeight}
+          triggerThreshold={20}
+          onRefresh={() => {
+            handleRefresh();
+          }}
+          renderIndicator={(props) => (
+            <PullRefreshIndicator progress={props.progress} state={props.state} />
+          )}
+        >
         <SectionList
           sections={sections}
           keyExtractor={(e) => e.id}
@@ -273,9 +372,6 @@ export default function ExpensesScreen() {
             paddingBottom: insets.bottom + 100,
             flexGrow: 1,
           }}
-          refreshControl={
-            <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} tintColor={theme.accentLight}  />
-          }
           onScrollBeginDrag={() => {
             openSwipeableRef.current?.close();
             openSwipeableRef.current = null;
@@ -324,6 +420,7 @@ export default function ExpensesScreen() {
             );
           }}
         />
+        </CustomRefreshControl>
       )}
       <View style={{ position: 'absolute', bottom: (Platform.OS === "ios" ? insets.bottom : 0) + 12, left: 0, right: 0, height: Platform.OS === "android" ? 52 : undefined, alignItems: 'center' }}>
         <Host matchContents style={Platform.OS === "android" ? { alignSelf: 'center' } : undefined} seedColor={Platform.OS === "android" ? theme.accent : undefined}>

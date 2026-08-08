@@ -1,0 +1,97 @@
+diff --git a/build/ExpoCustomRefresh.types.d.ts b/build/ExpoCustomRefresh.types.d.ts
+index 660893c5515e542eae0b551196d3c94268dce444..339d1f5bd81892aa44203a7ef096061603369a74 100644
+--- a/build/ExpoCustomRefresh.types.d.ts
++++ b/build/ExpoCustomRefresh.types.d.ts
+@@ -26,10 +26,19 @@ export type CustomRefreshProps = {
+      */
+     triggerThreshold?: number;
+     /**
+-     * Height of the refresh indicator area when refreshing.
++     * How far (in points) the scroll content shifts down when a refresh is
++     * triggered. Keep this small — it drives the actual native scroll offset,
++     * not just layout.
+      * @default 60
+      */
+     indicatorHeight?: number;
++    /**
++     * Height of the JS-rendered indicator box that wraps `renderIndicator`.
++     * Independent of `indicatorHeight` so the indicator can be laid out (e.g.
++     * to clear a transparent header) without changing how far the scroll
++     * content itself shifts. Defaults to `indicatorHeight`.
++     */
++    indicatorBoxHeight?: number;
+     style?: StyleProp<ViewStyle>;
+     children?: ReactNode;
+ };
+diff --git a/build/ExpoCustomRefreshView.js b/build/ExpoCustomRefreshView.js
+index bdf39d17fa815592848a4c1beb1c1f5dd7c61d2f..d1397ecd2ff15568720cfffe8631681b9ecdaf71 100644
+--- a/build/ExpoCustomRefreshView.js
++++ b/build/ExpoCustomRefreshView.js
+@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
+ const NativeView = requireNativeView('ExpoCustomRefresh');
+ const DEFAULT_TRIGGER_THRESHOLD = 80;
+ const DEFAULT_INDICATOR_HEIGHT = 60;
+-export default function CustomRefreshControl({ refreshing, onRefresh, renderIndicator, triggerThreshold = DEFAULT_TRIGGER_THRESHOLD, indicatorHeight = DEFAULT_INDICATOR_HEIGHT, style, children, }) {
++export default function CustomRefreshControl({ refreshing, onRefresh, renderIndicator, triggerThreshold = DEFAULT_TRIGGER_THRESHOLD, indicatorHeight = DEFAULT_INDICATOR_HEIGHT, indicatorBoxHeight = indicatorHeight, style, children, }) {
+     const [progress, setProgress] = React.useState(0);
+     const [state, setState] = React.useState('idle');
+     const handlePullProgress = React.useCallback((event) => {
+@@ -14,7 +14,7 @@ export default function CustomRefreshControl({ refreshing, onRefresh, renderIndi
+     const handleShouldRefresh = React.useCallback(() => {
+         onRefresh();
+     }, [onRefresh]);
+-    const indicatorStyle = React.useMemo(() => [styles.indicator, { height: indicatorHeight }], [indicatorHeight]);
++    const indicatorStyle = React.useMemo(() => [styles.indicator, { height: indicatorBoxHeight }], [indicatorBoxHeight]);
+     return (<View style={[styles.fill, style]}>
+       <View style={indicatorStyle}>{renderIndicator({ progress, state })}</View>
+       <NativeView refreshing={refreshing} triggerThreshold={triggerThreshold} indicatorHeight={indicatorHeight} onPullProgress={handlePullProgress} onShouldRefresh={handleShouldRefresh} style={styles.fill}>
+diff --git a/src/ExpoCustomRefresh.types.ts b/src/ExpoCustomRefresh.types.ts
+index fca335fca78616a9c0d905d71a0ffc6049b149a9..3e943cccf1850257e078b5a30aab0ed2bda38b3a 100644
+--- a/src/ExpoCustomRefresh.types.ts
++++ b/src/ExpoCustomRefresh.types.ts
+@@ -34,11 +34,21 @@ export type CustomRefreshProps = {
+   triggerThreshold?: number;
+ 
+   /**
+-   * Height of the refresh indicator area when refreshing.
++   * How far (in points) the scroll content shifts down when a refresh is
++   * triggered. Keep this small — it drives the actual native scroll offset,
++   * not just layout.
+    * @default 60
+    */
+   indicatorHeight?: number;
+ 
++  /**
++   * Height of the JS-rendered indicator box that wraps `renderIndicator`.
++   * Independent of `indicatorHeight` so the indicator can be laid out (e.g.
++   * to clear a transparent header) without changing how far the scroll
++   * content itself shifts. Defaults to `indicatorHeight`.
++   */
++  indicatorBoxHeight?: number;
++
+   style?: StyleProp<ViewStyle>;
+   children?: ReactNode;
+ };
+diff --git a/src/ExpoCustomRefreshView.tsx b/src/ExpoCustomRefreshView.tsx
+index 95887f31a52b19e21fbf95f780bf222f6b382d73..a5137acbdd856e0faf79e55cf747ad9352dab0ae 100644
+--- a/src/ExpoCustomRefreshView.tsx
++++ b/src/ExpoCustomRefreshView.tsx
+@@ -20,6 +20,7 @@ export default function CustomRefreshControl({
+   renderIndicator,
+   triggerThreshold = DEFAULT_TRIGGER_THRESHOLD,
+   indicatorHeight = DEFAULT_INDICATOR_HEIGHT,
++  indicatorBoxHeight = indicatorHeight,
+   style,
+   children,
+ }: CustomRefreshProps) {
+@@ -39,8 +40,8 @@ export default function CustomRefreshControl({
+   }, [onRefresh]);
+ 
+   const indicatorStyle = React.useMemo(
+-    () => [styles.indicator, { height: indicatorHeight }],
+-    [indicatorHeight],
++    () => [styles.indicator, { height: indicatorBoxHeight }],
++    [indicatorBoxHeight],
+   );
+ 
+   return (
