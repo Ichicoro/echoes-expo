@@ -1,0 +1,59 @@
+name: Android beta
+
+on:
+  push:
+    tags:
+      - "beta-*"
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: EAS build/submit profile
+        default: preview
+        type: string
+
+concurrency:
+  group: android-beta
+  cancel-in-progress: false
+
+jobs:
+  build-and-submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      EAS_PROFILE: ${{ inputs.profile || 'preview' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # google-services.json and the Play service-account key are gitignored and
+      # normally live as EAS secrets, but local builds don't fetch those. Both are
+      # referenced by relative path (app.config.ts and eas.json respectively), so
+      # they have to land in the repo root under these exact names.
+      - name: Write credential files
+        run: |
+          printf '%s' "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 -d > google-services.json
+          printf '%s' "${{ secrets.PLAY_SERVICE_ACCOUNT_JSON_BASE64 }}" | base64 -d > expo-eas-503112-21434d2f2cb9.json
+
+      - name: Build and submit
+        run: bun run build-and-submit:android
+
+      - name: Remove credential files
+        if: always()
+        run: rm -f google-services.json expo-eas-503112-21434d2f2cb9.json
