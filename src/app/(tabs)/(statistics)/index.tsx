@@ -16,7 +16,7 @@ import { Host, Icon } from '@expo/ui';
 import { CustomRefreshControl } from 'expo-custom-refresh';
 import { Stack, useRouter } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/build/react-navigation';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -69,32 +69,49 @@ function BalancesSection({ balances, currentUserId }: { balances: BoardStats['ba
 }
 
 function StatsSection({ title, rows }: { title: string; rows: LegendRow[] }) {
+  const theme = useTheme();
+  const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
+
+  const toggleLabel = useCallback((label: string) => {
+    setSelectedLabel((current) => (current === label ? null : label));
+  }, []);
+
   return (
     <View>
       <SectionTitle>{title}</SectionTitle>
       <SegmentedList>
         <SegmentedRow>
           <View className="items-center">
-            <DoughnutChart slices={rows} size={200} />
+            <DoughnutChart slices={rows} size={200} selectedLabel={selectedLabel} onSlicePress={toggleLabel} />
           </View>
         </SegmentedRow>
-        {rows.map((row) => (
-          <SegmentedRow key={row.key}>
-            <View className="flex-row items-center">
-            <View
-              style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: row.color }}
-              className="mr-2.5"
-            />
-            <Text className="flex-1 text-foreground" numberOfLines={1}>
-              {row.label}
-            </Text>
-            <Text className="text-foreground-secondary text-xs mr-2">
-              {Math.round(row.percent * 100)}%
-            </Text>
-            <MoneyText amount={row.value} size="sm" />
-            </View>
-          </SegmentedRow>
-        ))}
+        {rows.map((row) => {
+          const selected = row.label === selectedLabel;
+          return (
+            <SegmentedRow
+              key={row.key}
+              onPress={() => toggleLabel(row.label)}
+              selected={selected}
+              selectedColor={theme.backgroundSelected}
+            >
+              <View className="flex-row items-center">
+                <View
+                  style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: row.color }}
+                  className="mr-2.5"
+                />
+                <Text className="flex-1 text-foreground" style={{
+                  verticalAlign: 'middle',
+                }} numberOfLines={1}>
+                  {row.label}
+                </Text>
+                <Text className="text-foreground-secondary text-xs mr-2">
+                  {Math.round(row.percent * 100)}%
+                </Text>
+                <MoneyText amount={row.value} size="sm" />
+              </View>
+            </SegmentedRow>
+          );
+        })}
       </SegmentedList>
     </View>
   );
@@ -179,7 +196,7 @@ export default function StatisticsScreen() {
             refreshing={isLoading}
             indicatorHeight={30}
             indicatorBoxHeight={headerHeight}
-            triggerThreshold={20}
+            triggerThreshold={50}
             onRefresh={handleRefresh}
             renderIndicator={(props) => (
               <PullRefreshIndicator progress={props.progress} state={props.state} />

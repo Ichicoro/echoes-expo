@@ -272,7 +272,7 @@ export default function ExpensesScreen() {
           refreshing={isRefreshing}
           indicatorHeight={30}
           indicatorBoxHeight={headerHeight}
-          triggerThreshold={20}
+          triggerThreshold={50}
           onRefresh={() => {
             handleRefresh();
           }}

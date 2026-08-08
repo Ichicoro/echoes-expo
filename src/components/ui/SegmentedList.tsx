@@ -15,12 +15,32 @@ export function SegmentedList({ children, className }: SegmentedListProps) {
       className={`rounded-[20px] overflow-hidden ${className ?? ''}`}
       style={{ borderCurve: 'continuous' }}
     >
-      {items.map((child, i) => (
-        <React.Fragment key={i}>
-          {i > 0 && <View className="h-px bg-black/8 dark:bg-black/8" />}
-          {child}
-        </React.Fragment>
-      ))}
+      {items.map((child, i) => {
+        const prev = items[i - 1];
+        // Between two rows where either is selected, the divider takes that row's
+        // highlight color so the selection reads as one unbroken block. It stays
+        // mounted and only changes color — unmounting it would collapse its 1px of
+        // height and shift every row below on selection.
+        type RowProps = { selected?: boolean; selectedColor?: string };
+        const selectedNeighbor = [prev, child].find(
+          (n) => isValidElement(n) && (n.props as RowProps).selected,
+        );
+        const bridgeColor =
+          i > 0 && isValidElement(selectedNeighbor)
+            ? (selectedNeighbor.props as RowProps).selectedColor
+            : undefined;
+        return (
+          <React.Fragment key={i}>
+            {i > 0 && (
+              <View
+                className={bridgeColor ? 'h-px' : 'h-px bg-black/8 dark:bg-black/8'}
+                style={bridgeColor ? { backgroundColor: bridgeColor } : undefined}
+              />
+            )}
+            {child}
+          </React.Fragment>
+        );
+      })}
     </View>
   );
 }
@@ -34,6 +54,8 @@ interface SegmentedRowProps {
   disabled?: boolean;
   destructive?: boolean;
   centerContent?: boolean;
+  selected?: boolean;
+  selectedColor?: string;
 }
 
 export function SegmentedRow({
@@ -45,12 +67,15 @@ export function SegmentedRow({
   disabled,
   destructive,
   centerContent,
+  selected,
+  selectedColor,
 }: SegmentedRowProps) {
   const inner = (
     <View
-      className={`flex-row items-center px-4 py-3 min-h-[44px] bg-background-element ${
-        disabled ? 'opacity-40' : ''
-      }`}
+      className={`flex-row items-center px-4 py-3 min-h-[44px] ${
+        selected ? '' : 'bg-background-element'
+      } ${disabled ? 'opacity-40' : ''}`}
+      style={selected ? { backgroundColor: selectedColor } : undefined}
     >
       {leading && (
         <View className="flex-1 flex-row items-center">
