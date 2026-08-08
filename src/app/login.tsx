@@ -1,8 +1,8 @@
 import { Chevron } from '@/components/ui/SegmentedList';
 import { APP_NAME, DEFAULT_BASE_URL } from '@/constants/app';
+import { useTheme } from '@/hooks/use-theme';
 import { api, parseDjangoError } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
-import { useTheme } from '@/hooks/use-theme';
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from '@/tw';
 import { Animated } from '@/tw/animated';
 import { router } from 'expo-router';
@@ -15,6 +15,7 @@ import {
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
+  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -71,6 +72,22 @@ export default function LoginScreen() {
     transform: [{ rotate: `${chevronRotation.value}deg` }],
   }));
 
+  const shakeX = useSharedValue(0);
+  const shakeStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: shakeX.value }],
+  }));
+
+  function shakeSubmitButton() {
+    // eslint-disable-next-line react-hooks/immutability -- shared value mutation is the documented Reanimated API
+    shakeX.value = withSequence(
+      withTiming(-10, { duration: 22 }),
+      withTiming(10, { duration: 44 }),
+      withTiming(-8, { duration: 44 }),
+      withTiming(8, { duration: 44 }),
+      withTiming(0, { duration: 22 })
+    );
+  }
+
   function toggleServerUrl() {
     const next = !showServerUrl;
     setShowServerUrl(next);
@@ -80,6 +97,11 @@ export default function LoginScreen() {
   function handlePrivacyPolicy() {
     const resolvedBaseUrl = (baseUrl.trim() || DEFAULT_BASE_URL).replace(/\/+$/, '');
     openBrowserAsync(`${resolvedBaseUrl}/privacy`);
+  }
+
+  function handleForgotPassword() {
+    const resolvedBaseUrl = (baseUrl.trim() || DEFAULT_BASE_URL).replace(/\/+$/, '');
+    openBrowserAsync(`${resolvedBaseUrl}/reset-password`);
   }
 
   function switchMode(next: Mode) {
@@ -144,7 +166,10 @@ export default function LoginScreen() {
   }, [isSignup, trimmedEmail, isValidEmailFormat]);
 
   async function handleSubmit() {
-    if (!canSubmit) return;
+    if (!canSubmit) {
+      if (!isLoading) shakeSubmitButton();
+      return;
+    }
     setIsLoading(true);
     setError(null);
     try {
@@ -325,36 +350,51 @@ export default function LoginScreen() {
             <Text className="text-red-500 text-sm text-center mt-3">{error}</Text>
           )}
 
-          <RNPressable
-            onPress={handleSubmit}
-            disabled={!canSubmit}
-            style={({ pressed }) => ({
-              backgroundColor: !canSubmit ? theme.accentLight : pressed ? theme.accentDark : theme.accent,
-              marginTop: 24,
-              borderRadius: 12,
-              paddingVertical: 16,
-              alignItems: 'center',
-              justifyContent: 'center',
-            })}
-          >
-            {isLoading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text className="text-white font-semibold">
-                {isSignup ? 'Sign Up' : 'Sign In'}
-              </Text>
-            )}
-          </RNPressable>
+          <Animated.View style={shakeStyle}>
+            <RNPressable
+              onPress={handleSubmit}
+              style={({ pressed }) => ({
+                backgroundColor: pressed ? theme.accentDark : theme.accent,
+                marginTop: 12,
+                borderRadius: 12,
+                paddingVertical: 16,
+                alignItems: 'center',
+                justifyContent: 'center',
+              })}
+            >
+              {isLoading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text className="text-white font-semibold">
+                  {isSignup ? 'Sign Up' : 'Sign In'}
+                </Text>
+              )}
+            </RNPressable>
+          </Animated.View>
 
-          <Animated.View style={fadeStyle} className="flex-row justify-center mt-6">
+          <Animated.View style={fadeStyle} className="flex-row justify-center mt-6 gap-1">
             <Text className="text-foreground-secondary">
-              {isSignup ? 'Already have an account? ' : "Don't have an account? "}
+              {isSignup ? 'Already have an account?' : "Don't have an account?"}
             </Text>
             <Pressable onPress={() => switchMode(isSignup ? 'login' : 'signup')}>
               <Text className="font-semibold" style={{ color: theme.accent }}>
                 {isSignup ? 'Login' : 'Sign up'}
               </Text>
             </Pressable>
+          </Animated.View>
+          <Animated.View style={fadeStyle}>
+            {!isSignup && (
+              <View className="flex-row justify-center mt-3 gap-1">
+                <Text className="text-foreground-secondary">
+                  Lost your password?
+                </Text>
+                <Pressable onPress={handleForgotPassword}>
+                  <Text className="font-semibold" style={{ color: theme.accent }}>
+                    Reset it
+                  </Text>
+                </Pressable>
+              </View>
+            )}
           </Animated.View>
 
           <Pressable onPress={handlePrivacyPolicy} className="items-center mt-6">

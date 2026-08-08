@@ -10,6 +10,7 @@ export interface User {
   last_name?: string | null;
   profile_picture?: string | null;
   push_notifications_enabled?: boolean;
+  email_verified?: boolean;
 }
 
 export interface PushToken {

@@ -88,6 +88,7 @@ export const api = {
       apiClient.post('/api/users/me/profile-picture/', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       }),
+    resendVerification: () => apiClient.post('/api/users/resend-verification/'),
   },
 
   boards: {

@@ -13,7 +13,7 @@ import { userName } from '@/types';
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type EditingSheet = 'username' | 'name' | null;
@@ -28,6 +28,7 @@ export default function UserSettingsScreen() {
   const logout = useAuthStore((s) => s.logout);
   const theme = useTheme();
   const [editingSheet, setEditingSheet] = useState<EditingSheet>(null);
+  const [isResendingVerification, setIsResendingVerification] = useState(false);
 
   async function handlePickImage() {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -68,6 +69,18 @@ export default function UserSettingsScreen() {
         },
       },
     ]);
+  }
+
+  async function handleResendVerification() {
+    setIsResendingVerification(true);
+    try {
+      await api.users.resendVerification();
+      showToast('Verification email sent!', 'success');
+    } catch (err) {
+      showToast(parseDjangoError(err), 'error');
+    } finally {
+      setIsResendingVerification(false);
+    }
   }
 
   async function validateUsername(candidate: string): Promise<string | null> {
@@ -169,6 +182,22 @@ export default function UserSettingsScreen() {
               </Text>
             }
           />
+          {currentUser && !currentUser.email_verified && (
+            <SegmentedRow
+              leading={<Text className="text-amber-500">Email not verified</Text>}
+              trailing={
+                isResendingVerification ? (
+                  <ActivityIndicator size="small" color={theme.accent} />
+                ) : (
+                  <Text className="text-sm font-medium" style={{ color: theme.accent }}>
+                    Resend
+                  </Text>
+                )
+              }
+              onPress={handleResendVerification}
+              disabled={isResendingVerification}
+            />
+          )}
           <SegmentedRow
             leading={<Text className="text-foreground">Name</Text>}
             trailing={

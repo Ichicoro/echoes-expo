@@ -1,6 +1,7 @@
 import { BoardPickerHeader } from '@/components/BoardPickerHeader';
 import { DoughnutChart } from '@/components/ui/DoughnutChart';
 import { MoneyText } from '@/components/ui/MoneyText';
+import { PullRefreshIndicator } from '@/components/ui/PullRefreshIndicator';
 import { SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
@@ -12,9 +13,11 @@ import { useUserStore } from '@/store/user';
 import { Text, View } from '@/tw';
 import { userName, type BoardStats } from '@/types';
 import { Host, Icon } from '@expo/ui';
+import { CustomRefreshControl } from 'expo-custom-refresh';
 import { Stack, useRouter } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/build/react-navigation';
 import { useCallback, useEffect, useMemo } from 'react';
-import { RefreshControl, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SETTLED_THRESHOLD = 0.005;
@@ -102,6 +105,7 @@ export default function StatisticsScreen() {
   const theme = useTheme();
   const themeMode = useResolvedThemeMode();
   const headerStyle = useHeaderGlobalStyle();
+  const headerHeight = useHeaderHeight();
   const router = useRouter();
 
   const currentBoard = useBoardStore((s) => s.currentBoard);
@@ -171,25 +175,33 @@ export default function StatisticsScreen() {
             </Text>
           </View>
         ) : (
-          <ScrollView
-            contentInsetAdjustmentBehavior="automatic"
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom }}
-            refreshControl={
-              <RefreshControl refreshing={isLoading} onRefresh={handleRefresh} tintColor={theme.accentLight} />
-            }
-          >
-            <View className="items-center py-2">
-              <Text className="text-foreground-secondary text-lg">Total spent</Text>
-              <MoneyText amount={stats?.total ?? 0} size="xl" />
-            </View>
-
-            {stats && stats.balances.length > 0 && (
-              <BalancesSection balances={stats.balances} currentUserId={currentUserId} />
+          <CustomRefreshControl
+            refreshing={isLoading}
+            indicatorHeight={30}
+            indicatorBoxHeight={headerHeight}
+            triggerThreshold={20}
+            onRefresh={handleRefresh}
+            renderIndicator={(props) => (
+              <PullRefreshIndicator progress={props.progress} state={props.state} />
             )}
+          >
+            <ScrollView
+              contentInsetAdjustmentBehavior="automatic"
+              contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom }}
+            >
+              <View className="items-center py-2">
+                <Text className="text-foreground-secondary text-lg">Total spent</Text>
+                <MoneyText amount={stats?.total ?? 0} size="xl" />
+              </View>
 
-            <StatsSection title="By person" rows={byUserRows} />
-            <StatsSection title="By category" rows={byCategoryRows} />
-          </ScrollView>
+              {stats && stats.balances.length > 0 && (
+                <BalancesSection balances={stats.balances} currentUserId={currentUserId} />
+              )}
+
+              <StatsSection title="By person" rows={byUserRows} />
+              <StatsSection title="By category" rows={byCategoryRows} />
+            </ScrollView>
+          </CustomRefreshControl>
         )}
       </View>
     </View>
