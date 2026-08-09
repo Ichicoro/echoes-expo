@@ -26,6 +26,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # ubuntu-latest ships ~25 GB of preinstalled toolchains this build never
+      # touches, leaving only ~14 GB free. A release build needs more than that
+      # once the NDK (~5 GB), the Gradle distribution, and the per-ABI native
+      # object files land, and running out kills the runner hard - the job dies
+      # with no error and GitHub has no logs to serve.
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          android: false # the build installs its own SDK/NDK into this path
+          tool-cache: false # setup-node/setup-java read from here
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: false # keep swap; the native compiles lean on it
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
@@ -51,8 +66,33 @@ jobs:
           printf '%s' "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 -d > google-services.json
           printf '%s' "${{ secrets.PLAY_SERVICE_ACCOUNT_JSON_BASE64 }}" | base64 -d > expo-eas-503112-21434d2f2cb9.json
 
+      - name: Resources before build
+        run: |
+          echo "--- disk ---"; df -h /
+          echo "--- memory ---"; free -h
+
+      # Tee'd to a file and uploaded below so a failure is diagnosable. GitHub
+      # serves no logs at all when the runner is killed outright, which is how
+      # the earlier failures presented (empty log archive, "log not found").
       - name: Build and submit
-        run: bun run build-and-submit:android
+        run: |
+          set -o pipefail
+          bun run build-and-submit:android 2>&1 | tee /tmp/eas-build.log
+
+      - name: Resources after build
+        if: always()
+        run: |
+          echo "--- disk ---"; df -h /
+          echo "--- memory ---"; free -h
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eas-build-log
+          path: /tmp/eas-build.log
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Remove credential files
         if: always()
