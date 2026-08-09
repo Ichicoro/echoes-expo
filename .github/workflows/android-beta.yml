@@ -148,14 +148,45 @@ jobs:
 
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > /tmp/upload.jks
 
-          java -jar /tmp/bundletool.jar build-apks \
+          # Passwords go to bundletool via file: rather than pass:, for three
+          # reasons: pass: puts the secret in the process list; interpolating it
+          # into a double-quoted argument lets the shell eat a '$' or backtick;
+          # and a trailing newline pasted into the GitHub secret field silently
+          # becomes part of the password. Writing with printf '%s' and stripping
+          # trailing whitespace avoids all three.
+          printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n' > /tmp/ks.pass
+          printf '%s' "$KEY_PASSWORD" | tr -d '\r\n' > /tmp/key.pass
+          ALIAS="$(printf '%s' "$KEY_ALIAS" | tr -d '\r\n')"
+
+          # Preflight: separate "wrong store password" and "wrong alias" from
+          # "wrong key password", which otherwise all surface as one opaque
+          # UnrecoverableKeyException out of bundletool.
+          if ! keytool -list -keystore /tmp/upload.jks -storepass:file /tmp/ks.pass >/dev/null 2>&1; then
+            echo "::error::Keystore did not open. ANDROID_KEYSTORE_PASSWORD is wrong."
+            exit 1
+          fi
+          if ! keytool -list -keystore /tmp/upload.jks -storepass:file /tmp/ks.pass -alias "$ALIAS" >/dev/null 2>&1; then
+            echo "::error::Alias '$ALIAS' not in the keystore. Available aliases:"
+            keytool -list -keystore /tmp/upload.jks -storepass:file /tmp/ks.pass \
+              | grep -i "PrivateKeyEntry" || true
+            exit 1
+          fi
+          echo "Keystore opened and alias '$ALIAS' found."
+
+          if ! java -jar /tmp/bundletool.jar build-apks \
             --bundle=build-android.aab \
             --output=/tmp/app.apks \
             --mode=universal \
             --ks=/tmp/upload.jks \
-            --ks-pass="pass:${KEYSTORE_PASSWORD}" \
-            --ks-key-alias="${KEY_ALIAS}" \
-            --key-pass="pass:${KEY_PASSWORD}"
+            --ks-pass="file:/tmp/ks.pass" \
+            --ks-key-alias="$ALIAS" \
+            --key-pass="file:/tmp/key.pass"; then
+            echo "::error::bundletool failed after the keystore and alias both" \
+                 "validated, so ANDROID_KEY_PASSWORD is the wrong value. On" \
+                 "EAS-generated keystores the key password is frequently identical" \
+                 "to the keystore password - try setting it to the same value."
+            exit 1
+          fi
 
           unzip -p /tmp/app.apks universal.apk > "echoes-${GITHUB_REF_NAME}.apk"
           ls -lh "echoes-${GITHUB_REF_NAME}.apk"
