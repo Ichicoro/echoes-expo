@@ -18,7 +18,7 @@ interface BoardPickerState {
 //    instances at once and crashed the app (a native JSI assertion failure
 //    in Reanimated's worklets runtime, from two sets of gesture/animation
 //    worklets racing each other). <BoardPicker> is now rendered exactly
-//    once, in (tabs)/_layout.tsx, above the tab navigator.
+//    once, in (main)/_layout.tsx, above the navigator.
 export const useBoardPickerStore = create<BoardPickerState>((set) => ({
   visible: false,
   open: () => set({ visible: true }),

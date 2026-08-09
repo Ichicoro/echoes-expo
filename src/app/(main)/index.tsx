@@ -14,7 +14,8 @@ import { useUserStore } from '@/store/user';
 import { Pressable, Text, View } from '@/tw';
 import { userName, type Expense } from '@/types';
 import { Button, Host, Icon, Row, Text as UIText } from '@expo/ui';
-import { clip, dropShadow, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
+import { Button as ComposeButton, IconButton as ComposeIconButton } from '@expo/ui/jetpack-compose';
+import { clip, height as composeHeight, size as composeSize, dropShadow, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
 import { GlassEffectContainer } from '@expo/ui/swift-ui';
 import { buttonStyle, font, frame, glassEffect, padding } from '@expo/ui/swift-ui/modifiers';
 import { CustomRefreshControl } from 'expo-custom-refresh';
@@ -37,9 +38,163 @@ const GLASS_BUTTON_HEIGHT = 44;
 // Liquid Glass elements only blend with each other inside a GlassEffectContainer, and
 // the container's `spacing` is the blend radius — it has to exceed the gap between the
 // buttons for their glass to interact. No Compose equivalent, so Android renders bare.
-function GlassBar({ children }: { children: React.ReactNode }) {
+function GlassBar({ children, spacing = 10 }: { children: React.ReactNode; spacing?: number }) {
   if (Platform.OS !== 'ios') return <>{children}</>;
-  return <GlassEffectContainer spacing={10}>{children}</GlassEffectContainer>;
+  return <GlassEffectContainer spacing={spacing}>{children}</GlassEffectContainer>;
+}
+
+// One button for both platforms. Android can't go through the universal `Button`:
+// that renders a Material `filled` button, which takes its container color from the
+// Host's seedColor (a washed-out tonal green, not the accent) and adds its own 24dp
+// content padding on top of whatever we pass. The Compose button underneath exposes
+// `colors` and `contentPadding`, so it's the only way to land on the iOS colors and
+// metrics. `padding`/`frame` are SwiftUI-only and inert on Android, hence the split.
+function GlassBarButton({
+  icon,
+  iconSize,
+  iconStyle,
+  label,
+  tinted = false,
+  onPress,
+}: {
+  icon: React.ComponentProps<typeof Icon>['name'];
+  iconSize: number;
+  iconStyle?: { paddingTop?: number };
+  label: string;
+  tinted?: boolean;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+
+  const content = (
+    <Row
+      spacing={6}
+      alignment="center"
+      modifiers={
+        Platform.OS === 'ios'
+          ? [padding({ horizontal: 16 }), frame({ height: GLASS_BUTTON_HEIGHT })]
+          : []
+      }
+    >
+      <Icon
+        name={icon}
+        size={iconSize}
+        color={theme.text}
+        // Compose rejects negative padding outright (it throws, killing the
+        // process), so the optical nudge stays iOS-only.
+        style={Platform.OS === 'ios' ? iconStyle : undefined}
+      />
+      <UIText
+        textStyle={{
+          fontFamily: 'Space Grotesk',
+          fontWeight: 'bold',
+          fontSize: 18,
+          color: theme.text,
+        }}
+        modifiers={
+          Platform.OS === 'ios'
+            ? [font({ family: 'Space Grotesk', textStyle: 'body', weight: 'bold' })]
+            : []
+        }
+      >
+        {label}
+      </UIText>
+    </Row>
+  );
+
+  if (Platform.OS === 'android') {
+    return (
+      <ComposeButton
+        onClick={onPress}
+        colors={{
+          // iOS regular glass reads as a frosted capsule that's clearly lighter than
+          // the page; `backgroundElement` is only 6 points off `background` and all but
+          // disappears on dark, so the untinted variant borrows the selected surface.
+          containerColor: tinted ? theme.accent : theme.backgroundSelected,
+          contentColor: theme.text,
+        }}
+        contentPadding={{ start: 16, end: 16, top: 0, bottom: 0 }}
+        modifiers={[
+          composeHeight(GLASS_BUTTON_HEIGHT),
+          dropShadow(
+            { type: 'roundedCorner', radius: 100 },
+            { radius: 10, color: tinted ? theme.accent : theme.backgroundSelected }
+          ),
+          clip({ type: 'roundedCorner', radius: 100 }),
+        ]}
+      >
+        {content}
+      </ComposeButton>
+    );
+  }
+
+  return (
+    <Button
+      variant="outlined"
+      onPress={onPress}
+      modifiers={[
+        // `buttonStyle('glass')` paints its glass internally and so never
+        // blends with siblings — the container only sees `glassEffect`.
+        buttonStyle('plain'),
+        glassEffect({
+          glass: {
+            variant: 'regular',
+            interactive: true,
+            ...(tinted ? { tint: `${theme.accent}88` } : {}),
+          },
+          shape: 'capsule',
+        }),
+      ]}
+    >
+      {content}
+    </Button>
+  );
+}
+
+// Header controls sit in a shorter bar than the bottom one, so they get their own
+// metrics. UIKit's own bar-button spacing isn't adjustable, which is why these are
+// plain @expo/ui buttons inside a single Stack.Toolbar.View rather than three
+// Stack.Toolbar.Buttons — laying them out ourselves is the only way to tighten the gap.
+//
+// The glass lives on the enclosing Row, not on each button: three separate glass
+// capsules this close together get bridged by the metaball blend into a lumpy blob.
+// One capsule with bare icons inside is what the native toolbar renders anyway.
+const HEADER_BUTTON_SIZE = 32;
+const HEADER_BUTTON_SPACING = Platform.OS === 'ios' ? 18 : 18;
+
+function HeaderIconButton({ icon, onPress }: { icon: React.ComponentProps<typeof Icon>['name']; onPress: () => void }) {
+  const theme = useTheme();
+
+  // `frame` is a SwiftUI modifier, so on Android the button falls back to the
+  // Material text-button metrics — a ~58dp min width plus its own content
+  // padding, which the universal Button doesn't let us override. That's what
+  // spreads the icons out. IconButton has neither, so pinning it with `size`
+  // is what actually gets Android down to the iOS metrics.
+  if (Platform.OS === 'android') {
+    return (
+      <ComposeIconButton
+        onClick={onPress}
+        modifiers={[composeSize(HEADER_BUTTON_SIZE, HEADER_BUTTON_SIZE)]}
+      >
+        <Icon name={icon} size={24} color={theme.text} />
+      </ComposeIconButton>
+    );
+  }
+
+  return (
+    <Button
+      variant="text"
+      onPress={onPress}
+      modifiers={[buttonStyle('plain')]}
+    >
+      <Row
+        alignment="center"
+        modifiers={[frame({ width: HEADER_BUTTON_SIZE, height: HEADER_BUTTON_SIZE })]}
+      >
+        <Icon name={icon} size={17} color={theme.text} />
+      </Row>
+    </Button>
+  );
 }
 
 function SwipeActions({
@@ -258,25 +413,50 @@ export default function ExpensesScreen() {
     <View className="flex-1 bg-background">
       <Stack.Screen
         options={{
-          headerTitle: () => <BoardPickerHeader title="Expenses" />,
+          headerTitle: () => <BoardPickerHeader title="Echoes" />,
           ...headerStyle,
         }}
       />
 
-      {Platform.OS === 'android' && (
-        <Stack.Toolbar placement="left">
-          <Stack.Toolbar.Spacer width={48} />
-        </Stack.Toolbar>
-      )}
-
       <Stack.Toolbar placement='right'>
-        <Stack.Toolbar.Button
-          icon={Icon.select({
-            android: require("@/assets/dashboard_2_gear_rounded_fill.xml"),
-            ios: 'slider.horizontal.3'
-          })}
-          onPress={() => router.push('/board-settings')}
-        />
+        <Stack.Toolbar.View hidesSharedBackground>
+          <Host matchContents seedColor={Platform.OS === 'android' ? theme.accent : undefined}>
+            <Row
+              spacing={HEADER_BUTTON_SPACING}
+              alignment="center"
+              modifiers={
+                Platform.OS === 'ios'
+                  ? [
+                    padding({ horizontal: 6, vertical: 6 }),
+                    glassEffect({ glass: { variant: 'regular', interactive: true }, shape: 'capsule' }),
+                  ]
+                  : [paddingAll(6), clip({ type: 'roundedCorner', radius: 100 })]
+              }
+            >
+              <HeaderIconButton
+                icon={Icon.select({
+                  android: require("@/assets/bar_chart_rounded_fill.xml"),
+                  ios: 'chart.bar.fill'
+                })}
+                onPress={() => router.push('/(main)/(statistics)')}
+              />
+              <HeaderIconButton
+                icon={Icon.select({
+                  android: require("@/assets/dashboard_2_gear_rounded_fill.xml"),
+                  ios: 'rectangle.3.offgrid.fill'
+                })}
+                onPress={() => router.push('/board-settings')}
+              />
+              <HeaderIconButton
+                icon={Icon.select({
+                  android: require("@/assets/settings_rounded_fill.xml"),
+                  ios: 'gearshape.fill'
+                })}
+                onPress={() => router.push('/(main)/(settings)')}
+              />
+            </Row>
+          </Host>
+        </Stack.Toolbar.View>
       </Stack.Toolbar>
 
       {isLoading && expenses.length === 0 ? (
@@ -357,70 +537,36 @@ export default function ExpensesScreen() {
         />
         </CustomRefreshControl>
       )}
-      <View style={{ position: 'absolute', bottom: (Platform.OS === "ios" ? insets.bottom : 0) + 12, left: 0, right: 0, height: Platform.OS === "android" ? 52 : undefined, alignItems: 'center' }}>
-        <Host matchContents style={Platform.OS === "android" ? { alignSelf: 'center' } : undefined} seedColor={Platform.OS === "android" ? theme.accent : undefined}>
+      <View style={{ position: 'absolute', bottom: insets.bottom, left: 0, right: 0, height: Platform.OS === "android" ? 52 : undefined, alignItems: 'center' }}>
+        <Host matchContents style={Platform.OS === "android" ? { alignSelf: 'center' } : undefined} seedColor={Platform.OS === "android" ? theme.accentDark : undefined}>
           <GlassBar>
           <Row spacing={10}>
-            <Button
-              variant={Platform.OS === 'android' ? 'filled' : 'outlined'}
+            <GlassBarButton
+              label="Boards"
+              icon={Icon.select({
+                android: require("@/assets/dashboard_2_gear_rounded_fill.xml"),
+                ios: "square.stack.3d.up.fill"
+              })}
+              iconSize={14}
+              iconStyle={{ paddingTop: -2 }}
               onPress={() => {
                 // open board picker
                 openBoardPicker();
               }}
-              modifiers={
-                Platform.OS === 'ios'
-                  ? [
-                    // `buttonStyle('glass')` paints its glass internally and so never
-                    // blends with siblings — the container only sees `glassEffect`.
-                    buttonStyle('plain'),
-                    glassEffect({
-                      glass: { variant: 'regular', interactive: true },
-                      shape: 'capsule',
-                    }),
-                  ]
-                  : [
-                    dropShadow({ type: "roundedCorner", radius: 100 }),
-                    clip({ type: "roundedCorner", radius: 100 })
-                  ]
-              }
-            >
-              <Row spacing={6} alignment="center" modifiers={[padding({ horizontal: 16 }), frame({ height: GLASS_BUTTON_HEIGHT }), paddingAll(6)]}>
-                <Icon name={Icon.select({
-                  android: require("@expo/material-symbols/add.xml"),
-                  ios: "square.stack.3d.up.fill"
-                })} size={14} color={Platform.OS === 'ios' ? theme.text : theme.background} style={{ paddingTop: -2 }} />
-                <UIText textStyle={{ fontFamily: "Space Grotesk", fontWeight: "bold", fontSize: 18, color: Platform.OS === 'ios' ? theme.text : theme.background }} modifiers={Platform.OS === 'ios' ? [font({ family: "Space Grotesk", textStyle: "body", weight: "bold" })] : []}>Boards</UIText>
-              </Row>
-            </Button>
+            />
 
-            <Button
-              variant={Platform.OS === 'android' ? 'filled' : 'outlined'}
+            <GlassBarButton
+              label="Add expense"
+              tinted
+              icon={Icon.select({
+                android: require("@expo/material-symbols/add.xml"),
+                ios: "plus"
+              })}
+              iconSize={17}
               onPress={() => {
                 router.push('/add-expense' as never);
               }}
-              modifiers={
-                Platform.OS === 'ios'
-                  ? [
-                    buttonStyle('plain'),
-                    glassEffect({
-                      glass: { variant: 'regular', interactive: true, tint: `${theme.accent}88` },
-                      shape: 'capsule',
-                    }),
-                  ]
-                  : [
-                    dropShadow({ type: "roundedCorner", radius: 100 }, { radius: 10, color: theme.accentLight }),
-                    clip({ type: "roundedCorner", radius: 100 })
-                  ]
-              }
-            >
-              <Row spacing={6} alignment="center" modifiers={[padding({ horizontal: 16 }), frame({ height: GLASS_BUTTON_HEIGHT }), paddingAll(6)]}>
-                <Icon name={Icon.select({
-                  android: require("@expo/material-symbols/add.xml"),
-                  ios: "plus"
-                })} size={17} color={Platform.OS === 'ios' ? theme.text : theme.background} />
-                <UIText textStyle={{ fontFamily: "Space Grotesk", fontWeight: "bold", fontSize: 18, color: Platform.OS === 'ios' ? theme.text : theme.background }} modifiers={Platform.OS === 'ios' ? [font({ family: "Space Grotesk", textStyle: "body", weight: "bold" })] : []}>Add expense</UIText>
-              </Row>
-            </Button>
+            />
             </Row>
           </GlassBar>
         </Host>

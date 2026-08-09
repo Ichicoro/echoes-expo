@@ -88,8 +88,20 @@ export default function SettingsScreen() {
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <View className="flex-1 bg-background">
       <Stack.Screen options={{ title: 'Settings', ...headerStyle }} />
+      {/* Presented as a fullScreenModal, which has no swipe-to-dismiss — the
+          close button is the only way out. */}
+      <Stack.Toolbar placement='left'>
+        <Stack.Toolbar.Button
+          icon={Icon.select({
+            android: require("@/assets/arrow_back_rounded_fill.xml"),
+            ios: 'xmark'
+          })}
+          accessibilityLabel="Close"
+          onPress={() => router.back()}
+        />
+      </Stack.Toolbar>
       <ScrollView
         className="flex-1 bg-background"
         contentInsetAdjustmentBehavior="automatic"

@@ -1,7 +1,5 @@
-import { BoardPickerHeader } from '@/components/BoardPickerHeader';
 import { DoughnutChart } from '@/components/ui/DoughnutChart';
 import { MoneyText } from '@/components/ui/MoneyText';
-import { PullRefreshIndicator } from '@/components/ui/PullRefreshIndicator';
 import { SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
@@ -13,11 +11,10 @@ import { useUserStore } from '@/store/user';
 import { Text, View } from '@/tw';
 import { userName, type BoardStats } from '@/types';
 import { Host, Icon } from '@expo/ui';
-import { CustomRefreshControl } from 'expo-custom-refresh';
 import { Stack, useRouter } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/build/react-navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { Platform, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SETTLED_THRESHOLD = 0.005;
@@ -158,20 +155,32 @@ export default function StatisticsScreen() {
   const isEmpty = stats !== null && stats.total === 0;
 
   return (
-    <View style={{ flex: 1 }}>
+    // Needs its own background: the header is transparent on iOS and the tab
+    // navigator that used to paint behind it is gone.
+    <View className="flex-1 bg-background">
       <Stack.Screen
         options={{
-          headerTitle: () => <BoardPickerHeader title="Statistics" />,
+          headerTitle: "Statistics",
           ...headerStyle,
+          // RNS only calls configureWithTransparentBackground when the header's
+          // backgroundColor has alpha 0 — otherwise the bar is opaque (black in
+          // dark mode). Relying on headerTransparent alone isn't enough here.
+          // headerStyle is spread first so Android keeps its opaque header.
+          ...(Platform.OS === 'ios'
+            ? { headerTransparent: true, headerStyle: { backgroundColor: 'transparent' } }
+            : null),
         }}
       />
-      <Stack.Toolbar placement='right'>
+      {/* Presented as a fullScreenModal, which has no swipe-to-dismiss — the
+          close button is the only way out. */}
+      <Stack.Toolbar placement='left'>
         <Stack.Toolbar.Button
           icon={Icon.select({
-            android: require("@/assets/dashboard_2_gear_rounded_fill.xml"),
-            ios: 'slider.horizontal.3'
+            android: require("@/assets/arrow_back_rounded_fill.xml"),
+            ios: 'xmark'
           })}
-          onPress={() => router.push('/board-settings')}
+          accessibilityLabel="Close"
+          onPress={() => router.back()}
         />
       </Stack.Toolbar>
       <View className="flex-1 bg-background">
@@ -192,33 +201,22 @@ export default function StatisticsScreen() {
             </Text>
           </View>
         ) : (
-          <CustomRefreshControl
-            refreshing={isLoading}
-            indicatorHeight={30}
-            indicatorBoxHeight={headerHeight}
-            triggerThreshold={50}
-            onRefresh={handleRefresh}
-            renderIndicator={(props) => (
-              <PullRefreshIndicator progress={props.progress} state={props.state} />
-            )}
+          <ScrollView
+            contentInsetAdjustmentBehavior="automatic"
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom }}
           >
-            <ScrollView
-              contentInsetAdjustmentBehavior="automatic"
-              contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom }}
-            >
-              <View className="items-center py-2">
-                <Text className="text-foreground-secondary text-lg">Total spent</Text>
-                <MoneyText amount={stats?.total ?? 0} size="xl" />
-              </View>
+            <View className="items-center py-2">
+              <Text className="text-foreground-secondary text-lg">Total spent</Text>
+              <MoneyText amount={stats?.total ?? 0} size="xl" />
+            </View>
 
-              {stats && stats.balances.length > 0 && (
-                <BalancesSection balances={stats.balances} currentUserId={currentUserId} />
-              )}
+            {stats && stats.balances.length > 0 && (
+              <BalancesSection balances={stats.balances} currentUserId={currentUserId} />
+            )}
 
-              <StatsSection title="By person" rows={byUserRows} />
-              <StatsSection title="By category" rows={byCategoryRows} />
-            </ScrollView>
-          </CustomRefreshControl>
+            <StatsSection title="By person" rows={byUserRows} />
+            <StatsSection title="By category" rows={byCategoryRows} />
+          </ScrollView>
         )}
       </View>
     </View>

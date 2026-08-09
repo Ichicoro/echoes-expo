@@ -314,7 +314,7 @@ export default function BoardSettingsScreen() {
       />
       {Platform.OS === 'ios' && (
         <Stack.Toolbar placement='left'>
-          <Stack.Toolbar.Button icon={"xmark"} />
+          <Stack.Toolbar.Button icon={"xmark"} accessibilityLabel="Close" onPress={() => router.back()} />
         </Stack.Toolbar>
       )}
       {SHOW_SHARE_BUTTON_HEADER && (

@@ -13,7 +13,7 @@ export default function AcknowledgementsScreen() {
   const theme = useTheme();
 
   return (
-    <View style={{ flex: 1 }}>
+    <View className="flex-1 bg-background">
       <Stack.Screen
         options={{
           headerShown: true,

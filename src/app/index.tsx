@@ -15,5 +15,5 @@ export default function Index() {
     );
   }
 
-  return <Redirect href={token ? '/(tabs)/(expenses)' : '/login'} />;
+  return <Redirect href={token ? '/(main)' : '/login'} />;
 }

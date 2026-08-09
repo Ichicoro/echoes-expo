@@ -14,7 +14,7 @@ export default function AcknowledgementDetailScreen() {
   const item = list.find((entry) => entry.name === name);
 
   return (
-    <View style={{ flex: 1 }}>
+    <View className="flex-1 bg-background">
       <Stack.Screen
         options={{
           headerShown: true,

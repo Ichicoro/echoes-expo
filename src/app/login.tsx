@@ -184,7 +184,7 @@ export default function LoginScreen() {
       } else {
         await login(username.trim(), password, baseUrl.trim() || undefined);
       }
-      router.replace('/(tabs)/(expenses)' as never);
+      router.replace('/(main)' as never);
     } catch (err) {
       setError(parseDjangoError(err));
     } finally {

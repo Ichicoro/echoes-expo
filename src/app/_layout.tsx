@@ -116,7 +116,7 @@ function RootLayout() {
             } }}>
               <Stack.Screen name="index" options={{ animation: 'none' }} />
               <Stack.Screen name="login" options={{ animation: 'none' }} />
-              <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
+              <Stack.Screen name="(main)" options={{ animation: 'none' }} />
               <Stack.Screen
                 name="add-expense"
                 options={{

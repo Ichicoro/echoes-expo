@@ -1,4 +1,4 @@
 import { Redirect } from 'expo-router';
 export default function AppIndex() {
-  return <Redirect href="/(tabs)/(expenses)" />;
+  return <Redirect href="/(main)" />;
 }

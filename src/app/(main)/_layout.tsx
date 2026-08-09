@@ -1,25 +1,20 @@
 import { BoardPicker } from '@/components/BoardPicker';
 import { NoBoardsScreen } from '@/components/NoBoardsScreen';
-import { useTheme } from '@/hooks/use-theme';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
 import { useBoardPickerStore } from '@/store/boardPicker';
 import { Pressable, Text, View } from '@/tw';
-import { Redirect } from 'expo-router';
-import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import { Redirect, Stack } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Platform } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
-const HIDE_TAB_BAR_LABELS_IOS = false
-
-export default function TabsLayout() {
+export default function MainLayout() {
   const token = useAuthStore((s) => s.token);
   const initialized = useAuthStore((s) => s.initialized);
   const logout = useAuthStore((s) => s.logout);
   const boards = useBoardStore((s) => s.boards);
   const boardsError = useBoardStore((s) => s.boardsError);
   const fetchData = useBoardStore((s) => s.fetchData);
-  const theme = useTheme();
   const boardPickerVisible = useBoardPickerStore((s) => s.visible);
   const closeBoardPicker = useBoardPickerStore((s) => s.close);
 
@@ -51,7 +46,7 @@ export default function TabsLayout() {
     return (
       <View className="flex-1 items-center justify-center bg-background px-6 gap-3">
         <Text className="text-foreground text-center mb-4">
-          Couldn't load your boards. {boardsError}
+          Couldn&apos;t load your boards. {boardsError}
         </Text>
         <Pressable
           onPress={() => {
@@ -80,33 +75,29 @@ export default function TabsLayout() {
 
   return (
     <>
-    <NativeTabs
-      tintColor={theme.accent}
-      backgroundColor={theme.background}
-      labelStyle={{ fontFamily: "Space Grotesk", fontWeight: "600" }}
-      indicatorColor={`${theme.accent}33`}
-      rippleColor={`${theme.accent}22`}
-      unstable_nativeProps={{
-        ios: {
-          tabBarTintColor: "red",
-        },
-      }}
-    >
-      <NativeTabs.Trigger name="(expenses)">
-        <NativeTabs.Trigger.Icon src={require("@/assets/echoes/echoes.png")} renderingMode="template" />
-        <NativeTabs.Trigger.Label hidden={Platform.OS === "ios" && HIDE_TAB_BAR_LABELS_IOS}>Expenses</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="(statistics)">
-        <NativeTabs.Trigger.Icon sf="chart.bar.fill" md="bar_chart" />
-        <NativeTabs.Trigger.Label hidden={Platform.OS === "ios" && HIDE_TAB_BAR_LABELS_IOS}>Statistics</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="(settings)">
-        <NativeTabs.Trigger.Icon sf="gearshape.fill" md="settings" />
-        <NativeTabs.Trigger.Label hidden={Platform.OS === "ios" && HIDE_TAB_BAR_LABELS_IOS}>Settings</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-    </NativeTabs>
+      <Stack
+        screenOptions={{
+          headerTransparent: true,
+          headerShadowVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
+        }}
+      >
+        {/* Expenses is the app — everything else covers it. */}
+        <Stack.Screen name="index" />
+        {/* Groups, not screens: each keeps its own nested Stack so pushes
+            (settings → acknowledgements → detail) stay inside the modal.
+            headerShown is off here because that inner Stack draws the header. */}
+        <Stack.Screen
+          name="(statistics)"
+          options={{ presentation: 'modal', headerShown: false }}
+        />
+        <Stack.Screen
+          name="(settings)"
+          options={{ presentation: 'modal', headerShown: false }}
+        />
+      </Stack>
 
-    <BoardPicker visible={boardPickerVisible} onClose={closeBoardPicker} />
+      <BoardPicker visible={boardPickerVisible} onClose={closeBoardPicker} />
     </>
   );
 }
