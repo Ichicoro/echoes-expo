@@ -79,5 +79,12 @@ await run([
   "--non-interactive",
 ]);
 
-await unlink(aabPath);
-console.log(`Submitted and removed ${aabPath}`);
+// CI converts the .aab into a sideloadable universal .apk after this script
+// exits, so it sets KEEP_AAB=1 to hold onto the artifact. Locally there is
+// nothing downstream of the submit, so the default is still to clean up.
+if (process.env.KEEP_AAB === "1") {
+  console.log(`Submitted; kept ${aabPath}`);
+} else {
+  await unlink(aabPath);
+  console.log(`Submitted and removed ${aabPath}`);
+}

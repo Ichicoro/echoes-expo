@@ -19,6 +19,8 @@ jobs:
   build-and-submit:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: write # attach the sideload APK to the tag's Release
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -89,6 +91,8 @@ jobs:
       # serves no logs at all when the runner is killed outright, which is how
       # the earlier failures presented (empty log archive, "log not found").
       - name: Build and submit
+        env:
+          KEEP_AAB: "1" # the APK conversion below needs the bundle
         run: |
           set -o pipefail
           bun run build-and-submit:android 2>&1 | tee /tmp/eas-build.log
@@ -108,6 +112,65 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # Converts the bundle that was just submitted into a single universal APK
+      # for sideloading, rather than running a second Gradle build - the runner
+      # has neither the RAM nor the time budget for that, and this guarantees
+      # the APK is bit-for-bit the same code that went to Play.
+      #
+      # bundletool has to sign the APK itself (a bundle's signature does not
+      # carry over), using the same upload keystore EAS signs the AAB with.
+      # Note that Play re-signs store installs via Play App Signing, so this
+      # APK's signature differs from a Play-installed build: users cannot
+      # upgrade between the two without uninstalling first.
+      - name: Convert bundle to universal APK
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not set. Export the keystore" \
+                 "from EAS (eas credentials -> Android -> download) and add it," \
+                 "base64-encoded, along with the password/alias secrets."
+            exit 1
+          fi
+
+          # Pin BUNDLETOOL_VERSION to freeze this; unset resolves the latest release.
+          BT_VERSION="${BUNDLETOOL_VERSION:-$(gh api repos/google/bundletool/releases/latest --jq .tag_name)}"
+          echo "Using bundletool $BT_VERSION"
+          curl -fsSL -o /tmp/bundletool.jar \
+            "https://github.com/google/bundletool/releases/download/${BT_VERSION}/bundletool-all-${BT_VERSION}.jar"
+
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > /tmp/upload.jks
+
+          java -jar /tmp/bundletool.jar build-apks \
+            --bundle=build-android.aab \
+            --output=/tmp/app.apks \
+            --mode=universal \
+            --ks=/tmp/upload.jks \
+            --ks-pass="pass:${KEYSTORE_PASSWORD}" \
+            --ks-key-alias="${KEY_ALIAS}" \
+            --key-pass="pass:${KEY_PASSWORD}"
+
+          unzip -p /tmp/app.apks universal.apk > "echoes-${GITHUB_REF_NAME}.apk"
+          ls -lh "echoes-${GITHUB_REF_NAME}.apk"
+
+      - name: Attach APK to Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Create the Release if the tag does not already have one, then attach.
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "Sideload build. Not upgradable in place from a Play Store install."
+          gh release upload "$GITHUB_REF_NAME" "echoes-${GITHUB_REF_NAME}.apk" --clobber
+
       - name: Remove credential files
         if: always()
-        run: rm -f google-services.json expo-eas-503112-21434d2f2cb9.json
+        run: rm -f google-services.json expo-eas-503112-21434d2f2cb9.json /tmp/upload.jks build-android.aab
