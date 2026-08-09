@@ -23,9 +23,17 @@ Notifications.setNotificationHandler({
 // Settings toggle should pass `allowPrompt: true`, since each OS only lets
 // you ask once before it's permanently "denied" until the user goes into
 // device settings themselves.
-export async function registerForPushNotifications({ allowPrompt = true } = {}) {
+export type PushRegistrationResult =
+  | 'registered'
+  | 'not-a-device'
+  | 'permission-denied'
+  | 'error';
+
+export async function registerForPushNotifications({
+  allowPrompt = true,
+} = {}): Promise<PushRegistrationResult> {
   try {
-    if (!Device.isDevice) return;
+    if (!Device.isDevice) return 'not-a-device';
 
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {
@@ -39,12 +47,14 @@ export async function registerForPushNotifications({ allowPrompt = true } = {}) 
     if (status !== 'granted' && allowPrompt) {
       ({ status } = await Notifications.requestPermissionsAsync());
     }
-    if (status !== 'granted') return;
+    if (status !== 'granted') return 'permission-denied';
 
     const projectId = Constants.expoConfig?.extra?.eas?.projectId;
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
     await api.pushTokens.register(token);
+    return 'registered';
   } catch (err) {
     console.warn('[push-notifications] registration failed', err);
+    return 'error';
   }
 }

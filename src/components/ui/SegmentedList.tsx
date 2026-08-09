@@ -101,7 +101,7 @@ export function SegmentedRow({
     </View>
   );
 
-  if (onPress || onLongPress) {
+  if ((onPress || onLongPress) && !disabled) {
     return (
       <Pressable
         onPress={disabled ? undefined : onPress}

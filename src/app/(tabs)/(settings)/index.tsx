@@ -5,6 +5,7 @@ import { UserAvatar } from '@/components/ui/UserAvatar';
 import { Colors } from '@/constants/theme';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
+import { haptics } from '@/lib/haptics';
 import { registerForPushNotifications } from '@/lib/push-notifications';
 import { useAuthStore } from '@/store/auth';
 import { useSettingsStore } from '@/store/settings';
@@ -18,7 +19,8 @@ import Constants from "expo-constants";
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
-import { Image, Platform, Pressable, Switch } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Alert, Image, Platform, Pressable, Switch } from 'react-native';
 import { SvgFromUri } from 'react-native-svg';
 
 type ThemeMode = 'system' | 'light' | 'dark';
@@ -50,8 +52,36 @@ export default function SettingsScreen() {
   const resolvedScheme = useResolvedThemeMode();
   // const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
+  const [registeringDevice, setRegisteringDevice] = useState(false);
 
   const iconColor = `${theme.text}${parseInt("24", 16)}`;
+
+  async function handleRegisterThisDevice() {
+    if (registeringDevice) return;
+    setRegisteringDevice(true);
+    try {
+      const result = await registerForPushNotifications({ allowPrompt: true });
+      if (result === 'registered') {
+        haptics.success();
+        Alert.alert(
+          'Device Registered',
+          'This device will now receive push notifications for your account.',
+        );
+      } else {
+        haptics.error();
+        Alert.alert(
+          'Could Not Register',
+          result === 'permission-denied'
+            ? 'Notification permissions are turned off for Echoes. Enable them in your device settings and try again.'
+            : result === 'not-a-device'
+              ? 'Push notifications only work on a physical device.'
+              : 'Something went wrong. Please try again.',
+        );
+      }
+    } finally {
+      setRegisteringDevice(false);
+    }
+  }
 
   function handlePrivacyPolicy() {
     openBrowserAsync(`${baseUrl.replace(/\/+$/, '')}/privacy`);
@@ -144,6 +174,25 @@ export default function SettingsScreen() {
                 thumbColor={Platform.OS === 'android' ? (currentUser?.push_notifications_enabled ? theme.accentLight : theme.backgroundElement) : undefined}
               />
             }
+          />
+          <SegmentedRow
+            leading={
+              <View className="flex-1 pr-3">
+                <Text className="text-foreground">Use This Device for Notifications</Text>
+                <Text className="text-foreground-secondary text-xs mt-0.5">
+                  Re-registers this device and moves its push token to your account.
+                </Text>
+              </View>
+            }
+            trailing={
+              registeringDevice ? (
+                <ActivityIndicator color={theme.textSecondary} />
+              ) : (
+                <Chevron />
+              )
+            }
+            disabled={registeringDevice || !(currentUser?.push_notifications_enabled ?? true)}
+            onPress={handleRegisterThisDevice}
           />
         </SegmentedList>
 
