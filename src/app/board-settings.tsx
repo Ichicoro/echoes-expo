@@ -410,7 +410,7 @@ export default function BoardSettingsScreen() {
             </SegmentedList>
 
             <SectionTitle>Expense Categories</SectionTitle>
-            <SegmentedList className="mb-3">
+            <SegmentedList>
               {currentBoard.expense_categories.filter(x => x.board !== null).map((category) => (
                 <ExpenseCategoryRow
                   enabled={!category.in_use}
@@ -428,6 +428,8 @@ export default function BoardSettingsScreen() {
                 <Text className="font-medium" style={{ color: theme.accent }}>Add Category</Text>
               </SegmentedRow>
             </SegmentedList>
+
+            <SectionTitle>Danger Zone</SectionTitle>
 
             {currentBoard.users.length > 1 && (
               <SegmentedList className="mb-3">

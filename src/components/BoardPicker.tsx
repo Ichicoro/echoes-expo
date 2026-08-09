@@ -18,10 +18,10 @@ export function BoardPicker({ visible, onClose }: BoardPickerProps) {
   const theme = useTheme();
 
   return (
-    <BottomSheet index={visible ? 0 : -1} onClose={onClose} enablePanDownToClose backgroundStyle={{ backgroundColor: Platform.select({ ios: `${theme.background}11`, android: theme.background  }) }} handleComponent={null}>
+    <BottomSheet index={visible ? 0 : -1} onClose={onClose} enablePanDownToClose backgroundStyle={{ backgroundColor: theme.background }} handleComponent={null}>
       <BottomSheetView>
       <ScrollView
-        className={Platform.select({ ios: 'px-4 pt-3', default: 'px-4 pb-10' })}
+        className={Platform.select({ ios: 'px-4 pt-4', default: 'px-4 pb-10' })}
         showsVerticalScrollIndicator={false}
       >
         {/* <SectionTitle first>Select board</SectionTitle> */}
