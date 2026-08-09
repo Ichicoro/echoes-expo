@@ -26,11 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # ubuntu-latest ships ~25 GB of preinstalled toolchains this build never
-      # touches, leaving only ~14 GB free. A release build needs more than that
-      # once the NDK (~5 GB), the Gradle distribution, and the per-ABI native
-      # object files land, and running out kills the runner hard - the job dies
-      # with no error and GitHub has no logs to serve.
+      # Disk is not the constraint here (measured: 28 GB free, build needs well
+      # under that), so this only clears the two big fast wins and skips
+      # large-packages, which takes minutes to little effect.
       - name: Free disk space
         uses: jlumbroso/free-disk-space@main
         with:
@@ -38,8 +36,24 @@ jobs:
           tool-cache: false # setup-node/setup-java read from here
           dotnet: true
           haskell: true
-          large-packages: true
-          swap-storage: false # keep swap; the native compiles lean on it
+          large-packages: false
+          swap-storage: false # swap is enlarged below, not removed
+
+      # RAM is the constraint: 7.8 GiB total, against a Gradle daemon plus R8
+      # dexing plus Metro. The runner ships 3 GiB of swap and never touches it.
+      # Enlarging it gives the kernel somewhere to page under peak pressure
+      # instead of OOM-killing the Gradle daemon mid-task.
+      - name: Enlarge swap
+        run: |
+          sudo swapoff -a
+          sudo rm -f /mnt/swapfile /swapfile
+          sudo fallocate -l 12G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          # Prefer swapping over killing; the default 60 is tuned for desktops.
+          sudo sysctl vm.swappiness=80
+          free -h
 
       - uses: oven-sh/setup-bun@v2
         with:
