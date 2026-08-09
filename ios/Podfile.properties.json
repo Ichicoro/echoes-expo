@@ -1,7 +1,10 @@
 {
   "expo.jsEngine": "hermes",
-  "ios.deploymentTarget": "26.0",
   "EX_DEV_CLIENT_NETWORK_INSPECTOR": "true",
   "expo.inlineModules.watchedDirectories": "[]",
-  "expo.inlineModules.xcodeProjectTargets": "{\"mainTarget\":\"EchoesDEV\",\"targets\":[]}"
+  "expo.inlineModules.xcodeProjectTargets": "{\"mainTarget\":\"EchoesDEV\",\"targets\":[]}",
+  "ios.deploymentTarget": "26.0",
+  "ios.forceStaticLinking": "[]",
+  "apple.privacyManifestAggregationEnabled": "true",
+  "EXPO_USE_PRECOMPILED_MODULES": "true"
 }
