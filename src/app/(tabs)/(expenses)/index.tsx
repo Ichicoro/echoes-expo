@@ -9,12 +9,14 @@ import { parseDjangoError } from '@/lib/api';
 import { formatExpenseDate } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
+import { useBoardPickerStore } from '@/store/boardPicker';
 import { useUserStore } from '@/store/user';
 import { Pressable, Text, View } from '@/tw';
 import { userName, type Expense } from '@/types';
 import { Button, Host, Icon, Row, Text as UIText } from '@expo/ui';
 import { clip, dropShadow, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
-import { buttonStyle, controlSize, font, padding, tint } from '@expo/ui/swift-ui/modifiers';
+import { GlassEffectContainer } from '@expo/ui/swift-ui';
+import { buttonStyle, font, frame, glassEffect, padding } from '@expo/ui/swift-ui/modifiers';
 import { CustomRefreshControl } from 'expo-custom-refresh';
 import { router, Stack } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/build/react-navigation';
@@ -26,6 +28,19 @@ import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reani
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SWIPE_ACTION_WIDTH = 70;
+
+// `buttonStyle('plain')` contributes no padding of its own, unlike the glass button
+// styles, so the height has to be pinned explicitly. 44 is the standard height a
+// regular-size control resolves to — tweak here to resize both buttons together.
+const GLASS_BUTTON_HEIGHT = 44;
+
+// Liquid Glass elements only blend with each other inside a GlassEffectContainer, and
+// the container's `spacing` is the blend radius — it has to exceed the gap between the
+// buttons for their glass to interact. No Compose equivalent, so Android renders bare.
+function GlassBar({ children }: { children: React.ReactNode }) {
+  if (Platform.OS !== 'ios') return <>{children}</>;
+  return <GlassEffectContainer spacing={10}>{children}</GlassEffectContainer>;
+}
 
 function SwipeActions({
   translation,
@@ -206,6 +221,7 @@ export default function ExpensesScreen() {
   const deleteExpense = useBoardStore((s) => s.deleteExpense);
   const fetchCurrentUser = useUserStore((s) => s.fetchCurrentUser);
   const openSwipeableRef = useRef<SwipeableMethods | null>(null);
+  const openBoardPicker = useBoardPickerStore((s) => s.open);
 
   const sections = useMemo(() => groupExpensesByDay(expenses), [expenses]);
 
@@ -343,32 +359,70 @@ export default function ExpensesScreen() {
       )}
       <View style={{ position: 'absolute', bottom: (Platform.OS === "ios" ? insets.bottom : 0) + 12, left: 0, right: 0, height: Platform.OS === "android" ? 52 : undefined, alignItems: 'center' }}>
         <Host matchContents style={Platform.OS === "android" ? { alignSelf: 'center' } : undefined} seedColor={Platform.OS === "android" ? theme.accent : undefined}>
-          <Button
-            variant={Platform.OS === 'android' ? 'filled' : 'outlined'}
-            onPress={() => {
-              router.push('/add-expense' as never);
-            }}
-            modifiers={
-              Platform.OS === 'ios'
-                ? [
-                  tint(`${theme.accent}88`),
-                  buttonStyle('glassProminent'),
-                  controlSize('regular'),
-                ]
-                : [
-                    dropShadow({type: "roundedCorner", radius: 100 }, { radius: 10, color: theme.accentLight }),
-                    clip({type: "roundedCorner", radius: 100 })
-                ]
-            }
-          >
-            <Row spacing={6} alignment="center" modifiers={[padding({ all: 6 }), paddingAll(6)]}>
-              <Icon name={Icon.select({
-                android: require("@expo/material-symbols/add.xml"),
-                ios: "plus"
-              })} size={17} color={Platform.OS === 'ios' ? theme.text : theme.background} />
+          <GlassBar>
+          <Row spacing={10}>
+            <Button
+              variant={Platform.OS === 'android' ? 'filled' : 'outlined'}
+              onPress={() => {
+                // open board picker
+                openBoardPicker();
+              }}
+              modifiers={
+                Platform.OS === 'ios'
+                  ? [
+                    // `buttonStyle('glass')` paints its glass internally and so never
+                    // blends with siblings — the container only sees `glassEffect`.
+                    buttonStyle('plain'),
+                    glassEffect({
+                      glass: { variant: 'regular', interactive: true },
+                      shape: 'capsule',
+                    }),
+                  ]
+                  : [
+                    dropShadow({ type: "roundedCorner", radius: 100 }),
+                    clip({ type: "roundedCorner", radius: 100 })
+                  ]
+              }
+            >
+              <Row spacing={6} alignment="center" modifiers={[padding({ horizontal: 16 }), frame({ height: GLASS_BUTTON_HEIGHT }), paddingAll(6)]}>
+                <Icon name={Icon.select({
+                  android: require("@expo/material-symbols/add.xml"),
+                  ios: "square.stack.3d.up.fill"
+                })} size={14} color={Platform.OS === 'ios' ? theme.text : theme.background} style={{ paddingTop: -2 }} />
+                <UIText textStyle={{ fontFamily: "Space Grotesk", fontWeight: "bold", fontSize: 18, color: Platform.OS === 'ios' ? theme.text : theme.background }} modifiers={Platform.OS === 'ios' ? [font({ family: "Space Grotesk", textStyle: "body", weight: "bold" })] : []}>Boards</UIText>
+              </Row>
+            </Button>
+
+            <Button
+              variant={Platform.OS === 'android' ? 'filled' : 'outlined'}
+              onPress={() => {
+                router.push('/add-expense' as never);
+              }}
+              modifiers={
+                Platform.OS === 'ios'
+                  ? [
+                    buttonStyle('plain'),
+                    glassEffect({
+                      glass: { variant: 'regular', interactive: true, tint: `${theme.accent}88` },
+                      shape: 'capsule',
+                    }),
+                  ]
+                  : [
+                    dropShadow({ type: "roundedCorner", radius: 100 }, { radius: 10, color: theme.accentLight }),
+                    clip({ type: "roundedCorner", radius: 100 })
+                  ]
+              }
+            >
+              <Row spacing={6} alignment="center" modifiers={[padding({ horizontal: 16 }), frame({ height: GLASS_BUTTON_HEIGHT }), paddingAll(6)]}>
+                <Icon name={Icon.select({
+                  android: require("@expo/material-symbols/add.xml"),
+                  ios: "plus"
+                })} size={17} color={Platform.OS === 'ios' ? theme.text : theme.background} />
                 <UIText textStyle={{ fontFamily: "Space Grotesk", fontWeight: "bold", fontSize: 18, color: Platform.OS === 'ios' ? theme.text : theme.background }} modifiers={Platform.OS === 'ios' ? [font({ family: "Space Grotesk", textStyle: "body", weight: "bold" })] : []}>Add expense</UIText>
+              </Row>
+            </Button>
             </Row>
-          </Button>
+          </GlassBar>
         </Host>
       </View>
     </View>
