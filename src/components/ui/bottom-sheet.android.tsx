@@ -91,6 +91,10 @@ export default function BottomSheet({
   // (read at the moment the callback actually fires) avoids trusting a stale
   // closure over `isOpen`.
   const isOpenRef = useRef(isOpen);
+  // Writing the ref during render is the point: the value has to be current at
+  // the moment the queued callback fires, which an effect-deferred write can't
+  // guarantee. See the comment above for the reopen bug this prevents.
+  // eslint-disable-next-line react-hooks/refs
   isOpenRef.current = isOpen;
   const setMountedIfStillClosed = useCallback(() => {
     if (!isOpenRef.current) setMounted(false);
@@ -114,6 +118,10 @@ export default function BottomSheet({
   // exhibit that; the one-frame delay before the sheet appears is not visible.
   useEffect(() => {
     if (isOpen) {
+      // Intentional: mounting from the effect is what fixed the spurious-unmount
+      // bug described above. The rule's suggested alternative (mount during
+      // render) is the exact pattern this replaced.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setMounted(true);
       translateY.value = withTiming(0, { duration: OPEN_DURATION, easing: Easing.out(Easing.cubic) });
       backdropOpacity.value = withTiming(1, { duration: OPEN_DURATION });
@@ -147,9 +155,13 @@ export default function BottomSheet({
     return () => subscription.remove();
   }, [mounted, requestClose]);
 
+  // Both handlers below write `translateY` on the UI thread, which is how
+  // Reanimated shared values are meant to be driven — see the file header for
+  // why the React Compiler mutation rules can't model that.
   const panGesture = Gesture.Pan()
     .enabled(enablePanDownToClose)
     .onUpdate((e) => {
+      // eslint-disable-next-line react-hooks/immutability
       if (e.translationY > 0) translateY.value = e.translationY;
     })
     .onEnd((e) => {
@@ -158,6 +170,7 @@ export default function BottomSheet({
       if (shouldClose) {
         if (onClose) runOnJS(onClose)();
       } else {
+        // eslint-disable-next-line react-hooks/immutability
         translateY.value = withTiming(0, { duration: SNAP_BACK_DURATION });
       }
     });

@@ -7,11 +7,9 @@ import { router, useNavigation } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect } from 'react';
 import { BackHandler } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function CrashReportingConsentScreen() {
   const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
   const theme = useTheme();
   const answerCrashReportingPrompt = useSettingsStore((s) => s.answerCrashReportingPrompt);

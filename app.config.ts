@@ -1,7 +1,5 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const withAndroidIconBadge = require('./plugins/with-android-icon-badge');
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const withAndroidGradleProps = require('./plugins/with-android-gradle-props');
 
 // Dev is the default so `expo run:*` and local prebuilds work with no env var set.
@@ -10,7 +8,7 @@ const IS_DEV = process.env.APP_VARIANT !== 'production';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...(config as ExpoConfig),
-  name: IS_DEV && config.name ? `${config.name} (DEV)` : config.name,
+  name: IS_DEV && config.name ? `${config.name} (DEV)` : config.name || "Echoes",
   ios: {
     ...config.ios,
     // Hand-edited copy of app-icon.icon with a "DEV" ribbon layer added in Icon Composer.

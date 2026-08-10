@@ -1,6 +1,5 @@
 import { useTheme } from '@/hooks/use-theme';
 import { useBoardStore } from '@/store/board';
-import { useBoardPickerStore } from '@/store/boardPicker';
 import { Text, View } from '@/tw';
 import { SymbolView } from 'expo-symbols';
 
@@ -14,7 +13,6 @@ interface BoardPickerHeaderProps {
 export function BoardPickerHeader({ title }: BoardPickerHeaderProps) {
   const theme = useTheme();
   const currentBoard = useBoardStore((s) => s.currentBoard);
-  const open = useBoardPickerStore((s) => s.open);
 
   return (
     <View

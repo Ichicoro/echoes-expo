@@ -1,4 +1,3 @@
-import { useColorScheme } from 'react-native';
 import { Pressable, Text, View } from '@/tw';
 
 interface SegmentedControlProps<T extends string> {
@@ -12,9 +11,6 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
 }: SegmentedControlProps<T>) {
-  const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
-
   return (
     <View
       className="flex-row rounded-lg p-0.5 bg-zinc-200 dark:bg-zinc-700"

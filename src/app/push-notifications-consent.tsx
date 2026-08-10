@@ -9,11 +9,9 @@ import { router, useNavigation } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { BackHandler } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function PushNotificationsConsentScreen() {
   const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
   const theme = useTheme();
   const markPushNotificationsPromptSeen = useSettingsStore((s) => s.markPushNotificationsPromptSeen);

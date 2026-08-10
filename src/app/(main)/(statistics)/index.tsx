@@ -12,7 +12,6 @@ import { Text, View } from '@/tw';
 import { userName, type BoardStats } from '@/types';
 import { Host, Icon } from '@expo/ui';
 import { Stack, useRouter } from 'expo-router';
-import { useHeaderHeight } from 'expo-router/build/react-navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -119,7 +118,6 @@ export default function StatisticsScreen() {
   const theme = useTheme();
   const themeMode = useResolvedThemeMode();
   const headerStyle = useHeaderGlobalStyle();
-  const headerHeight = useHeaderHeight();
   const router = useRouter();
 
   const currentBoard = useBoardStore((s) => s.currentBoard);

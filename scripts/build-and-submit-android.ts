@@ -2,12 +2,14 @@
 // Builds an Android app-bundle locally, submits it to the Play Store,
 // then deletes the local .aab. Usage: bun scripts/build-and-submit-android.ts
 
+import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { unlink } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
 
-const projectRoot = join(import.meta.dir, "..");
+const projectRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const aabPath = join(projectRoot, "build-android.aab");
 const googleServicesPath = join(projectRoot, "google-services.json");
 
@@ -33,9 +35,15 @@ if (!existsSync(googleServicesPath)) {
   process.exit(1);
 }
 
-async function run(cmd: string[], env: Record<string, string | undefined> = process.env) {
-  const proc = Bun.spawn(cmd, { cwd: projectRoot, env, stdio: ["inherit", "inherit", "inherit"] });
-  const exitCode = await proc.exited;
+async function run(cmd: string[], env: NodeJS.ProcessEnv = process.env) {
+  const [command, ...args] = cmd;
+  const exitCode = await new Promise<number>((resolve, reject) => {
+    const proc = spawn(command, args, { cwd: projectRoot, env, stdio: "inherit" });
+    proc.on("error", reject);
+    // A command killed by a signal reports code === null; surface that as a
+    // failure rather than letting it read as a clean exit.
+    proc.on("close", (code, signal) => resolve(code ?? (signal ? 1 : 0)));
+  });
   if (exitCode !== 0) {
     throw new Error(`Command failed (${exitCode}): ${cmd.join(" ")}`);
   }

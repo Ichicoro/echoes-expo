@@ -80,6 +80,7 @@ export default function MainLayout() {
           headerTransparent: true,
           headerShadowVisible: false,
           headerBackButtonDisplayMode: 'minimal',
+          headerBackVisible: true,
         }}
       >
         {/* Expenses is the app — everything else covers it. */}
@@ -89,11 +90,11 @@ export default function MainLayout() {
             headerShown is off here because that inner Stack draws the header. */}
         <Stack.Screen
           name="(statistics)"
-          options={{ presentation: 'modal', headerShown: false }}
+          options={{ presentation: 'fullScreenModal', headerShown: false }}
         />
         <Stack.Screen
           name="(settings)"
-          options={{ presentation: 'modal', headerShown: false }}
+          options={{ presentation: 'fullScreenModal', headerShown: false, headerBackButtonDisplayMode: 'minimal', headerBackVisible: true }}
         />
       </Stack>
 

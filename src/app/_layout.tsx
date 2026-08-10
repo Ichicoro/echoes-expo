@@ -8,8 +8,8 @@ import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
 import { useSettingsStore } from '@/store/settings';
 import * as Sentry from '@sentry/react-native';
-import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as Notifications from 'expo-notifications';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -167,7 +167,7 @@ function RootLayout() {
                   headerShown: true,
                   ...(Platform.OS === 'ios'
                     ? {
-                        presentation: 'modal',
+                        presentation: 'fullScreenModal',
                         headerTransparent: true,
                         headerBlurEffect: undefined,
                         headerShadowVisible: true,

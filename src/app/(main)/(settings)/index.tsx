@@ -30,11 +30,6 @@ let themeText = {
   dark: 'Dark',
 }
 
-const selectionIcon = Icon.select({
-  ios: "checkmark",
-  android: import('@expo/material-symbols/check.xml'),
-})
-
 export default function SettingsScreen() {
   const currentUser = useUserStore((s) => s.currentUser);
   // const currentBoard = useBoardStore((s) => s.currentBoard);
@@ -89,7 +84,7 @@ export default function SettingsScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <Stack.Screen options={{ title: 'Settings', ...headerStyle }} />
+      <Stack.Screen options={{ title: 'Settings', ...headerStyle, }} />
       {/* Presented as a fullScreenModal, which has no swipe-to-dismiss — the
           close button is the only way out. */}
       <Stack.Toolbar placement='left'>
@@ -145,20 +140,6 @@ export default function SettingsScreen() {
               </MenuView>
             }
           />
-          {/* <SegmentedRow
-            leading={
-              <Text className="text-foreground">OLED Dark Mode</Text>
-            }
-            trailing={
-              <Switch
-                value={oledDarkMode}
-                onValueChange={setOledDarkMode}
-                trackColor={{ false: theme.backgroundSelected, true: theme.accent }}
-                thumbColor={Platform.OS === 'android' ? (oledDarkMode ? theme.accentLight : theme.backgroundElement) : undefined}
-                // style={{ transform: [{ scale: 0.85 }] }}
-              />
-            }
-          /> */}
           <SegmentedRow>
             <View className="flex-col items-start justify-between w-full">
               <Text className="text-foreground mb-3">Accent Color</Text>
