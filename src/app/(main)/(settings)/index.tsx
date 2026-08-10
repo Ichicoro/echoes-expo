@@ -1,5 +1,6 @@
 import { ExternalLink } from '@/components/external-link';
 import { AccentColorSwatches } from '@/components/ui/AccentColorSwatches';
+import { ConnectionIndicator } from '@/components/ui/ConnectionIndicator';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { Colors } from '@/constants/theme';
@@ -186,6 +187,14 @@ export default function SettingsScreen() {
             }
             disabled={registeringDevice || !(currentUser?.push_notifications_enabled ?? true)}
             onPress={handleRegisterThisDevice}
+          />
+        </SegmentedList>
+
+        <SectionTitle>Sync</SectionTitle>
+        <SegmentedList className="mb-1">
+          <SegmentedRow
+            leading={<Text className="text-foreground">Realtime Updates</Text>}
+            trailing={<ConnectionIndicator />}
           />
         </SegmentedList>
 

@@ -6,6 +6,7 @@ import { immer } from 'zustand/middleware/immer';
 import { apiClient, api, setApiBaseUrl, setApiToken } from '@/lib/api';
 import { DEFAULT_BASE_URL } from '@/constants/app';
 import { registerForPushNotifications } from '@/lib/push-notifications';
+import { connectRealtime, disconnectRealtime } from '@/lib/realtime';
 import { useBoardStore } from '@/store/board';
 
 const TOKEN_KEY = 'auth_token';
@@ -55,6 +56,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           // Silent refresh only - never re-prompts. First-time consent is
           // handled by the push-notifications-consent screen instead.
           registerForPushNotifications({ allowPrompt: false });
+          connectRealtime(token, resolvedUrl);
         }
         set((s) => {
           s.token = token ?? null;
@@ -78,6 +80,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       }
       const { data } = await api.auth.login(username, password);
       setApiToken(data.token);
+      // apiClient is the source of truth for the base URL here - setApiBaseUrl
+      // above has already applied any override passed to this call.
+      connectRealtime(data.token, apiClient.defaults.baseURL ?? DEFAULT_BASE_URL);
       await SecureStore.setItemAsync(TOKEN_KEY, data.token);
       set((s) => {
         s.token = data.token;
@@ -100,6 +105,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         firstName?.trim() || undefined
       );
       setApiToken(data.token);
+      connectRealtime(data.token, apiClient.defaults.baseURL ?? DEFAULT_BASE_URL);
       await SecureStore.setItemAsync(TOKEN_KEY, data.token);
       set((s) => {
         s.token = data.token;
@@ -111,6 +117,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
     logout: async () => {
       setApiToken(null);
+      // Also covers the 401 interceptor below, which routes through here - so a
+      // token the server has invalidated tears down its socket with it.
+      disconnectRealtime();
       await SecureStore.deleteItemAsync(TOKEN_KEY);
       set((s) => { s.token = null; });
       useBoardStore.getState().reset();

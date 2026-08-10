@@ -43,8 +43,9 @@ interface BoardActions {
   createExpense: (data: CreateExpensePayload) => Promise<void>;
   updateExpense: (id: string, data: CreateExpensePayload) => Promise<void>;
   deleteExpense: (id: string) => Promise<void>;
-  refreshExpenses: () => Promise<void>;
+  refreshExpenses: (opts?: { silent?: boolean }) => Promise<void>;
   refreshBoard: () => Promise<void>;
+  applyRemoteChange: (kind: RemoteChangeKind, boardId: string | null) => void;
   createExpenseCategory: (data: { name: string; emoji: string }) => Promise<ExpenseCategory>;
   updateExpenseCategory: (categoryId: string, data: { name: string; emoji: string }) => Promise<ExpenseCategory>;
   deleteExpenseCategory: (categoryId: string) => Promise<void>;
@@ -61,6 +62,17 @@ function sortExpenses(data: Expense[]): Expense[] {
 // earlier one must not be allowed to clobber state for the board that's
 // current by the time it resolves.
 let expensesRequestId = 0;
+
+// What a realtime nudge says changed. Only ever a hint for picking the
+// cheapest refetch - the socket never carries the data itself.
+export type RemoteChangeKind = 'expense' | 'board' | 'category' | 'members';
+
+// Nudges are coalesced before acting on them: adding a single expense writes
+// the expense row plus one split row per member, and the server signals each,
+// so an unbatched handler would fire four refetches for one tap.
+const REMOTE_CHANGE_COALESCE_MS = 250;
+let remoteChangeTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingRemoteKinds = new Set<RemoteChangeKind>();
 
 // Concurrent non-force callers of fetchData share this promise instead of
 // each firing their own request — otherwise a second caller (e.g. an effect
@@ -132,18 +144,62 @@ export const useBoardStore = create<BoardState & BoardActions>()(
       });
     },
 
-    refreshExpenses: async () => {
+    // `silent` drives the pull-to-refresh spinner via isRefreshing. Refetches
+    // triggered by someone else's phone must pass it, otherwise a flatmate
+    // adding an expense visibly spins the refresh control on your screen.
+    refreshExpenses: async ({ silent = false } = {}) => {
       const { currentBoard } = get();
       if (!currentBoard) return;
-      set((s) => { s.isRefreshing = true; });
+      if (!silent) set((s) => { s.isRefreshing = true; });
       try {
         const requestId = ++expensesRequestId;
         const { data } = await api.expenses.list(currentBoard.id);
         if (requestId !== expensesRequestId) return;
         set((s) => { s.expenses = sortExpenses(data); });
       } finally {
-        set((s) => { s.isRefreshing = false; });
+        if (!silent) set((s) => { s.isRefreshing = false; });
       }
+    },
+
+    applyRemoteChange: (kind, boardId) => {
+      const { currentBoard } = get();
+      // Membership nudges carry a null board_id and can change the board *list*
+      // rather than the board on screen, so they're never filtered by it.
+      if (kind !== 'members' && boardId && boardId !== currentBoard?.id) return;
+
+      pendingRemoteKinds.add(kind);
+      if (remoteChangeTimer) return;
+      remoteChangeTimer = setTimeout(async () => {
+        remoteChangeTimer = null;
+        const kinds = pendingRemoteKinds;
+        pendingRemoteKinds = new Set();
+        try {
+          if (kinds.has('members')) {
+            await get().fetchData({ force: true });
+            const { boards, currentBoard: active } = get();
+            // fetchData only assigns currentBoard when there isn't one already,
+            // so a board we've just been removed from would otherwise linger on
+            // screen as the active one.
+            if (active && !boards.some((b) => b.id === active.id)) {
+              if (boards.length > 0) await get().switchBoard(boards[0].id);
+              else get().reset();
+            } else if (active) {
+              await get().refreshBoard();
+            }
+            return;
+          }
+          // Expense amounts feed the per-member balances carried on the board
+          // payload, so an expense change needs the board refreshed too.
+          await Promise.all([
+            kinds.has('expense') ? get().refreshExpenses({ silent: true }) : Promise.resolve(),
+            get().refreshBoard(),
+          ]);
+        } catch {
+          // A failed refetch just leaves us stale until the next nudge, manual
+          // refresh, or reconnect. Never surface it - the user didn't ask for
+          // this request and there's nothing for them to act on.
+        }
+      }, REMOTE_CHANGE_COALESCE_MS);
     },
 
     refreshBoard: async () => {
