@@ -6,6 +6,7 @@ import { haptics } from '@/lib/haptics';
 import { Pressable, ScrollView, Text, TextInput, View } from '@/tw';
 import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { KeyboardTypeOptions } from 'react-native';
 import { ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 
@@ -23,6 +24,7 @@ interface EditFieldSheetProps {
   keyboardType?: KeyboardTypeOptions;
   maxLength?: number;
   onSave: (value: string) => Promise<void>;
+  /** Defaults to a generic "Saved!" from the common namespace. */
   successMessage?: string;
   /**
    * Debounced async check run against the trimmed value whenever it differs
@@ -51,9 +53,10 @@ export function EditFieldSheet({
   keyboardType,
   maxLength,
   onSave,
-  successMessage = 'Saved!',
+  successMessage,
   onValidate,
 }: EditFieldSheetProps) {
+  const { t } = useTranslation('common');
   const theme = useTheme();
   const { show: showToast } = useToast();
   const [text, setText] = useState(value);
@@ -109,7 +112,7 @@ export function EditFieldSheet({
     try {
       await onSave(text.trim());
       haptics.success();
-      showToast(successMessage, 'success');
+      showToast(successMessage ?? t('saved'), 'success');
       onClose();
     } catch (err) {
       haptics.error();
@@ -144,7 +147,7 @@ export function EditFieldSheet({
               <View className="flex-1">
                 <Pressable onPress={handleClose} disabled={isSaving} hitSlop={8}>
                   <Text className={`text-[17px] ${isSaving ? 'text-foreground-secondary' : 'text-foreground'}`}>
-                    Cancel
+                    {t('cancel')}
                   </Text>
                 </Pressable>
               </View>
@@ -164,7 +167,7 @@ export function EditFieldSheet({
                       hasChanges && !validationError ? 'text-foreground' : 'text-foreground-secondary'
                     }`}
                   >
-                    Save
+                    {t('save')}
                   </Text>
                 )}
               </Pressable>

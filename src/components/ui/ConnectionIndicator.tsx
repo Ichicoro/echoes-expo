@@ -4,6 +4,7 @@ import { Text, View } from '@/tw';
 // so className is ignored and the dot renders at zero size.
 import { Animated } from '@/tw/animated';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   interpolate,
   useAnimatedStyle,
@@ -27,10 +28,10 @@ const BREATH_MS: Record<'connecting' | 'offline', number> = {
   offline: 1100,
 };
 
-const LABEL: Record<RealtimeStatus, string> = {
-  connected: 'Live',
-  connecting: 'Connecting…',
-  offline: 'Not connected',
+const LABEL_KEY: Record<RealtimeStatus, string> = {
+  connected: 'realtime.live',
+  connecting: 'realtime.connecting',
+  offline: 'realtime.offline',
 };
 
 /**
@@ -39,6 +40,7 @@ const LABEL: Record<RealtimeStatus, string> = {
  * without anything in the UI depending on it.
  */
 export function ConnectionIndicator() {
+  const { t } = useTranslation('settings');
   const status = useRealtimeStore((s) => s.status);
   const halo = useSharedValue(0);
   const core = useSharedValue(1);
@@ -89,7 +91,7 @@ export function ConnectionIndicator() {
           className={`h-2.5 w-2.5 rounded-full ${DOT_COLOR[status]}`}
         />
       </View>
-      <Text className="text-foreground-secondary">{LABEL[status]}</Text>
+      <Text className="text-foreground-secondary">{t(LABEL_KEY[status])}</Text>
     </View>
   );
 }

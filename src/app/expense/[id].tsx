@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator } from 'react-native';
 import { ExpenseForm } from '@/components/ExpenseForm';
 import { api } from '@/lib/api';
@@ -8,6 +9,7 @@ import { Text, View } from '@/tw';
 import type { Expense } from '@/types';
 
 export default function EditExpenseScreen() {
+  const { t } = useTranslation('expense');
   const { id } = useLocalSearchParams<{ id: string }>();
   const expenses = useBoardStore((s) => s.expenses);
   const [expense, setExpense] = useState<Expense | null>(
@@ -36,7 +38,7 @@ export default function EditExpenseScreen() {
   if (!expense) {
     return (
       <View className="flex-1 items-center justify-center bg-background">
-        <Text className="text-zinc-500">Expense not found.</Text>
+        <Text className="text-zinc-500">{t('notFound')}</Text>
       </View>
     );
   }

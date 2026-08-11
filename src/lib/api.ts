@@ -1,3 +1,4 @@
+import i18next from '@/i18n';
 import { DEFAULT_BASE_URL } from '@/constants/app';
 import type { Board, BoardStats, CreateExpensePayload, Expense, ExpenseCategory, PushToken, User } from '@/types';
 import axios, { AxiosError } from 'axios';
@@ -43,7 +44,10 @@ async function getAllPages<T>(url: string): Promise<T[]> {
 }
 
 export function parseDjangoError(error: unknown): string {
-  if (!axios.isAxiosError(error)) return 'An unknown error occurred';
+  // Note: anything extracted from `detail` or a field-error array below is
+  // server-rendered English. Only these fallbacks are localized client-side.
+  const unknown = () => i18next.t('common:unknownError');
+  if (!axios.isAxiosError(error)) return unknown();
   const data = (error as AxiosError).response?.data;
   if (typeof data === 'object' && data !== null) {
     const obj = data as Record<string, unknown>;
@@ -55,7 +59,7 @@ export function parseDjangoError(error: unknown): string {
   }
   if (Array.isArray(data) && data.length > 0) return String(data[0]);
   console.error("parseDjangoError", error.code);
-  return 'An unknown error occurred';
+  return unknown();
 }
 
 export const api = {

@@ -8,6 +8,9 @@
       ],
       "@/assets/*": [
         "./assets/*"
+      ],
+      "expo-grammatical-gender": [
+        "./modules/expo-grammatical-gender"
       ]
     }
   },

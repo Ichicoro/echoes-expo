@@ -1,0 +1,293 @@
+{
+  "common": {
+    "cancel": "Annulla",
+    "save": "Salva",
+    "saved": "Salvato!",
+    "delete": "Elimina",
+    "close": "Chiudi",
+    "continue": "Continua",
+    "select": "Scegli",
+    "none": "Nessuna",
+    "retry": "Riprova",
+    "logout": "Esci",
+    "loading": "Caricamento…",
+    "notFound": "Non trovato.",
+    "notAvailable": "n/d",
+    "areYouSure": "Vuoi continuare?",
+    "hideKeyboard": "Nascondi tastiera",
+    "genericError": "Qualcosa è andato storto. Riprova.",
+    "unknownError": "Si è verificato un errore sconosciuto",
+    "boardsLoadFailed": "Impossibile caricare le tue board. {{error}}",
+    "edit": "Modifica",
+    "areYouSure_feminine": "Sei sicura?",
+    "areYouSure_masculine": "Sei sicuro?"
+  },
+  "auth": {
+    "tagline": "Spese condivise, semplificate.",
+    "usernamePlaceholder": "Nome utente",
+    "usernameTaken": "Questo nome utente è già in uso",
+    "namePlaceholder": "Nome (facoltativo)",
+    "emailPlaceholder": "Email",
+    "emailTaken": "Esiste già un account con questa email",
+    "passwordPlaceholder": "Password",
+    "confirmPasswordPlaceholder": "Conferma password",
+    "passwordsDontMatch": "Le password non coincidono",
+    "selfHosted": "Server self-hosted?",
+    "serverUrlPlaceholder": "URL del server",
+    "signUp": "Registrati",
+    "signIn": "Accedi",
+    "haveAccount": "Hai già un account?",
+    "noAccount": "Non hai un account?",
+    "loginLink": "Accedi",
+    "signupLink": "Registrati",
+    "lostPassword": "Password dimenticata?",
+    "resetIt": "Reimpostala",
+    "privacyPolicy": "Informativa sulla privacy"
+  },
+  "consent": {
+    "crash": {
+      "title": "Aiutaci a migliorare {{appName}}",
+      "body": "{{appName}} può inviare automaticamente report di crash e log diagnostici per aiutarci a correggere i bug e migliorare l'affidabilità. <strong>Non include mai i tuoi dati finanziari.</strong> Puoi cambiare questa impostazione in qualsiasi momento nelle Impostazioni.",
+      "accept": "Condividi i dati sui crash",
+      "decline": "Non condividere i dati sui crash"
+    },
+    "push": {
+      "title": "Resta aggiornato",
+      "body": "{{appName}} può avvisarti quando qualcuno aggiunge una nuova spesa a una delle tue board. Puoi disattivare la funzione in qualsiasi momento, per tutta l'app o per singola board, nelle Impostazioni.",
+      "accept": "Attiva le notifiche",
+      "decline": "Non ora"
+    }
+  },
+  "board": {
+    "create": {
+      "title": "Nuova board",
+      "created": "Board creata!",
+      "details": "Dettagli della board",
+      "name": "Nome",
+      "namePlaceholder": "Nome",
+      "description": "Descrizione",
+      "descriptionPlaceholder": "Descrizione (facoltativa)"
+    },
+    "join": {
+      "title": "Unisciti a una board",
+      "submit": "Unisciti",
+      "codeLabel": "Codice di invito",
+      "paste": "Incolla il codice",
+      "hint": "Chiedi a un membro della board il suo codice di invito a 9 cifre, che trova in Impostazioni → Invita utenti",
+      "loginFirst": "Accedi prima di usare un link di invito.",
+      "clipboardInvalid": "Gli appunti non contengono un codice valido a 9 cifre",
+      "alreadyMember": "Fai già parte di questa board!",
+      "joined": "Ora fai parte di \"{{boardName}}\"!",
+      "joined_feminine": "Ti sei unita a \"{{boardName}}\"!",
+      "joined_masculine": "Ti sei unito a \"{{boardName}}\"!"
+    },
+    "invite": {
+      "title": "Invita utenti",
+      "share": "Condividi il codice",
+      "reset": "Reimposta il codice",
+      "resetTitle": "Reimpostare il codice?",
+      "resetMessage": "Il codice attuale smetterà di funzionare immediatamente. Chi hai già invitato avrà bisogno di quello nuovo.",
+      "resetConfirm": "Reimposta",
+      "resetDone": "Codice reimpostato!",
+      "resetHint": "Reimpostando invalidi il codice qui sopra: chi ha quello vecchio non potrà più unirsi.",
+      "shareHint": "Condividi questo codice per far entrare altri in \"{{boardName}}\"",
+      "qrHint": "Oppure inquadra questo codice: apre {{appName}} e ti fa entrare direttamente in \"{{boardName}}\"",
+      "shareMessage": "Unisciti alla mia board \"{{boardName}}\" su {{appName}} con il codice {{code}}\n{{url}}"
+    },
+    "picker": {
+      "title": "Board",
+      "invitePeople": "Invita persone in {{boardName}}",
+      "createNew": "+ Crea una nuova board",
+      "joinWithCode": "Unisciti con un codice"
+    },
+    "empty": {
+      "welcome": "Ti diamo il benvenuto in {{appName}}",
+      "body": "Crea una board per iniziare a tenere traccia delle spese, oppure uniscitene a una con un codice di invito.",
+      "create": "Crea una board",
+      "join": "Unisciti con un codice"
+    },
+    "category": {
+      "newTitle": "Nuova categoria",
+      "editTitle": "Modifica categoria",
+      "namePlaceholder": "Nome della categoria",
+      "created": "Categoria creata!",
+      "updated": "Categoria aggiornata!",
+      "emojiHint": "Tocca per scegliere un emoji"
+    },
+    "settings": {
+      "title": "Impostazioni board",
+      "noDescription": "Nessuna descrizione",
+      "notifications": "Notifiche",
+      "notifyOnExpense": "Notifica per le nuove spese",
+      "users": "Utenti",
+      "categories": "Categorie di spesa",
+      "addCategory": "Aggiungi categoria",
+      "inUse": "In uso",
+      "dangerZone": "Zona pericolosa",
+      "leaveBoard": "Abbandona la board",
+      "deleteBoard": "Elimina la board",
+      "leave": {
+        "title": "Abbandonare la board?",
+        "message": "Perderai l'accesso a \"{{boardName}}\" e alle sue spese finché qualcuno non ti inviterà di nuovo.",
+        "confirm": "Abbandona",
+        "secondMessage": "Questa è la tua ultima possibilità di ripensarci prima di abbandonare \"{{boardName}}\".",
+        "secondConfirm": "Sì, abbandona"
+      },
+      "delete": {
+        "title": "Eliminare la board?",
+        "message": "\"{{boardName}}\" e tutte le sue spese verranno eliminate definitivamente per tutti.",
+        "confirm": "Elimina",
+        "secondMessage": "Questa è la tua ultima possibilità di ripensarci: l'eliminazione di \"{{boardName}}\" è irreversibile.",
+        "secondConfirm": "Sì, elimina"
+      },
+      "removeUser": {
+        "title": "Rimuovere l'utente?",
+        "message": "Vuoi rimuovere {{userName}} da \"{{boardName}}\"? Perderà l'accesso a questa board e alle sue spese.",
+        "confirm": "Rimuovi",
+        "done": "Hai rimosso {{userName}}"
+      },
+      "removeCategory": {
+        "title": "Rimuovere la categoria?",
+        "message": "Vuoi rimuovere \"{{categoryName}}\" da \"{{boardName}}\"? Le spese di questa categoria non verranno eliminate.",
+        "confirm": "Rimuovi",
+        "done": "\"{{categoryName}}\" è stata rimossa"
+      }
+    }
+  },
+  "expense": {
+    "add": "Aggiungi spesa",
+    "newTitle": "Nuova spesa",
+    "editTitle": "Modifica spesa",
+    "notFound": "Spesa non trovata.",
+    "empty": "Ancora nessuna spesa.\nTocca + per aggiungere la prima!",
+    "name": "Nome",
+    "descriptionPlaceholder": "Descrizione",
+    "amount": "Importo",
+    "date": "Data",
+    "category": "Categoria",
+    "paidByLabel": "Pagato da",
+    "paidBy": "di {{name}}",
+    "createdAt": "Creata il {{date}}",
+    "saved": "Spesa salvata!",
+    "updated": "Spesa aggiornata!",
+    "delete": {
+      "title": "Elimina spesa",
+      "message": "L'operazione è irreversibile. Vuoi continuare?",
+      "messageShort": "L'operazione è irreversibile.",
+      "done": "Spesa eliminata",
+      "message_feminine": "Sei sicura? L'operazione è irreversibile.",
+      "message_masculine": "Sei sicuro? L'operazione è irreversibile."
+    },
+    "split": {
+      "title": "Divisione",
+      "equal": "Equa",
+      "percent": "Percentuale",
+      "amount": "Importo",
+      "selectAtLeastOne": "Seleziona almeno una persona con cui dividere.",
+      "mustTotalPercent": "La divisione deve arrivare al 100% (adesso è {{total}}%).",
+      "mustTotalAmount": "La divisione deve arrivare a {{symbol}}{{expected}} (adesso è {{symbol}}{{total}})."
+    }
+  },
+  "stats": {
+    "title": "Statistiche",
+    "totalSpent": "Totale speso",
+    "balances": "Saldi",
+    "byPerson": "Per persona",
+    "byCategory": "Per categoria",
+    "you": "Tu",
+    "settledUp": "In pari",
+    "youAreOwed": "ti spettano",
+    "isOwed": "in credito",
+    "youOwe": "devi",
+    "owes": "in debito",
+    "empty": {
+      "title": "Ancora nessuna spesa.",
+      "body": "Aggiungi una spesa per vedere le statistiche."
+    }
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "preferences": "Preferenze",
+    "theme": {
+      "label": "Tema",
+      "system": "Sistema",
+      "light": "Chiaro",
+      "dark": "Scuro"
+    },
+    "language": {
+      "label": "Lingua",
+      "system": "Sistema"
+    },
+    "accentColor": "Colore principale",
+    "notifications": "Notifiche",
+    "pushNotifications": "Notifiche push",
+    "useThisDevice": "Usa questo dispositivo per le notifiche",
+    "useThisDeviceHint": "Registra di nuovo questo dispositivo e sposta il suo token push sul tuo account.",
+    "push": {
+      "registeredTitle": "Dispositivo registrato",
+      "registeredMessage": "Questo dispositivo riceverà le notifiche push per il tuo account.",
+      "failedTitle": "Registrazione non riuscita",
+      "permissionDenied": "Le autorizzazioni per le notifiche sono disattivate per {{appName}}. Attivale nelle impostazioni del dispositivo e riprova.",
+      "notADevice": "Le notifiche push funzionano solo su un dispositivo fisico."
+    },
+    "sync": "Sincronizzazione",
+    "realtimeUpdates": "Aggiornamenti in tempo reale",
+    "realtime": {
+      "live": "Attivo",
+      "connecting": "Connessione…",
+      "offline": "Non connesso"
+    },
+    "privacy": "Privacy",
+    "shareCrashReports": "Condividi report di crash e diagnostica",
+    "developer": "Sviluppatore",
+    "developerOptions": "Opzioni sviluppatore",
+    "about": "Informazioni",
+    "privacyPolicy": "Informativa sulla privacy",
+    "acknowledgements": "Ringraziamenti e licenze",
+    "fonts": "Font",
+    "openSourceLibraries": "Librerie open source",
+    "license": "Licenza",
+    "licenseUnavailable": "Testo della licenza non disponibile.",
+    "donateOn": "Fai una donazione su",
+    "version": "Versione {{version}} ({{build}})",
+    "craftedBy": "Creato con ♥ da {{author}}",
+    "grammaticalGender": {
+      "label": "Forma grammaticale",
+      "hint": "Usata dalle lingue con genere grammaticale. Per impostazione predefinita segue la formula di cortesia del dispositivo.",
+      "system": "Sistema",
+      "neutral": "Neutra",
+      "feminine": "Femminile",
+      "masculine": "Maschile"
+    }
+  },
+  "user": {
+    "title": "Impostazioni utente",
+    "changePhoto": "Cambia foto",
+    "username": "Nome utente",
+    "usernameTaken": "Questo nome utente è già in uso.",
+    "email": "Email",
+    "emailNotVerified": "Email non verificata",
+    "resend": "Invia di nuovo",
+    "verificationSent": "Email di verifica inviata!",
+    "name": "Nome",
+    "galleryPermission": "È necessaria l'autorizzazione per accedere alla galleria.",
+    "uploading": "Caricamento della foto…",
+    "pictureUpdated": "Foto del profilo aggiornata!",
+    "signOut": {
+      "title": "Esci",
+      "message": "Vuoi davvero uscire?",
+      "confirm": "Esci"
+    },
+    "deleteAccount": {
+      "title": "Elimina account",
+      "message": "Questa operazione eliminerà definitivamente il tuo account e la foto del profilo.",
+      "secondTitle": "L'operazione è irreversibile",
+      "secondMessage": "Le abitudini e le spese che hai aggiunto alle board condivise potrebbero restare visibili agli altri membri, ma il tuo account, il profilo e le credenziali di accesso saranno eliminati definitivamente.",
+      "thirdTitle": "Vuoi davvero continuare?",
+      "thirdMessage": "Non si torna indietro. Il tuo account verrà eliminato immediatamente.",
+      "thirdConfirm": "Elimina il mio account",
+      "thirdTitle_feminine": "Sei assolutamente sicura?",
+      "thirdTitle_masculine": "Sei assolutamente sicuro?"
+    }
+  }
+}

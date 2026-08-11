@@ -9,6 +9,7 @@ import type { ExpenseCategory } from '@/types';
 import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
 import { EmojiKeyboard, type EmojiType } from '@softwhere-uz/react-native-emoji-keyboard';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Keyboard,
@@ -38,6 +39,7 @@ interface CreateCategorySheetProps {
  * scoped to the current board.
  */
 export function CreateCategorySheet({ visible, onClose, onCreated, category }: CreateCategorySheetProps) {
+  const { t } = useTranslation('board');
   const theme = useTheme();
   const colorScheme = useResolvedThemeMode();
   const { show: showToast } = useToast();
@@ -87,7 +89,7 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
         ? await updateExpenseCategory(activeCategory.id, { name: name.trim(), emoji: emoji.trim() })
         : await createExpenseCategory({ name: name.trim(), emoji: emoji.trim() });
       haptics.success();
-      showToast(isEditing ? 'Category updated!' : 'Category created!', 'success');
+      showToast(isEditing ? t('category.updated') : t('category.created'), 'success');
       onCreated?.(saved);
       onClose();
     } catch (err) {
@@ -143,12 +145,12 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
               <View className="flex-1">
                 <Pressable onPress={handleClose} disabled={isSaving} hitSlop={8}>
                   <Text className={`text-[17px] ${isSaving ? 'text-foreground-secondary' : 'text-foreground'}`}>
-                    Cancel
+                    {t('common:cancel')}
                   </Text>
                 </Pressable>
               </View>
               <Text className="text-[17px] font-semibold text-foreground text-center">
-                {isEditing ? 'Edit Category' : 'New Category'}
+                {isEditing ? t('category.editTitle') : t('category.newTitle')}
               </Text>
               <View className="flex-1">
                 <Pressable
@@ -165,7 +167,7 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
                         isValid ? 'text-foreground' : 'text-foreground-secondary'
                       }`}
                     >
-                      Save
+                      {t('common:save')}
                     </Text>
                   )}
                 </Pressable>
@@ -180,7 +182,7 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
               >
                 <Text style={{ fontSize: 32 }}>{emoji}</Text>
               </Pressable>
-              <Text className="text-sm text-foreground-secondary mt-2">Tap to choose an emoji</Text>
+              <Text className="text-sm text-foreground-secondary mt-2">{t('category.emojiHint')}</Text>
             </View>
 
             <View className="flex-row flex-wrap justify-center gap-2 mb-5">
@@ -240,7 +242,7 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
                   key={`name-${inputKey}`}
                   autoFocus={visible}
                   className="text-foreground"
-                  placeholder="Category name"
+                  placeholder={t('category.namePlaceholder')}
                   placeholderTextColor="#999"
                   value={name}
                   minimumFontSize={17}

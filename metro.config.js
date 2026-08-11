@@ -1,3 +1,5 @@
+const path = require('path');
+
 const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 const { withNativewind } = require('nativewind/metro');
 
@@ -6,6 +8,18 @@ const { withNativewind } = require('nativewind/metro');
 // to the source map uploaded for that build.
 /** @type {import('expo/metro-config').MetroConfig} */
 const config = getSentryExpoConfig(__dirname);
+
+// Local Expo modules under modules/ are autolinked natively, but Metro still
+// resolves JS by path — alias the bare specifier so app code can import it the
+// same way it imports any other Expo module.
+config.resolver.extraNodeModules = {
+  ...config.resolver.extraNodeModules,
+  'expo-grammatical-gender': path.resolve(__dirname, 'modules/expo-grammatical-gender'),
+};
+config.watchFolders = [
+  ...(config.watchFolders ?? []),
+  path.resolve(__dirname, 'modules'),
+];
 
 module.exports = withNativewind(config, {
   inlineVariables: false,

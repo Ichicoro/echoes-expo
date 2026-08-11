@@ -2,6 +2,7 @@ import { EditFieldSheet } from '@/components/EditFieldSheet';
 import { useToast } from '@/components/Toast';
 import { Chevron, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
+import { useGenderContext } from '@/hooks/use-gender-context';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { api, parseDjangoError } from '@/lib/api';
@@ -13,12 +14,15 @@ import { userName } from '@/types';
 import * as ImagePicker from 'expo-image-picker';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type EditingSheet = 'username' | 'name' | null;
 
 export default function UserSettingsScreen() {
+  const { t } = useTranslation('user');
+  const genderContext = useGenderContext();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
   const { show: showToast } = useToast();
@@ -33,7 +37,7 @@ export default function UserSettingsScreen() {
   async function handlePickImage() {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
-      showToast('Permission to access gallery is required.', 'warning');
+      showToast(t('galleryPermission'), 'warning');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -45,12 +49,12 @@ export default function UserSettingsScreen() {
     if (result.canceled || !result.assets[0]) return;
 
     const asset = result.assets[0];
-    showToast('Uploading picture…', 'info');
+    showToast(t('uploading'), 'info');
     try {
       const ext = asset.uri.split('.').pop() ?? 'jpg';
       await uploadProfilePicture(asset.uri, `profile.${ext}`, asset.mimeType ?? 'image/jpeg');
       haptics.success();
-      showToast('Profile picture updated!', 'success');
+      showToast(t('pictureUpdated'), 'success');
     } catch (err) {
       haptics.error();
       showToast(parseDjangoError(err), 'error');
@@ -58,10 +62,10 @@ export default function UserSettingsScreen() {
   }
 
   function handleLogout() {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('signOut.title'), t('signOut.message'), [
+      { text: t('common:cancel'), style: 'cancel' },
       {
-        text: 'Sign Out',
+        text: t('signOut.confirm'),
         style: 'destructive',
         onPress: async () => {
           await logout();
@@ -75,7 +79,7 @@ export default function UserSettingsScreen() {
     setIsResendingVerification(true);
     try {
       await api.users.resendVerification();
-      showToast('Verification email sent!', 'success');
+      showToast(t('verificationSent'), 'success');
     } catch (err) {
       showToast(parseDjangoError(err), 'error');
     } finally {
@@ -86,7 +90,7 @@ export default function UserSettingsScreen() {
   async function validateUsername(candidate: string): Promise<string | null> {
     if (candidate.toLowerCase() === (currentUser?.username ?? '').toLowerCase()) return null;
     const res = await api.users.checkUsername(candidate);
-    return res.data.available ? null : 'That username is taken.';
+    return res.data.available ? null : t('usernameTaken');
   }
 
   async function performDeleteAccount() {
@@ -103,22 +107,22 @@ export default function UserSettingsScreen() {
 
   function confirmDeleteAccountFinal() {
     Alert.alert(
-      'Are you absolutely sure?',
-      'There is no undo. Your account will be gone immediately.',
+      t('deleteAccount.thirdTitle', { context: genderContext }),
+      t('deleteAccount.thirdMessage'),
       [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete My Account', style: 'destructive', onPress: performDeleteAccount },
+        { text: t('common:cancel'), style: 'cancel' },
+        { text: t('deleteAccount.thirdConfirm'), style: 'destructive', onPress: performDeleteAccount },
       ],
     );
   }
 
   function confirmDeleteAccountSecond() {
     Alert.alert(
-      'This cannot be undone',
-      'Habits and expenses you added to shared boards may remain visible to other members, but your account, profile, and login will be permanently gone.',
+      t('deleteAccount.secondTitle'),
+      t('deleteAccount.secondMessage'),
       [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Continue', style: 'destructive', onPress: confirmDeleteAccountFinal },
+        { text: t('common:cancel'), style: 'cancel' },
+        { text: t('common:continue'), style: 'destructive', onPress: confirmDeleteAccountFinal },
       ],
     );
   }
@@ -126,11 +130,11 @@ export default function UserSettingsScreen() {
   function handleDeleteAccount() {
     if (!currentUser) return;
     Alert.alert(
-      'Delete Account',
-      'This will permanently delete your account and profile picture.',
+      t('deleteAccount.title'),
+      t('deleteAccount.message'),
       [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Continue', style: 'destructive', onPress: confirmDeleteAccountSecond },
+        { text: t('common:cancel'), style: 'cancel' },
+        { text: t('common:continue'), style: 'destructive', onPress: confirmDeleteAccountSecond },
       ],
     );
   }
@@ -142,7 +146,7 @@ export default function UserSettingsScreen() {
           headerShown: true,
           headerLargeTitleEnabled: false,
           headerTitleAlign: 'center',
-          title: 'User Settings',
+          title: t('title'),
           ...headerStyle,
         }}
       />
@@ -157,13 +161,13 @@ export default function UserSettingsScreen() {
         {/* Avatar */}
         <View className="items-center py-6">
           <UserAvatar user={currentUser} size={60} onPress={handlePickImage} />
-          <Text className="text-xs mt-2" style={{ color: theme.accent }}>Change Photo</Text>
+          <Text className="text-xs mt-2" style={{ color: theme.accent }}>{t('changePhoto')}</Text>
         </View>
 
         {/* Info */}
         <SegmentedList className="mb-6">
           <SegmentedRow
-            leading={<Text className="text-foreground">Username</Text>}
+            leading={<Text className="text-foreground">{t('username')}</Text>}
             trailing={
               <View className="flex-row items-center gap-2">
                 <Text className="text-zinc-500 dark:text-zinc-400">
@@ -175,7 +179,7 @@ export default function UserSettingsScreen() {
             onPress={() => setEditingSheet('username')}
           />
           <SegmentedRow
-            leading={<Text className="text-foreground">Email</Text>}
+            leading={<Text className="text-foreground">{t('email')}</Text>}
             trailing={
               <Text className="text-zinc-500 dark:text-zinc-400" numberOfLines={1}>
                 {currentUser?.email ?? '—'}
@@ -184,13 +188,13 @@ export default function UserSettingsScreen() {
           />
           {currentUser && !currentUser.email_verified && (
             <SegmentedRow
-              leading={<Text className="text-amber-500">Email not verified</Text>}
+              leading={<Text className="text-amber-500">{t('emailNotVerified')}</Text>}
               trailing={
                 isResendingVerification ? (
                   <ActivityIndicator size="small" color={theme.accent} />
                 ) : (
                   <Text className="text-sm font-medium" style={{ color: theme.accent }}>
-                    Resend
+                    {t('resend')}
                   </Text>
                 )
               }
@@ -199,7 +203,7 @@ export default function UserSettingsScreen() {
             />
           )}
           <SegmentedRow
-            leading={<Text className="text-foreground">Name</Text>}
+            leading={<Text className="text-foreground">{t('name')}</Text>}
             trailing={
               <View className="flex-row items-center gap-2">
                 <Text className="text-zinc-500 dark:text-zinc-400">
@@ -214,13 +218,13 @@ export default function UserSettingsScreen() {
 
         <SegmentedList className="mb-6">
           <SegmentedRow onPress={handleLogout} destructive>
-            <Text className="text-red-500 font-medium">Sign Out</Text>
+            <Text className="text-red-500 font-medium">{t('signOut.title')}</Text>
           </SegmentedRow>
         </SegmentedList>
 
         <SegmentedList>
           <SegmentedRow onPress={handleDeleteAccount} destructive>
-            <Text className="text-red-500 font-medium">Delete Account</Text>
+            <Text className="text-red-500 font-medium">{t('deleteAccount.title')}</Text>
           </SegmentedRow>
         </SegmentedList>
       </ScrollView>
@@ -228,7 +232,7 @@ export default function UserSettingsScreen() {
       <EditFieldSheet
         visible={editingSheet === 'username'}
         onClose={() => setEditingSheet(null)}
-        title="Username"
+        title={t('username')}
         value={currentUser?.username ?? ''}
         autoCapitalize="none"
         onSave={(value) => updateProfile({ username: value })}
@@ -238,7 +242,7 @@ export default function UserSettingsScreen() {
       <EditFieldSheet
         visible={editingSheet === 'name'}
         onClose={() => setEditingSheet(null)}
-        title="Name"
+        title={t('name')}
         value={currentUser?.first_name ?? ''}
         autoCapitalize="words"
         onSave={(value) => updateProfile({ first_name: value })}

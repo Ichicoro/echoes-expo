@@ -7,7 +7,7 @@ import { CURRENCY_SYMBOL } from '@/constants/app';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
-import { formatDateForApi } from '@/lib/date';
+import { formatDateForApi, formatDateTime, formatExpenseDate } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
 import { useUserStore } from '@/store/user';
@@ -22,11 +22,11 @@ import {
 import type { Board, Expense, ExpenseCategory, SplitTypeEnum, User } from '@/types';
 import { userName } from '@/types';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
-import { format } from 'date-fns';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useNavigation } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, InputAccessoryView, Keyboard, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UserAvatar } from './ui/UserAvatar';
@@ -80,6 +80,7 @@ function buildParticipants(board: Board, expense?: Expense): Participant[] {
 
 
 export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) {
+  const { t } = useTranslation('expense');
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
@@ -180,16 +181,20 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   function validateSplits(): string | null {
     if (!(currentBoard?.users.length)) return null;
     const active = displayParticipants.filter((p) => p.isActive);
-    if (active.length === 0) return 'Select at least one person to split with.';
+    if (active.length === 0) return t('split.selectAtLeastOne');
     if (splitType === 'percentage') {
       const total = active.reduce((sum, p) => sum + p.percentage, 0);
       if (Math.abs(total - 100) > 0.5) {
-        return `Splits must add up to 100% (currently ${total.toFixed(1)}%).`;
+        return t('split.mustTotalPercent', { total: total.toFixed(1) });
       }
     } else if (splitType === 'amount') {
       const total = active.reduce((sum, p) => sum + p.amount, 0);
       if (Math.abs(total - amount) > 0.01) {
-        return `Splits must add up to ${CURRENCY_SYMBOL}${amount.toFixed(2)} (currently ${CURRENCY_SYMBOL}${total.toFixed(2)}).`;
+        return t('split.mustTotalAmount', {
+          symbol: CURRENCY_SYMBOL,
+          expected: amount.toFixed(2),
+          total: total.toFixed(2),
+        });
       }
     }
     return null;
@@ -232,11 +237,11 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
       if (expense) {
         await updateExpense(expense.id, payload);
         haptics.success();
-        showToast('Expense updated!', 'success');
+        showToast(t('updated'), 'success');
       } else {
         await createExpense(payload);
         haptics.success();
-        showToast('Expense saved!', 'success');
+        showToast(t('saved'), 'success');
       }
       onSuccess();
     } catch (err) {
@@ -259,6 +264,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     createExpense,
     showToast,
     onSuccess,
+    t,
   ]);
 
   const handleSubmit = useCallback(() => {
@@ -269,19 +275,19 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   async function handleDelete() {
     if (!expense) return;
     Alert.alert(
-      'Delete Expense',
-      'This action cannot be undone.',
+      t('delete.title'),
+      t('delete.messageShort'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common:cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common:delete'),
           style: 'destructive',
           onPress: async () => {
             setIsLoading(true);
             try {
               await deleteExpense(expense.id);
               haptics.success();
-              showToast('Expense deleted!', 'success');
+              showToast(t('delete.done'), 'success');
               onSuccess();
             } catch (err) {
               haptics.error();
@@ -300,19 +306,19 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
 
   useEffect(() => {
     navigation.setOptions({
-      title: expense ? 'Edit Expense' : 'New Expense',
+      title: expense ? t('editTitle') : t('newTitle'),
       headerLeft: () => <HeaderCloseButton onPress={onCancel} />,
       headerRight: () =>
         isLoading ? (
           <ActivityIndicator size="small" />
         ) : (
           <HeaderButton onPress={handleSubmit} disabled={!isValid} tone="emphasized">
-            Save
+            {t('common:save')}
           </HeaderButton>
         ),
       ...headerStyle,
     });
-  }, [navigation, expense, isValid, isLoading, description, amountText, selectedCategory, selectedPayer, selectedDate, splitType, displayParticipants, onCancel, handleSubmit, headerStyle, theme]);
+  }, [navigation, expense, isValid, isLoading, description, amountText, selectedCategory, selectedPayer, selectedDate, splitType, displayParticipants, onCancel, handleSubmit, headerStyle, theme, t]);
 
   return (
     <View className="flex-1">
@@ -338,7 +344,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                   <TextInput
                     className="text-foreground min-w-50 max-w-[80%] text-right"
                     style={{ includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
-                    placeholder="Description"
+                    placeholder={t('descriptionPlaceholder')}
                     placeholderTextColor="#999"
                     value={description}
                     onChangeText={setDescription}
@@ -350,7 +356,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 </View>
               }
             >
-              <Text className="text-foreground min-w-fit">Name</Text>
+              <Text className="text-foreground min-w-fit">{t('name')}</Text>
             </SegmentedRow>
 
             <SegmentedRow
@@ -378,7 +384,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 </View>
               }
             >
-              <Text className="text-foreground">Amount</Text>
+              <Text className="text-foreground">{t('amount')}</Text>
             </SegmentedRow>
 
             {/* Date */}
@@ -387,13 +393,13 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
               trailing={
                 <View className="flex-row items-center gap-2">
                   <Text className="text-foreground-secondary">
-                    {format(selectedDate, 'EEE, MMM d, yyyy')}
+                    {formatExpenseDate(selectedDate)}
                   </Text>
                   <Chevron />
                 </View>
               }
             >
-              <Text className="text-foreground">Date</Text>
+              <Text className="text-foreground">{t('date')}</Text>
             </SegmentedRow>
             {showDatePicker && Platform.OS === 'android' && (
               <DateTimePicker
@@ -415,13 +421,13 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
               trailing={
                 <View className="flex-row items-center gap-2">
                   <Text className="text-foreground-secondary">
-                    {selectedCategory ? `${selectedCategory.emoji} ${selectedCategory.name}` : 'None'}
+                    {selectedCategory ? `${selectedCategory.emoji} ${selectedCategory.name}` : t('common:none')}
                   </Text>
                   <Chevron />
                 </View>
               }
             >
-              <Text className="text-foreground">Category</Text>
+              <Text className="text-foreground">{t('category')}</Text>
             </SegmentedRow>
 
             {/* Paid by */}
@@ -431,13 +437,13 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 trailing={
                   <View className="flex-row items-center gap-2">
                     <Text className="text-foreground-secondary">
-                      {selectedPayer ? userName(selectedPayer) : 'Select'}
+                      {selectedPayer ? userName(selectedPayer) : t('common:select')}
                     </Text>
                     <Chevron />
                   </View>
                 }
               >
-                <Text className="text-foreground">Paid by</Text>
+                <Text className="text-foreground">{t('paidByLabel')}</Text>
               </SegmentedRow>
             )}
           </SegmentedList>
@@ -445,16 +451,16 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
           {/* Split section */}
           {members.length > 0 && (
             <>
-              <SectionTitle>Split</SectionTitle>
+              <SectionTitle>{t('split.title')}</SectionTitle>
               <SegmentedList className="mb-3">
                 <SegmentedRow>
                   <View className="flex-row items-end gap-2 w-full"> 
                     <Picker
                       style={{ width: "100%" }}
                       options={[
-                        { label: 'Equal', value: 'equal' as SplitTypeEnum },
-                        { label: 'Percent', value: 'percentage' as SplitTypeEnum },
-                        { label: 'Amount', value: 'amount' as SplitTypeEnum },
+                        { label: t('split.equal'), value: 'equal' as SplitTypeEnum },
+                        { label: t('split.percent'), value: 'percentage' as SplitTypeEnum },
+                        { label: t('split.amount'), value: 'amount' as SplitTypeEnum },
                       ]}
                       tintColor={theme.accentLight}
                       textColor={theme.text}
@@ -483,11 +489,11 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
           {expense && (
             <>
               <Text className="text-xs text-foreground-secondary text-center mb-3">
-                Created {format(new Date(expense.created_at), 'MMM d, yyyy HH:mm')}
+                {t('createdAt', { date: formatDateTime(expense.created_at) })}
               </Text>
               <SegmentedList className="mt-3">
                 <SegmentedRow onPress={handleDelete} destructive centerContent>
-                  <Text className="text-red-500 font-medium">Delete Expense</Text>
+                  <Text className="text-red-500 font-medium">{t('delete.title')}</Text>
                 </SegmentedRow>
               </SegmentedList>
             </>
@@ -508,7 +514,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-3 pt-4' })}
                 showsVerticalScrollIndicator={false}
               >
-                <SectionTitle first>Date</SectionTitle>
+                <SectionTitle first>{t('date')}</SectionTitle>
                 <DateTimePicker
                   value={selectedDate}
                   accentColor={theme.accent}
@@ -538,7 +544,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
               className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-10' })}
               showsVerticalScrollIndicator={false}
             >
-              <SectionTitle first>Category</SectionTitle>
+              <SectionTitle first>{t('category')}</SectionTitle>
               <SegmentedList>
                 <SegmentedRow
                   onPress={() => { setSelectedCategory(null); setShowCategoryPicker(false); }}
@@ -546,7 +552,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 >
                   <View className="flex-row items-center gap-3 -ml-0.5">
                     <CategoryIcon category={undefined} size={32} />
-                    <Text className="text-foreground">None</Text>
+                    <Text className="text-foreground">{t('common:none')}</Text>
                   </View>
                 </SegmentedRow>
                 {categories.map((cat) => (
@@ -570,7 +576,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                   }}
                   trailing={<Chevron />}
                 >
-                  <Text className="text-foreground">Add Category</Text>
+                  <Text className="text-foreground">{t('board:settings.addCategory')}</Text>
                 </SegmentedRow>
               </SegmentedList>
             </ScrollView>
@@ -600,7 +606,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
               className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-10' })}
               showsVerticalScrollIndicator={false}
             >
-              <SectionTitle first>Paid by</SectionTitle>
+              <SectionTitle first>{t('paidByLabel')}</SectionTitle>
               <SegmentedList>
                 {members.map((user) => (
                   <SegmentedRow
@@ -628,6 +634,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
 }
 
 function HideKeyboardAccessory({ nativeID }: { nativeID: string }) {
+  const { t } = useTranslation('expense');
   const theme = useTheme();
   if (Platform.OS !== 'ios') return null;
   return (
@@ -645,7 +652,7 @@ function HideKeyboardAccessory({ nativeID }: { nativeID: string }) {
               className="flex-row items-center justify-center gap-2 px-4 py-2 rounded-full"
             >
               <SymbolView name={"chevron.down"} tintColor={theme.text} size={18} />
-              <Text className="text-foreground">Hide keyboard</Text>
+              <Text className="text-foreground">{t('common:hideKeyboard')}</Text>
             </Pressable>
           </GlassView>
         ) : (

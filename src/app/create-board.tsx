@@ -8,10 +8,12 @@ import { useBoardStore } from '@/store/board';
 import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from '@/tw';
 import { router, useNavigation } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function CreateBoardScreen() {
+  const { t } = useTranslation('board');
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
@@ -34,7 +36,7 @@ export default function CreateBoardScreen() {
         description: description.trim() || undefined,
       });
       haptics.success();
-      showToast('Board created!', 'success');
+      showToast(t('create.created'), 'success');
       router.back();
     } catch (err) {
       haptics.error();
@@ -46,19 +48,19 @@ export default function CreateBoardScreen() {
 
   useEffect(() => {
     navigation.setOptions({
-      title: 'New Board',
-      headerLeft: () => <HeaderButton onPress={() => router.back()}>Cancel</HeaderButton>,
+      title: t('create.title'),
+      headerLeft: () => <HeaderButton onPress={() => router.back()}>{t('common:cancel')}</HeaderButton>,
       headerRight: () =>
         isLoading ? (
           <ActivityIndicator size="small" />
         ) : (
           <HeaderButton onPress={handleSubmit} disabled={!isValid} tone="emphasized">
-            Save
+            {t('common:save')}
           </HeaderButton>
         ),
       ...headerStyle,
     });
-  }, [navigation, isValid, isLoading, name, description, headerStyle]);
+  }, [navigation, isValid, isLoading, name, description, headerStyle, t]);
 
   return (
     <View className="flex-1">
@@ -77,13 +79,13 @@ export default function CreateBoardScreen() {
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >
-          <SectionTitle first>Board details</SectionTitle>
+          <SectionTitle first>{t('create.details')}</SectionTitle>
           <SegmentedList>
             <SegmentedRow
               trailing={
                 <TextInput
                   className="text-foreground min-w-[200px] text-right"
-                  placeholder="Name"
+                  placeholder={t('create.namePlaceholder')}
                   placeholderTextColor="#999"
                   value={name}
                   onChangeText={setName}
@@ -93,13 +95,13 @@ export default function CreateBoardScreen() {
                 />
               }
             >
-              <Text className="text-foreground">Name</Text>
+              <Text className="text-foreground">{t('create.name')}</Text>
             </SegmentedRow>
             <SegmentedRow
               trailing={
                 <TextInput
                   className="text-foreground min-w-[200px] text-right"
-                  placeholder="Description (optional)"
+                  placeholder={t('create.descriptionPlaceholder')}
                   placeholderTextColor="#999"
                   value={description}
                   onChangeText={setDescription}
@@ -107,7 +109,7 @@ export default function CreateBoardScreen() {
                 />
               }
             >
-              <Text className="text-foreground">Description</Text>
+              <Text className="text-foreground">{t('create.description')}</Text>
             </SegmentedRow>
           </SegmentedList>
         </ScrollView>

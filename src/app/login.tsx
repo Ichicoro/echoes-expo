@@ -9,6 +9,7 @@ import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { openBrowserAsync } from 'expo-web-browser';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable as RNPressable } from 'react-native';
 import {
   LinearTransition,
@@ -41,6 +42,7 @@ const fieldProps =
     : { placeholderTextColor: '#999' };
 
 export default function LoginScreen() {
+  const { t } = useTranslation('auth');
   const insets = useSafeAreaInsets();
   const login = useAuthStore((s) => s.login);
   const signup = useAuthStore((s) => s.signup);
@@ -214,7 +216,7 @@ export default function LoginScreen() {
             {APP_NAME}
           </Text>
           <Text className="text-foreground-secondary text-center mb-10">
-            Shared expenses, simplified.
+            {t('tagline')}
           </Text>
         </Animated.View>
 
@@ -226,7 +228,7 @@ export default function LoginScreen() {
           <TextInput
             className={FIELD_CLASS}
             {...fieldProps}
-            placeholder="Username"
+            placeholder={t('usernamePlaceholder')}
             value={username}
             onChangeText={setUsername}
             autoCapitalize="none"
@@ -234,13 +236,13 @@ export default function LoginScreen() {
             returnKeyType="next"
           />
           {isSignup && usernameTaken && (
-            <Text className="text-red-500 text-sm">That username is taken</Text>
+            <Text className="text-red-500 text-sm">{t('usernameTaken')}</Text>
           )}
           {isSignup && (
             <TextInput
               className={FIELD_CLASS}
               {...fieldProps}
-              placeholder="Name (optional)"
+              placeholder={t('namePlaceholder')}
               value={name}
               onChangeText={setName}
               autoCapitalize="words"
@@ -251,7 +253,7 @@ export default function LoginScreen() {
             <TextInput
               className={FIELD_CLASS}
               {...fieldProps}
-              placeholder="Email"
+              placeholder={t('emailPlaceholder')}
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
@@ -261,13 +263,13 @@ export default function LoginScreen() {
             />
           )}
           {isSignup && emailTaken && (
-            <Text className="text-red-500 text-sm">An account with that email already exists</Text>
+            <Text className="text-red-500 text-sm">{t('emailTaken')}</Text>
           )}
           <View>
             <TextInput
               className={`${FIELD_CLASS} pr-11`}
               {...fieldProps}
-              placeholder="Password"
+              placeholder={t('passwordPlaceholder')}
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
@@ -293,7 +295,7 @@ export default function LoginScreen() {
               <TextInput
                 className={`${FIELD_CLASS} pr-11`}
                 {...fieldProps}
-                placeholder="Confirm Password"
+                placeholder={t('confirmPasswordPlaceholder')}
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 secureTextEntry={!showPassword}
@@ -316,14 +318,14 @@ export default function LoginScreen() {
           )}
 
           {isSignup && confirmPassword.trim().length > 0 && !passwordsMatch && (
-            <Text className="text-red-500 text-sm">Passwords don&apos;t match</Text>
+            <Text className="text-red-500 text-sm">{t('passwordsDontMatch')}</Text>
           )}
 
           <Pressable
             onPress={toggleServerUrl}
             className="flex-row items-center justify-between rounded-xl mt-1"
           >
-            <Text className="text-foreground-secondary">Self-hosted server?</Text>
+            <Text className="text-foreground-secondary">{t('selfHosted')}</Text>
             <Animated.View style={chevronStyle}>
               <Chevron />
             </Animated.View>
@@ -333,7 +335,7 @@ export default function LoginScreen() {
             <TextInput
               className={FIELD_CLASS}
               {...fieldProps}
-              placeholder={`Server URL`}
+              placeholder={t('serverUrlPlaceholder')}
               value={baseUrl}
               onChangeText={setBaseUrl}
               autoCapitalize="none"
@@ -366,7 +368,7 @@ export default function LoginScreen() {
                 <ActivityIndicator color="#fff" />
               ) : (
                 <Text className="text-white font-semibold">
-                  {isSignup ? 'Sign Up' : 'Sign In'}
+                  {isSignup ? t('signUp') : t('signIn')}
                 </Text>
               )}
             </RNPressable>
@@ -374,23 +376,21 @@ export default function LoginScreen() {
 
           <Animated.View style={fadeStyle} className="flex-row justify-center mt-6 gap-1">
             <Text className="text-foreground-secondary">
-              {isSignup ? 'Already have an account?' : "Don't have an account?"}
+              {isSignup ? t('haveAccount') : t('noAccount')}
             </Text>
             <Pressable onPress={() => switchMode(isSignup ? 'login' : 'signup')}>
               <Text className="font-semibold" style={{ color: theme.accent }}>
-                {isSignup ? 'Login' : 'Sign up'}
+                {isSignup ? t('loginLink') : t('signupLink')}
               </Text>
             </Pressable>
           </Animated.View>
           <Animated.View style={fadeStyle}>
             {!isSignup && (
               <View className="flex-row justify-center mt-3 gap-1">
-                <Text className="text-foreground-secondary">
-                  Lost your password?
-                </Text>
+                <Text className="text-foreground-secondary">{t('lostPassword')}</Text>
                 <Pressable onPress={handleForgotPassword}>
                   <Text className="font-semibold" style={{ color: theme.accent }}>
-                    Reset it
+                    {t('resetIt')}
                   </Text>
                 </Pressable>
               </View>
@@ -398,7 +398,7 @@ export default function LoginScreen() {
           </Animated.View>
 
           <Pressable onPress={handlePrivacyPolicy} className="items-center mt-6">
-            <Text className="text-foreground-secondary text-xs underline">Privacy Policy</Text>
+            <Text className="text-foreground-secondary text-xs underline">{t('privacyPolicy')}</Text>
           </Pressable>
         </Animated.View>
       </ScrollView>

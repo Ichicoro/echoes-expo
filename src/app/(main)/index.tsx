@@ -1,8 +1,10 @@
 import { BoardPickerHeader } from '@/components/BoardPickerHeader';
+import { APP_NAME } from '@/constants/app';
 import { useToast } from '@/components/Toast';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { MoneyText } from '@/components/ui/MoneyText';
 import { PullRefreshIndicator } from '@/components/ui/PullRefreshIndicator';
+import { useGenderContext } from '@/hooks/use-gender-context';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
@@ -23,6 +25,7 @@ import { router, Stack } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/build/react-navigation';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Platform, SectionList } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
@@ -206,6 +209,7 @@ function SwipeActions({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation('common');
   const deleteStyle = useAnimatedStyle(() => ({
     width: Math.max(SWIPE_ACTION_WIDTH, -translation.value - SWIPE_ACTION_WIDTH),
   }));
@@ -221,7 +225,7 @@ function SwipeActions({
           {Platform.OS === 'ios' ? (
             <SymbolView name="pencil" size={20} tintColor="#fff" />
           ) : (
-            <Text className="text-white font-medium">Edit</Text>
+            <Text className="text-white font-medium">{t('edit')}</Text>
           )}
         </Pressable>
       </View>
@@ -230,7 +234,7 @@ function SwipeActions({
           {Platform.OS === 'ios' ? (
             <SymbolView name="trash" size={20} tintColor="#fff" />
           ) : (
-            <Text className="text-white font-medium">Delete</Text>
+            <Text className="text-white font-medium">{t('delete')}</Text>
           )}
         </Pressable>
       </Animated.View>
@@ -256,6 +260,7 @@ function ExpenseRow({
   openSwipeableRef: React.RefObject<SwipeableMethods | null>;
   onDelete: (expense: Expense) => void;
 }) {
+  const { t } = useTranslation('expense');
   const swipeableRef = useRef<SwipeableMethods>(null);
   // The underlying Pressable's touch responder isn't reconciled with the
   // swipe pan gesture, so a drag that reveals the actions and then snaps
@@ -329,7 +334,7 @@ function ExpenseRow({
               {expense.description ?? '???'}
             </Text>
             <Text className="text-xs text-foreground-secondary mt-0.5">
-              by {userName(expense.payer)}
+              {t('paidBy', { name: userName(expense.payer) })}
             </Text>
           </View>
 
@@ -361,6 +366,8 @@ function groupExpensesByDay(expenses: Expense[]) {
 }
 
 export default function ExpensesScreen() {
+  const { t, i18n } = useTranslation('expense');
+  const genderContext = useGenderContext();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
   const theme = useTheme();
@@ -378,7 +385,11 @@ export default function ExpensesScreen() {
   const openSwipeableRef = useRef<SwipeableMethods | null>(null);
   const openBoardPicker = useBoardPickerStore((s) => s.open);
 
-  const sections = useMemo(() => groupExpensesByDay(expenses), [expenses]);
+  // i18n.language is load-bearing: groupExpensesByDay keys sections on the
+  // locale-formatted date, so a language switch has to regroup them. The lint
+  // rule can't see the dependency through the i18next singleton.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const sections = useMemo(() => groupExpensesByDay(expenses), [expenses, i18n.language]);
 
   useEffect(() => {
     fetchData();
@@ -390,16 +401,16 @@ export default function ExpensesScreen() {
   }, [refreshExpenses, refreshBoard]);
 
   function confirmDeleteExpense(expense: Expense) {
-    Alert.alert('Delete Expense', 'Are you sure? This cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('delete.title'), t('delete.message', { context: genderContext }), [
+      { text: t('common:cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('common:delete'),
         style: 'destructive',
         onPress: async () => {
           try {
             await deleteExpense(expense.id);
             haptics.success();
-            showToast('Expense deleted', 'success');
+            showToast(t('delete.done'), 'success');
           } catch (err) {
             haptics.error();
             showToast(parseDjangoError(err), 'error');
@@ -413,7 +424,7 @@ export default function ExpensesScreen() {
     <View className="flex-1 bg-background">
       <Stack.Screen
         options={{
-          headerTitle: () => <BoardPickerHeader title="Echoes" />,
+          headerTitle: () => <BoardPickerHeader title={APP_NAME} />,
           ...headerStyle,
         }}
       />
@@ -461,7 +472,7 @@ export default function ExpensesScreen() {
 
       {isLoading && expenses.length === 0 ? (
         <View className="flex-1 items-center justify-center">
-          <Text className="text-zinc-400">Loading…</Text>
+          <Text className="text-zinc-400">{t('common:loading')}</Text>
         </View>
       ) : (
         <CustomRefreshControl
@@ -494,7 +505,7 @@ export default function ExpensesScreen() {
           ListEmptyComponent={
             <View className="flex-1 items-center justify-center py-24">
               <Text className="text-zinc-400 text-center">
-                No expenses yet.{'\n'}Tap + to add your first one!
+                {t('empty')}
               </Text>
             </View>
           }
@@ -542,7 +553,7 @@ export default function ExpensesScreen() {
           <GlassBar>
           <Row spacing={10}>
             <GlassBarButton
-              label="Boards"
+              label={t('board:picker.title')}
               icon={Icon.select({
                 android: require("@/assets/dashboard_2_gear_rounded_fill.xml"),
                 ios: "square.stack.3d.up.fill"
@@ -556,7 +567,7 @@ export default function ExpensesScreen() {
             />
 
             <GlassBarButton
-              label="Add expense"
+              label={t('add')}
               tinted
               icon={Icon.select({
                 android: require("@expo/material-symbols/add.xml"),

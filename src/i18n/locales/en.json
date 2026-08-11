@@ -1,0 +1,294 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Saved!",
+    "delete": "Delete",
+    "close": "Close",
+    "continue": "Continue",
+    "select": "Select",
+    "none": "None",
+    "retry": "Retry",
+    "logout": "Log out",
+    "loading": "Loading…",
+    "notFound": "Not found.",
+    "notAvailable": "n/a",
+    "areYouSure": "Are you sure?",
+    "hideKeyboard": "Hide keyboard",
+    "genericError": "Something went wrong. Please try again.",
+    "unknownError": "An unknown error occurred",
+    "boardsLoadFailed": "Couldn't load your boards. {{error}}",
+    "edit": "Edit"
+  },
+  "auth": {
+    "tagline": "Shared expenses, simplified.",
+    "usernamePlaceholder": "Username",
+    "usernameTaken": "That username is taken",
+    "namePlaceholder": "Name (optional)",
+    "emailPlaceholder": "Email",
+    "emailTaken": "An account with that email already exists",
+    "passwordPlaceholder": "Password",
+    "confirmPasswordPlaceholder": "Confirm Password",
+    "passwordsDontMatch": "Passwords don't match",
+    "selfHosted": "Self-hosted server?",
+    "serverUrlPlaceholder": "Server URL",
+    "signUp": "Sign Up",
+    "signIn": "Sign In",
+    "haveAccount": "Already have an account?",
+    "noAccount": "Don't have an account?",
+    "loginLink": "Login",
+    "signupLink": "Sign up",
+    "lostPassword": "Lost your password?",
+    "resetIt": "Reset it",
+    "privacyPolicy": "Privacy Policy"
+  },
+  "consent": {
+    "crash": {
+      "title": "Help Improve {{appName}}",
+      "body": "{{appName}} can automatically send crash reports and diagnostic logs to help fix bugs and improve reliability. <strong>This never includes your financial data.</strong> You can change this anytime in Settings.",
+      "accept": "Share crash data",
+      "decline": "Don't share crash data"
+    },
+    "push": {
+      "title": "Stay in the Loop",
+      "body": "{{appName}} can notify you when someone adds a new expense to one of your boards. You can turn this off anytime, for the whole app or per board, in Settings.",
+      "accept": "Enable notifications",
+      "decline": "Not now"
+    }
+  },
+  "board": {
+    "create": {
+      "title": "New Board",
+      "created": "Board created!",
+      "details": "Board details",
+      "name": "Name",
+      "namePlaceholder": "Name",
+      "description": "Description",
+      "descriptionPlaceholder": "Description (optional)"
+    },
+    "join": {
+      "title": "Join Board",
+      "submit": "Join",
+      "codeLabel": "Join code",
+      "paste": "Paste code",
+      "hint": "Ask a board member for their 9-digit invite code, found under Settings → Invite Users",
+      "loginFirst": "Log in first to use an invite link.",
+      "clipboardInvalid": "Clipboard doesn't contain a valid 9-digit code",
+      "alreadyMember": "You're already a member!",
+      "joined": "Joined \"{{boardName}}\"!"
+    },
+    "invite": {
+      "title": "Invite Users",
+      "share": "Share code",
+      "reset": "Reset code",
+      "resetTitle": "Reset Code",
+      "resetMessage": "The current code will stop working immediately. Anyone you already invited will need the new one.",
+      "resetConfirm": "Reset",
+      "resetDone": "Code reset!",
+      "resetHint": "Resetting invalidates the code above — anyone with the old one can no longer join.",
+      "shareHint": "Share this code so others can join \"{{boardName}}\"",
+      "qrHint": "Or scan this code — opens {{appName}} and joins \"{{boardName}}\" directly",
+      "shareMessage": "Join my board \"{{boardName}}\" on {{appName}} with code {{code}}\n{{url}}"
+    },
+    "picker": {
+      "title": "Boards",
+      "invitePeople": "Invite people to {{boardName}}",
+      "createNew": "+ Create new board",
+      "joinWithCode": "Join board with code"
+    },
+    "empty": {
+      "welcome": "Welcome to {{appName}}",
+      "body": "Create a board to start tracking expenses, or join one with an invite code.",
+      "create": "Create a board",
+      "join": "Join with a code"
+    },
+    "category": {
+      "newTitle": "New Category",
+      "editTitle": "Edit Category",
+      "namePlaceholder": "Category name",
+      "created": "Category created!",
+      "updated": "Category updated!",
+      "emojiHint": "Tap to choose an emoji"
+    },
+    "settings": {
+      "title": "Board Settings",
+      "noDescription": "No description",
+      "notifications": "Notifications",
+      "notifyOnExpense": "Notify on New Expense",
+      "users": "Users",
+      "categories": "Expense Categories",
+      "addCategory": "Add Category",
+      "inUse": "In use",
+      "dangerZone": "Danger Zone",
+      "leaveBoard": "Leave board",
+      "deleteBoard": "Delete board",
+      "leave": {
+        "title": "Leave Board?",
+        "message": "You'll lose access to \"{{boardName}}\" and its expenses until someone invites you back.",
+        "confirm": "Leave",
+        "secondMessage": "This is your last chance to back out of leaving \"{{boardName}}\".",
+        "secondConfirm": "Yes, leave"
+      },
+      "delete": {
+        "title": "Delete Board?",
+        "message": "\"{{boardName}}\" and all its expenses will be permanently deleted for everyone.",
+        "confirm": "Delete",
+        "secondMessage": "This is your last chance to back out — deleting \"{{boardName}}\" cannot be undone.",
+        "secondConfirm": "Yes, delete"
+      },
+      "removeUser": {
+        "title": "Remove User",
+        "message": "Remove {{userName}} from \"{{boardName}}\"? They'll lose access to this board and its expenses.",
+        "confirm": "Remove",
+        "done": "Removed {{userName}}"
+      },
+      "removeCategory": {
+        "title": "Remove Category",
+        "message": "Remove \"{{categoryName}}\" from \"{{boardName}}\"? This will not delete any expenses in this category.",
+        "confirm": "Remove",
+        "done": "\"{{categoryName}}\" removed"
+      }
+    }
+  },
+  "expense": {
+    "add": "Add expense",
+    "newTitle": "New Expense",
+    "editTitle": "Edit Expense",
+    "notFound": "Expense not found.",
+    "empty": "No expenses yet.\nTap + to add your first one!",
+    "name": "Name",
+    "descriptionPlaceholder": "Description",
+    "amount": "Amount",
+    "date": "Date",
+    "category": "Category",
+    "paidByLabel": "Paid by",
+    "paidBy": "by {{name}}",
+    "createdAt": "Created {{date}}",
+    "saved": "Expense saved!",
+    "updated": "Expense updated!",
+    "delete": {
+      "title": "Delete Expense",
+      "message": "Are you sure? This cannot be undone.",
+      "messageShort": "This action cannot be undone.",
+      "done": "Expense deleted"
+    },
+    "split": {
+      "title": "Split",
+      "equal": "Equal",
+      "percent": "Percent",
+      "amount": "Amount",
+      "selectAtLeastOne": "Select at least one person to split with.",
+      "mustTotalPercent": "Splits must add up to 100% (currently {{total}}%).",
+      "mustTotalAmount": "Splits must add up to {{symbol}}{{expected}} (currently {{symbol}}{{total}})."
+    }
+  },
+  "stats": {
+    "title": "Statistics",
+    "totalSpent": "Total spent",
+    "balances": "Balances",
+    "byPerson": "By person",
+    "byCategory": "By category",
+    "you": "You",
+    "settledUp": "Settled up",
+    "youAreOwed": "you're owed",
+    "isOwed": "is owed",
+    "youOwe": "you owe",
+    "owes": "owes",
+    "empty": {
+      "title": "No expenses yet.",
+      "body": "Add an expense to see spending statistics."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "preferences": "Preferences",
+    "theme": {
+      "label": "Theme",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "language": {
+      "label": "Language",
+      "system": "System"
+    },
+    "accentColor": "Accent Color",
+    "notifications": "Notifications",
+    "pushNotifications": "Push Notifications",
+    "useThisDevice": "Use This Device for Notifications",
+    "useThisDeviceHint": "Re-registers this device and moves its push token to your account.",
+    "push": {
+      "registeredTitle": "Device Registered",
+      "registeredMessage": "This device will now receive push notifications for your account.",
+      "failedTitle": "Could Not Register",
+      "permissionDenied": "Notification permissions are turned off for {{appName}}. Enable them in your device settings and try again.",
+      "notADevice": "Push notifications only work on a physical device."
+    },
+    "sync": "Sync",
+    "realtimeUpdates": "Realtime Updates",
+    "realtime": {
+      "live": "Live",
+      "connecting": "Connecting…",
+      "offline": "Not connected"
+    },
+    "privacy": "Privacy",
+    "shareCrashReports": "Share Crash & Diagnostic Reports",
+    "developer": "Developer",
+    "developerOptions": "Developer Options",
+    "about": "About",
+    "privacyPolicy": "Privacy Policy",
+    "acknowledgements": "Acknowledgements & Licenses",
+    "fonts": "Fonts",
+    "openSourceLibraries": "Open Source Libraries",
+    "license": "License",
+    "licenseUnavailable": "License text unavailable.",
+    "donateOn": "Donate on",
+    "version": "Version {{version}} ({{build}})",
+    "craftedBy": "Crafted with ♥ by {{author}}",
+    "grammaticalGender": {
+      "label": "Grammatical Form",
+      "hint": "Used by languages that inflect for gender. Follows your device Term of Address by default.",
+      "system": "System",
+      "neutral": "Neutral",
+      "feminine": "Feminine",
+      "masculine": "Masculine"
+    }
+  },
+  "user": {
+    "title": "User Settings",
+    "changePhoto": "Change Photo",
+    "username": "Username",
+    "usernameTaken": "That username is taken.",
+    "email": "Email",
+    "emailNotVerified": "Email not verified",
+    "resend": "Resend",
+    "verificationSent": "Verification email sent!",
+    "name": "Name",
+    "galleryPermission": "Permission to access gallery is required.",
+    "uploading": "Uploading picture…",
+    "pictureUpdated": "Profile picture updated!",
+    "signOut": {
+      "title": "Sign Out",
+      "message": "Are you sure you want to sign out?",
+      "confirm": "Sign Out"
+    },
+    "deleteAccount": {
+      "title": "Delete Account",
+      "message": "This will permanently delete your account and profile picture.",
+      "secondTitle": "This cannot be undone",
+      "secondMessage": "Habits and expenses you added to shared boards may remain visible to other members, but your account, profile, and login will be permanently gone.",
+      "thirdTitle": "Are you absolutely sure?",
+      "thirdMessage": "There is no undo. Your account will be gone immediately.",
+      "thirdConfirm": "Delete My Account"
+    }
+  },
+  "developer": {
+    "title": "Developer Options",
+    "sentryEnvironment": "Sentry environment: {{environment}}",
+    "sendTestMessage": "Send Test Message to Sentry",
+    "throwTestError": "Throw Test Error (crashes app)",
+    "resetPrompt": "Reset Crash/Diagnostics Prompt",
+    "promptReset": "Crash reporting prompt reset.",
+    "messageSent": "Sent a test message to Sentry."
+  }
+}

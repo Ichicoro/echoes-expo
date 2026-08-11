@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { HeaderButton } from '@/components/ui/HeaderButton';
 import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { SectionTitle } from '@/components/ui/SegmentedList';
+import { useGenderContext } from '@/hooks/use-gender-context';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
@@ -13,6 +14,7 @@ import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from '@/tw';
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform } from 'react-native';
 import Animated, {
   interpolateColor,
@@ -32,6 +34,8 @@ function maskGroups(code: string): string[] {
 }
 
 export default function JoinBoardScreen() {
+  const { t } = useTranslation('board');
+  const genderContext = useGenderContext();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
@@ -50,9 +54,9 @@ export default function JoinBoardScreen() {
   // while logged out entirely — bounce to login rather than showing the form.
   useEffect(() => {
     if (!authInitialized || token) return;
-    showToast('Log in first to use an invite link.', 'warning');
+    showToast(t('join.loginFirst'), 'warning');
     router.replace('/login');
-  }, [authInitialized, token, showToast]);
+  }, [authInitialized, token, showToast, t]);
 
   const code = rawInput.replace(/\D/g, '').slice(0, 9);
   const groups = maskGroups(code);
@@ -111,7 +115,7 @@ export default function JoinBoardScreen() {
     const text = await Clipboard.getStringAsync();
     const digits = text.replace(/\D/g, '').slice(0, 9);
     if (digits.length !== 9) {
-      showError('Clipboard doesn’t contain a valid 9-digit code');
+      showError(t('join.clipboardInvalid'));
       return;
     }
     handleChangeText(digits);
@@ -127,9 +131,9 @@ export default function JoinBoardScreen() {
       const board = await joinBoard(code);
       haptics.success();
       if (board.already_member) {
-        showToast(`You're already a member!`, 'warning');
+        showToast(t('join.alreadyMember'), 'warning');
       } else {
-        showToast(`Joined "${board.name}"!`, 'success');
+        showToast(t('join.joined', { boardName: board.name, context: genderContext }), 'success');
       }
       router.back();
     } catch (err) {
@@ -137,23 +141,23 @@ export default function JoinBoardScreen() {
     } finally {
       setIsLoading(false);
     }
-  }, [rawInput, joinBoard, showToast, showError]);
+  }, [rawInput, joinBoard, showToast, showError, t, genderContext]);
 
   useEffect(() => {
     navigation.setOptions({
-      title: 'Join Board',
+      title: t('join.title'),
       headerLeft: () => <HeaderCloseButton onPress={() => router.back()} />,
       headerRight: () =>
         isLoading ? (
           <ActivityIndicator size="small" />
         ) : (
           <HeaderButton onPress={handleSubmit} disabled={!isValid} tone="emphasized">
-            Join
+            {t('join.submit')}
           </HeaderButton>
         ),
       ...headerStyle,
     });
-  }, [navigation, isValid, isLoading, code, headerStyle, handleSubmit]);
+  }, [navigation, isValid, isLoading, code, headerStyle, handleSubmit, t]);
 
   if (!authInitialized || !token) {
     return (
@@ -179,7 +183,7 @@ export default function JoinBoardScreen() {
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
         >
-          <SectionTitle first>Join code</SectionTitle>
+          <SectionTitle first>{t('join.codeLabel')}</SectionTitle>
           <View className="items-center py-6 bg-background-element rounded-[20px] mb-3">
             <Animated.View style={[{ position: 'relative' }, shakeStyle]}>
               <Animated.Text
@@ -232,11 +236,11 @@ export default function JoinBoardScreen() {
               />
             </Animated.View>
             <Text className="text-xs text-foreground-secondary mt-2 text-center px-6">
-              Ask a board member for their 9-digit invite code, found under Settings → Invite Users
+              {t('join.hint')}
             </Text>
             </View>
             <Button variant="light" onPress={handlePaste}>
-              Paste code
+              {t('join.paste')}
             </Button>
             {invalidMessage && (
               <Animated.Text

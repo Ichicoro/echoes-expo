@@ -4,10 +4,12 @@ import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { Text, View } from '@/tw';
 import { router, Stack } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function AcknowledgementsScreen() {
+  const { t } = useTranslation('settings');
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
   const theme = useTheme();
@@ -19,7 +21,7 @@ export default function AcknowledgementsScreen() {
           headerShown: true,
           headerLargeTitleEnabled: false,
           headerTitleAlign: 'center',
-          title: 'Acknowledgements & Licenses',
+          title: t('acknowledgements'),
           ...headerStyle,
         }}
       />
@@ -32,7 +34,7 @@ export default function AcknowledgementsScreen() {
         }}
         showsVerticalScrollIndicator={false}
       >
-        <SectionTitle first>Fonts</SectionTitle>
+        <SectionTitle first>{t('fonts')}</SectionTitle>
         <SegmentedList className="mb-1">
           {fontAcknowledgements.map((item) => (
             <SegmentedRow
@@ -59,7 +61,7 @@ export default function AcknowledgementsScreen() {
           ))}
         </SegmentedList>
 
-        <SectionTitle>Open Source Libraries</SectionTitle>
+        <SectionTitle>{t('openSourceLibraries')}</SectionTitle>
         <SegmentedList>
           {packageAcknowledgements.map((item) => (
             <SegmentedRow

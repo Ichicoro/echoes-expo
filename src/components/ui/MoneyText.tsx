@@ -1,4 +1,5 @@
 import { CURRENCY_SYMBOL } from '@/constants/app';
+import { formatAmount } from '@/lib/number';
 import { Text, View } from '@/tw';
 
 type MoneyTextSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
@@ -43,7 +44,7 @@ export function MoneyText({ amount, size = 'md', tone = 'neutral', className }: 
         style={{ fontSize: amountSize }}
         className={`${TONE_MAP[tone]} font-basteleur-bold`}
       >
-        {amount.toFixed(2)}
+        {formatAmount(amount)}
       </Text>
     </View>
   );

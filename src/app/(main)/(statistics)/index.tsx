@@ -4,6 +4,7 @@ import { SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/Segme
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
+import { formatPercent } from '@/lib/number';
 import { categoryLegendRows, userLegendRows, type LegendRow } from '@/lib/stats';
 import { useBoardStore } from '@/store/board';
 import { useStatsStore } from '@/store/stats';
@@ -13,6 +14,7 @@ import { userName, type BoardStats } from '@/types';
 import { Host, Icon } from '@expo/ui';
 import { Stack, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -25,11 +27,18 @@ function BalanceRow({
   balance: BoardStats['balances'][number];
   currentUserId?: string;
 }) {
+  const { t } = useTranslation('stats');
   const isSelf = balance.user.id === currentUserId;
-  const name = isSelf ? 'You' : userName(balance.user);
+  const name = isSelf ? t('you') : userName(balance.user);
   const settled = Math.abs(balance.balance) < SETTLED_THRESHOLD;
   const isOwed = balance.balance >= 0;
-  const caption = settled ? 'Settled up' : isOwed ? (isSelf ? "you're owed" : 'is owed') : (isSelf ? 'you owe' : 'owes');
+  // Four separate keys rather than a composed sentence: the verb agrees with
+  // person, which doesn't survive concatenation in other languages.
+  const caption = settled
+    ? t('settledUp')
+    : isOwed
+      ? isSelf ? t('youAreOwed') : t('isOwed')
+      : isSelf ? t('youOwe') : t('owes');
 
   return (
     <View className="flex-row items-center ">
@@ -50,9 +59,10 @@ function BalanceRow({
 }
 
 function BalancesSection({ balances, currentUserId }: { balances: BoardStats['balances']; currentUserId?: string }) {
+ const { t } = useTranslation('stats');
  return (
   <View>
-     <SectionTitle>Balances</SectionTitle>
+     <SectionTitle>{t('balances')}</SectionTitle>
      <SegmentedList>
        {balances.map((b) => (
          <SegmentedRow key={b.user.id}>
@@ -101,7 +111,7 @@ function StatsSection({ title, rows }: { title: string; rows: LegendRow[] }) {
                   {row.label}
                 </Text>
                 <Text className="text-foreground-secondary text-xs mr-2">
-                  {Math.round(row.percent * 100)}%
+                  {formatPercent(row.percent)}
                 </Text>
                 <MoneyText amount={row.value} size="sm" />
               </View>
@@ -114,6 +124,7 @@ function StatsSection({ title, rows }: { title: string; rows: LegendRow[] }) {
 }
 
 export default function StatisticsScreen() {
+  const { t } = useTranslation('stats');
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const themeMode = useResolvedThemeMode();
@@ -158,7 +169,7 @@ export default function StatisticsScreen() {
     <View className="flex-1 bg-background">
       <Stack.Screen
         options={{
-          headerTitle: "Statistics",
+          headerTitle: t('title'),
           ...headerStyle,
           // RNS only calls configureWithTransparentBackground when the header's
           // backgroundColor has alpha 0 — otherwise the bar is opaque (black in
@@ -177,14 +188,14 @@ export default function StatisticsScreen() {
             android: require("@/assets/arrow_back_rounded_fill.xml"),
             ios: 'xmark'
           })}
-          accessibilityLabel="Close"
+          accessibilityLabel={t('common:close')}
           onPress={() => router.back()}
         />
       </Stack.Toolbar>
       <View className="flex-1 bg-background">
         {isLoading && !stats ? (
           <View className="flex-1 items-center justify-center">
-            <Text className="text-zinc-400">Loading…</Text>
+            <Text className="text-zinc-400">{t('common:loading')}</Text>
           </View>
         ) : isEmpty ? (
           <View className="flex-1 items-center justify-center">
@@ -192,10 +203,10 @@ export default function StatisticsScreen() {
               <Icon name={barChartIcon} size={64} color={theme.text} />
             </Host>
             <Text className="text-foreground text-xl mt-6 px-6 text-center">
-              No expenses yet.
+              {t('empty.title')}
             </Text>
             <Text className="text-foreground-secondary text-base mt-1 px-6 text-center">
-              Add an expense to see spending statistics.
+              {t('empty.body')}
             </Text>
           </View>
         ) : (
@@ -204,7 +215,7 @@ export default function StatisticsScreen() {
             contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom }}
           >
             <View className="items-center py-2">
-              <Text className="text-foreground-secondary text-lg">Total spent</Text>
+              <Text className="text-foreground-secondary text-lg">{t('totalSpent')}</Text>
               <MoneyText amount={stats?.total ?? 0} size="xl" />
             </View>
 
@@ -212,8 +223,8 @@ export default function StatisticsScreen() {
               <BalancesSection balances={stats.balances} currentUserId={currentUserId} />
             )}
 
-            <StatsSection title="By person" rows={byUserRows} />
-            <StatsSection title="By category" rows={byCategoryRows} />
+            <StatsSection title={t('byPerson')} rows={byUserRows} />
+            <StatsSection title={t('byCategory')} rows={byCategoryRows} />
           </ScrollView>
         )}
       </View>

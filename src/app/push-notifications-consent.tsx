@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/Button';
+import { APP_NAME } from '@/constants/app';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { registerForPushNotifications } from '@/lib/push-notifications';
@@ -8,9 +9,11 @@ import { ScrollView, Text, View } from '@/tw';
 import { router, useNavigation } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BackHandler } from 'react-native';
 
 export default function PushNotificationsConsentScreen() {
+  const { t } = useTranslation('consent');
   const navigation = useNavigation();
   const headerStyle = useHeaderGlobalStyle();
   const theme = useTheme();
@@ -19,13 +22,13 @@ export default function PushNotificationsConsentScreen() {
 
   useEffect(() => {
     navigation.setOptions({
-      title: 'Stay in the Loop',
+      title: t('push.title'),
       headerLeft: () => null,
       headerBackVisible: false,
       gestureEnabled: false,
       ...headerStyle,
     });
-  }, [navigation, headerStyle]);
+  }, [navigation, headerStyle, t]);
 
   // Block the Android hardware back button — this screen isn't dismissable until answered.
   useEffect(() => {
@@ -76,18 +79,17 @@ export default function PushNotificationsConsentScreen() {
           />
         </View>
         <Text className="text-foreground text-2xl font-basteleur-bold text-center mb-6">
-          Stay in the Loop
+          {t('push.title')}
         </Text>
         <Text className="text-foreground-secondary text-center mb-8 px-2">
-          Echoes can notify you when someone adds a new expense to one of your boards. You can turn
-          this off anytime, for the whole app or per board, in Settings.
+          {t('push.body', { appName: APP_NAME })}
         </Text>
         <View className="gap-3">
           <Button variant="primary" onPress={() => handleAnswer(true)} disabled={isSubmitting}>
-            Enable notifications
+            {t('push.accept')}
           </Button>
           <Button variant="secondary" onPress={() => handleAnswer(false)} disabled={isSubmitting}>
-            Not now
+            {t('push.decline')}
           </Button>
         </View>
       </ScrollView>

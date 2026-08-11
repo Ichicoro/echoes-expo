@@ -6,9 +6,11 @@ import { useBoardPickerStore } from '@/store/boardPicker';
 import { Pressable, Text, View } from '@/tw';
 import { Redirect, Stack } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator } from 'react-native';
 
 export default function MainLayout() {
+  const { t } = useTranslation('common');
   const token = useAuthStore((s) => s.token);
   const initialized = useAuthStore((s) => s.initialized);
   const logout = useAuthStore((s) => s.logout);
@@ -46,7 +48,7 @@ export default function MainLayout() {
     return (
       <View className="flex-1 items-center justify-center bg-background px-6 gap-3">
         <Text className="text-foreground text-center mb-4">
-          Couldn&apos;t load your boards. {boardsError}
+          {t('boardsLoadFailed', { error: boardsError })}
         </Text>
         <Pressable
           onPress={() => {
@@ -55,7 +57,7 @@ export default function MainLayout() {
           }}
           className="rounded-xl py-3 px-6 bg-background-element active:opacity-80"
         >
-          <Text className="text-foreground font-semibold">Retry</Text>
+          <Text className="text-foreground font-semibold">{t('retry')}</Text>
         </Pressable>
         <Pressable
           onPress={() => {
@@ -63,7 +65,7 @@ export default function MainLayout() {
           }}
           className="rounded-xl py-3 px-6 bg-red-600 active:opacity-80"
         >
-          <Text className="text-foreground font-semibold">Logout</Text>
+          <Text className="text-foreground font-semibold">{t('logout')}</Text>
         </Pressable>
       </View>
     );

@@ -4,6 +4,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useBoardStore } from '@/store/board';
 import { ScrollView, Text, View } from '@/tw';
 import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 
 interface BoardPickerProps {
@@ -12,6 +13,7 @@ interface BoardPickerProps {
 }
 
 export function BoardPicker({ visible, onClose }: BoardPickerProps) {
+  const { t } = useTranslation('board');
   const boards = useBoardStore((s) => s.boards);
   const currentBoard = useBoardStore((s) => s.currentBoard);
   const switchBoard = useBoardStore((s) => s.switchBoard);
@@ -39,7 +41,7 @@ export function BoardPicker({ visible, onClose }: BoardPickerProps) {
                       {board.description}
                     </Text>
                   ) : (
-                    <Text className="text-sm text-zinc-400 italic mt-0.5">No description</Text>
+                    <Text className="text-sm text-zinc-400 italic mt-0.5">{t('settings.noDescription')}</Text>
                   )}
                 </View>
               }
@@ -61,7 +63,9 @@ export function BoardPicker({ visible, onClose }: BoardPickerProps) {
               onClose();
               requestAnimationFrame(() => router.push('/board-invite' as never));
             }}>
-              <Text className="text-center font-medium" style={{ color: theme.accent }}>Invite people to {currentBoard.name}</Text>
+              <Text className="text-center font-medium" style={{ color: theme.accent }}>
+                {t('picker.invitePeople', { boardName: currentBoard.name })}
+              </Text>
             </SegmentedRow>
           </SegmentedList>
         )}
@@ -70,13 +74,13 @@ export function BoardPicker({ visible, onClose }: BoardPickerProps) {
             onClose();
             requestAnimationFrame(() => router.push('/create-board' as never));
           }}>
-            <Text className="text-center font-medium" style={{ color: theme.accent }}>+ Create new board</Text>
+            <Text className="text-center font-medium" style={{ color: theme.accent }}>{t('picker.createNew')}</Text>
           </SegmentedRow>
           <SegmentedRow onPress={() => {
             onClose();
             requestAnimationFrame(() => router.push('/join' as never));
           }}>
-            <Text className="text-center font-medium" style={{ color: theme.accent }}>Join board with code</Text>
+            <Text className="text-center font-medium" style={{ color: theme.accent }}>{t('picker.joinWithCode')}</Text>
           </SegmentedRow>
         </SegmentedList>
       </ScrollView>

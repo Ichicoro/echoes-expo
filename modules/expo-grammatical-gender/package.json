@@ -1,0 +1,7 @@
+{
+  "name": "expo-grammatical-gender",
+  "version": "1.0.0",
+  "description": "Reads the user's preferred grammatical gender (iOS Term of Address, Android GrammaticalInflectionManager).",
+  "main": "index.ts",
+  "private": true
+}

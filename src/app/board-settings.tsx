@@ -4,6 +4,7 @@ import { useToast } from '@/components/Toast';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
+import { useGenderContext } from '@/hooks/use-gender-context';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
@@ -16,6 +17,7 @@ import { Icon } from '@expo/ui';
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Platform, Switch } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -104,6 +106,7 @@ function ExpenseCategoryRow({
   onEdit: (category: ExpenseCategory) => void;
   openSwipeableRef: React.RefObject<SwipeableMethods | null>;
 }) {
+  const { t } = useTranslation('board');
   const swipeableRef = useRef<SwipeableMethods>(null);
   // The underlying Pressable's touch responder isn't reconciled with the
   // swipe pan gesture, so a drag that reveals the trash icon and then snaps
@@ -157,7 +160,7 @@ function ExpenseCategoryRow({
         trailing={
           <View className="flex-row gap-2 items-center">
             {category.in_use ? (
-              <Text className="text-foreground-secondary text-sm">In use</Text>
+              <Text className="text-foreground-secondary text-sm">{t('settings.inUse')}</Text>
             ) : undefined}
             <Chevron />
           </View>
@@ -167,21 +170,26 @@ function ExpenseCategoryRow({
   );
 }
 
-function confirmTwice(
-  actionLabel: string,
-  firstMessage: string,
-  secondMessage: string,
-  onConfirm: () => void,
-) {
-  Alert.alert(`${actionLabel} Board?`, firstMessage, [
-    { text: 'Cancel', style: 'cancel' },
+interface ConfirmTwiceStrings {
+  cancel: string;
+  title: string;
+  message: string;
+  confirm: string;
+  secondTitle: string;
+  secondMessage: string;
+  secondConfirm: string;
+}
+
+function confirmTwice(s: ConfirmTwiceStrings, onConfirm: () => void) {
+  Alert.alert(s.title, s.message, [
+    { text: s.cancel, style: 'cancel' },
     {
-      text: actionLabel,
+      text: s.confirm,
       style: 'destructive',
       onPress: () => {
-        Alert.alert(`Are you sure?`, secondMessage, [
-          { text: 'Cancel', style: 'cancel' },
-          { text: `Yes, ${actionLabel.toLowerCase()}`, style: 'destructive', onPress: onConfirm },
+        Alert.alert(s.secondTitle, s.secondMessage, [
+          { text: s.cancel, style: 'cancel' },
+          { text: s.secondConfirm, style: 'destructive', onPress: onConfirm },
         ]);
       },
     },
@@ -189,6 +197,8 @@ function confirmTwice(
 }
 
 export default function BoardSettingsScreen() {
+  const { t } = useTranslation('board');
+  const genderContext = useGenderContext();
   const currentBoard = useBoardStore((s) => s.currentBoard);
   const leaveBoard = useBoardStore((s) => s.leaveBoard);
   const deleteBoard = useBoardStore((s) => s.deleteBoard);
@@ -211,9 +221,15 @@ export default function BoardSettingsScreen() {
   function handleLeave() {
     if (!currentBoard) return;
     confirmTwice(
-      'Leave',
-      `You'll lose access to "${currentBoard.name}" and its expenses until someone invites you back.`,
-      `This is your last chance to back out of leaving "${currentBoard.name}".`,
+      {
+        cancel: t('common:cancel'),
+        title: t('settings.leave.title'),
+        message: t('settings.leave.message', { boardName: currentBoard.name }),
+        confirm: t('settings.leave.confirm'),
+        secondTitle: t('common:areYouSure', { context: genderContext }),
+        secondMessage: t('settings.leave.secondMessage', { boardName: currentBoard.name }),
+        secondConfirm: t('settings.leave.secondConfirm'),
+      },
       async () => {
         setIsLeaving(true);
         try {
@@ -232,18 +248,18 @@ export default function BoardSettingsScreen() {
 
   function confirmRemoveUser(user: User) {
     Alert.alert(
-      'Remove User',
-      `Remove ${userName(user)} from "${currentBoard?.name}"? They'll lose access to this board and its expenses.`,
+      t('settings.removeUser.title'),
+      t('settings.removeUser.message', { userName: userName(user), boardName: currentBoard?.name }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common:cancel'), style: 'cancel' },
         {
-          text: 'Remove',
+          text: t('settings.removeUser.confirm'),
           style: 'destructive',
           onPress: async () => {
             try {
               await removeUser(user.id);
               haptics.success();
-              showToast(`${userName(user)} removed`, 'success');
+              showToast(t('settings.removeUser.done', { userName: userName(user) }), 'success');
             } catch (err) {
               haptics.error();
               showToast(parseDjangoError(err), 'error');
@@ -256,18 +272,21 @@ export default function BoardSettingsScreen() {
 
   function confirmRemoveCategory(category: ExpenseCategory) {
     Alert.alert(
-      'Remove Category',
-      `Remove "${category.name}" from "${currentBoard?.name}"? This will not delete any expenses in this category.`,
+      t('settings.removeCategory.title'),
+      t('settings.removeCategory.message', {
+        categoryName: category.name,
+        boardName: currentBoard?.name,
+      }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common:cancel'), style: 'cancel' },
         {
-          text: 'Remove',
+          text: t('settings.removeCategory.confirm'),
           style: 'destructive',
           onPress: async () => {
             try {
               await deleteExpenseCategory(category.id);
               haptics.success();
-              showToast(`"${category.name}" removed`, 'success');
+              showToast(t('settings.removeCategory.done', { categoryName: category.name }), 'success');
             } catch (err) {
               haptics.error();
               showToast(parseDjangoError(err), 'error');
@@ -281,9 +300,15 @@ export default function BoardSettingsScreen() {
   function handleDelete() {
     if (!currentBoard) return;
     confirmTwice(
-      'Delete',
-      `"${currentBoard.name}" and all its expenses will be permanently deleted for everyone.`,
-      `This is your last chance to back out — deleting "${currentBoard.name}" cannot be undone.`,
+      {
+        cancel: t('common:cancel'),
+        title: t('settings.delete.title'),
+        message: t('settings.delete.message', { boardName: currentBoard.name }),
+        confirm: t('settings.delete.confirm'),
+        secondTitle: t('common:areYouSure', { context: genderContext }),
+        secondMessage: t('settings.delete.secondMessage', { boardName: currentBoard.name }),
+        secondConfirm: t('settings.delete.secondConfirm'),
+      },
       async () => {
         setIsDeleting(true);
         try {
@@ -308,13 +333,13 @@ export default function BoardSettingsScreen() {
           headerLargeTitleEnabled: false,
           headerTitleAlign: 'center',
           headerBackButtonDisplayMode: 'minimal',
-          title: 'Board Settings',
+          title: t('settings.title'),
           ...headerStyle,
         }}
       />
       {Platform.OS === 'ios' && (
         <Stack.Toolbar placement='left'>
-          <Stack.Toolbar.Button icon={"xmark"} accessibilityLabel="Close" onPress={() => router.back()} />
+          <Stack.Toolbar.Button icon={"xmark"} accessibilityLabel={t('common:close')} onPress={() => router.back()} />
         </Stack.Toolbar>
       )}
       {SHOW_SHARE_BUTTON_HEADER && (
@@ -343,12 +368,12 @@ export default function BoardSettingsScreen() {
             <View className="bg-background-element rounded-[20px] p-4 mb-3 flex flex-col items-center justify-center">
               <Text className="text-lg font-basteleur-bold text-center text-foreground">{currentBoard.name}</Text>
               <Text className="text-sm text-foreground-secondary text-center mt-1">
-                {currentBoard.description ?? 'No description'}
+                {currentBoard.description ?? t('settings.noDescription')}
               </Text>
             </View>
             <SegmentedList>
               <SegmentedRow
-                leading={<Text className="text-foreground">Name</Text>}
+                leading={<Text className="text-foreground">{t('create.name')}</Text>}
                 trailing={
                   <View className="flex-row items-center gap-2">
                     <Text className="text-foreground-secondary">{currentBoard.name}</Text>
@@ -358,11 +383,11 @@ export default function BoardSettingsScreen() {
                 onPress={() => setEditingSheet('name')}
               />
               <SegmentedRow
-                leading={<Text className="text-foreground">Description</Text>}
+                leading={<Text className="text-foreground">{t('create.description')}</Text>}
                 trailing={
                   <View className="flex-row items-center gap-2">
                     <Text className="text-foreground-secondary max-w-40" numberOfLines={1}>
-                      {currentBoard.description ?? 'n/a'}
+                      {currentBoard.description ?? t('common:notAvailable')}
                     </Text>
                     <Chevron />
                   </View>
@@ -371,10 +396,10 @@ export default function BoardSettingsScreen() {
               />
             </SegmentedList>
 
-            <SectionTitle>Notifications</SectionTitle>
+            <SectionTitle>{t('settings.notifications')}</SectionTitle>
             <SegmentedList>
               <SegmentedRow
-                leading={<Text className="text-foreground">Notify on New Expense</Text>}
+                leading={<Text className="text-foreground">{t('settings.notifyOnExpense')}</Text>}
                 trailing={
                   <Switch
                     value={currentBoard.notify_on_expense ?? true}
@@ -386,7 +411,7 @@ export default function BoardSettingsScreen() {
               />
             </SegmentedList>
 
-            <SectionTitle>Users</SectionTitle>
+            <SectionTitle>{t('settings.users')}</SectionTitle>
             <SegmentedList>
               {currentBoard.users.map((user) => (
                 <UserRow
@@ -405,11 +430,11 @@ export default function BoardSettingsScreen() {
                 onPress={() => router.push('/board-invite' as never)}
                 centerContent
               >
-                <Text className="font-medium" style={{ color: theme.accent }}>Invite Users</Text>
+                <Text className="font-medium" style={{ color: theme.accent }}>{t('invite.title')}</Text>
               </SegmentedRow>
             </SegmentedList>
 
-            <SectionTitle>Expense Categories</SectionTitle>
+            <SectionTitle>{t('settings.categories')}</SectionTitle>
             <SegmentedList>
               {currentBoard.expense_categories.filter(x => x.board !== null).map((category) => (
                 <ExpenseCategoryRow
@@ -425,11 +450,11 @@ export default function BoardSettingsScreen() {
                 onPress={() => setShowAddCategory(true)}
                 centerContent
               >
-                <Text className="font-medium" style={{ color: theme.accent }}>Add Category</Text>
+                <Text className="font-medium" style={{ color: theme.accent }}>{t('settings.addCategory')}</Text>
               </SegmentedRow>
             </SegmentedList>
 
-            <SectionTitle>Danger Zone</SectionTitle>
+            <SectionTitle>{t('settings.dangerZone')}</SectionTitle>
 
             {currentBoard.users.length > 1 && (
               <SegmentedList className="mb-3">
@@ -437,7 +462,7 @@ export default function BoardSettingsScreen() {
                   {isLeaving ? (
                     <ActivityIndicator size="small" />
                   ) : (
-                    <Text className="text-red-500 font-medium">Leave board</Text>
+                    <Text className="text-red-500 font-medium">{t('settings.leaveBoard')}</Text>
                   )}
                 </SegmentedRow>
               </SegmentedList>
@@ -448,7 +473,7 @@ export default function BoardSettingsScreen() {
                 {isDeleting ? (
                   <ActivityIndicator size="small" />
                 ) : (
-                  <Text className="text-red-500 font-medium">Delete board</Text>
+                  <Text className="text-red-500 font-medium">{t('settings.deleteBoard')}</Text>
                 )}
               </SegmentedRow>
             </SegmentedList>
@@ -461,7 +486,7 @@ export default function BoardSettingsScreen() {
           <EditFieldSheet
             visible={editingSheet === 'name'}
             onClose={() => setEditingSheet(null)}
-            title="Name"
+            title={t('create.name')}
             value={currentBoard.name}
             onSave={(value) => updateBoard({ name: value })}
           />
@@ -469,7 +494,7 @@ export default function BoardSettingsScreen() {
           <EditFieldSheet
             visible={editingSheet === 'description'}
             onClose={() => setEditingSheet(null)}
-            title="Description"
+            title={t('create.description')}
             value={currentBoard.description ?? ''}
             multiline
             onSave={(value) => updateBoard({ description: value })}

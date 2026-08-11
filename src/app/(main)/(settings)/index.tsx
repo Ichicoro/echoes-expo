@@ -3,7 +3,10 @@ import { AccentColorSwatches } from '@/components/ui/AccentColorSwatches';
 import { ConnectionIndicator } from '@/components/ui/ConnectionIndicator';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
+import { APP_NAME } from '@/constants/app';
 import { Colors } from '@/constants/theme';
+import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type Language } from '@/i18n';
+import { GRAMMATICAL_GENDERS, type GrammaticalGenderSetting } from '@/i18n/gender';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { haptics } from '@/lib/haptics';
@@ -21,17 +24,18 @@ import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Image, Platform, Pressable, Switch } from 'react-native';
 import { SvgFromUri } from 'react-native-svg';
 
 type ThemeMode = 'system' | 'light' | 'dark';
-let themeText = {
-  system: 'System',
-  light: 'Light',
-  dark: 'Dark',
-}
+const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark'];
+
+/** Sentinel for "follow the device locale" in the language menu. */
+const SYSTEM_LANGUAGE = 'system';
 
 export default function SettingsScreen() {
+  const { t } = useTranslation('settings');
   const currentUser = useUserStore((s) => s.currentUser);
   // const currentBoard = useBoardStore((s) => s.currentBoard);
   const baseUrl = useAuthStore((s) => s.baseUrl);
@@ -40,6 +44,10 @@ export default function SettingsScreen() {
   const accentColor = useSettingsStore((s) => s.accentColor);
   const crashReportingEnabled = useSettingsStore((s) => s.crashReportingEnabled);
   const setThemeMode = useSettingsStore((s) => s.setThemeMode);
+  const language = useSettingsStore((s) => s.language);
+  const setLanguage = useSettingsStore((s) => s.setLanguage);
+  const grammaticalGender = useSettingsStore((s) => s.grammaticalGender);
+  const setGrammaticalGender = useSettingsStore((s) => s.setGrammaticalGender);
   // const setOledDarkMode = useSettingsStore((s) => s.setOledDarkMode);
   const setAccentColor = useSettingsStore((s) => s.setAccentColor);
   const setCrashReportingEnabled = useSettingsStore((s) => s.setCrashReportingEnabled);
@@ -52,6 +60,19 @@ export default function SettingsScreen() {
 
   const iconColor = `${theme.text}${parseInt("24", 16)}`;
 
+  const genderText: Record<GrammaticalGenderSetting, string> = {
+    system: t('grammaticalGender.system'),
+    neutral: t('grammaticalGender.neutral'),
+    feminine: t('grammaticalGender.feminine'),
+    masculine: t('grammaticalGender.masculine'),
+  };
+
+  const themeText: Record<ThemeMode, string> = {
+    system: t('theme.system'),
+    light: t('theme.light'),
+    dark: t('theme.dark'),
+  };
+
   async function handleRegisterThisDevice() {
     if (registeringDevice) return;
     setRegisteringDevice(true);
@@ -59,19 +80,16 @@ export default function SettingsScreen() {
       const result = await registerForPushNotifications({ allowPrompt: true });
       if (result === 'registered') {
         haptics.success();
-        Alert.alert(
-          'Device Registered',
-          'This device will now receive push notifications for your account.',
-        );
+        Alert.alert(t('push.registeredTitle'), t('push.registeredMessage'));
       } else {
         haptics.error();
         Alert.alert(
-          'Could Not Register',
+          t('push.failedTitle'),
           result === 'permission-denied'
-            ? 'Notification permissions are turned off for Echoes. Enable them in your device settings and try again.'
+            ? t('push.permissionDenied', { appName: APP_NAME })
             : result === 'not-a-device'
-              ? 'Push notifications only work on a physical device.'
-              : 'Something went wrong. Please try again.',
+              ? t('push.notADevice')
+              : t('common:genericError'),
         );
       }
     } finally {
@@ -85,7 +103,7 @@ export default function SettingsScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <Stack.Screen options={{ title: 'Settings', ...headerStyle, }} />
+      <Stack.Screen options={{ title: t('title'), ...headerStyle, }} />
       {/* Presented as a fullScreenModal, which has no swipe-to-dismiss — the
           close button is the only way out. */}
       <Stack.Toolbar placement='left'>
@@ -94,7 +112,7 @@ export default function SettingsScreen() {
             android: require("@/assets/arrow_back_rounded_fill.xml"),
             ios: 'xmark'
           })}
-          accessibilityLabel="Close"
+          accessibilityLabel={t('common:close')}
           onPress={() => router.back()}
         />
       </Stack.Toolbar>
@@ -107,14 +125,14 @@ export default function SettingsScreen() {
         }}
         showsVerticalScrollIndicator={false}
       >
-        <SectionTitle first>Preferences</SectionTitle>
+        <SectionTitle first>{t('preferences')}</SectionTitle>
         <SegmentedList className="mb-1">
           <SegmentedRow
             leading={
               <View className="flex-row items-center gap-3">
                 <UserAvatar user={currentUser} size={32} />
                 <Text className="text-foreground font-medium">
-                  {currentUser ? userName(currentUser) : 'Loading…'}
+                  {currentUser ? userName(currentUser) : t('common:loading')}
                 </Text>
               </View>
             }
@@ -122,17 +140,15 @@ export default function SettingsScreen() {
             onPress={() => router.push('/user-settings' as never)}
           />
           <SegmentedRow
-            leading={<Text className="text-foreground">Theme</Text>}
+            leading={<Text className="text-foreground">{t('theme.label')}</Text>}
             trailing={
               <MenuView
                 onPressAction={(e) => setThemeMode(e.nativeEvent.event as ThemeMode)}
-                actions={
-                  Object.keys(themeText).map((key) => ({
-                    title: themeText[key as ThemeMode],
-                    id: key,
-                    state: key === themeMode ? 'on' : 'off',
-                  }))
-                }
+                actions={THEME_MODES.map((key) => ({
+                  title: themeText[key],
+                  id: key,
+                  state: key === themeMode ? 'on' : 'off',
+                }))}
               >
                 <View className="flex-row items-center justify-end gap-1 min-w-[100px]">
                   <Text className="text-foreground-secondary text-right">{themeText[themeMode]}</Text>
@@ -141,9 +157,70 @@ export default function SettingsScreen() {
               </MenuView>
             }
           />
+          <SegmentedRow
+            leading={<Text className="text-foreground">{t('language.label')}</Text>}
+            trailing={
+              <MenuView
+                onPressAction={(e) => {
+                  const id = e.nativeEvent.event;
+                  setLanguage(id === SYSTEM_LANGUAGE ? null : (id as Language));
+                }}
+                actions={[
+                  {
+                    title: t('language.system'),
+                    id: SYSTEM_LANGUAGE,
+                    state: language === null ? 'on' : 'off',
+                  },
+                  ...SUPPORTED_LANGUAGES.map((code) => ({
+                    title: LANGUAGE_LABELS[code],
+                    id: code,
+                    state: (language === code ? 'on' : 'off') as 'on' | 'off',
+                  })),
+                ]}
+              >
+                <View className="flex-row items-center justify-end gap-1 min-w-[100px]">
+                  <Text className="text-foreground-secondary text-right">
+                    {language ? LANGUAGE_LABELS[language] : t('language.system')}
+                  </Text>
+                  <SymbolView name={{ios: "chevron.down", android: "arrow_downward" }} size={14} tintColor={theme.textSecondary} />
+                </View>
+              </MenuView>
+            }
+          />
+          <SegmentedRow
+            leading={
+              <View className="flex-1 pr-3">
+                <Text className="text-foreground">{t('grammaticalGender.label')}</Text>
+                <Text className="text-foreground-secondary text-xs mt-0.5">
+                  {t('grammaticalGender.hint')}
+                </Text>
+              </View>
+            }
+            trailing={
+              <MenuView
+                onPressAction={(e) =>
+                  setGrammaticalGender(e.nativeEvent.event as GrammaticalGenderSetting)
+                }
+                actions={(['system', ...GRAMMATICAL_GENDERS] as GrammaticalGenderSetting[]).map(
+                  (key) => ({
+                    title: genderText[key],
+                    id: key,
+                    state: (key === grammaticalGender ? 'on' : 'off') as 'on' | 'off',
+                  }),
+                )}
+              >
+                <View className="flex-row items-center justify-end gap-1">
+                  <Text className="text-foreground-secondary text-right">
+                    {genderText[grammaticalGender]}
+                  </Text>
+                  <SymbolView name={{ios: "chevron.down", android: "arrow_downward" }} size={14} tintColor={theme.textSecondary} />
+                </View>
+              </MenuView>
+            }
+          />
           <SegmentedRow>
             <View className="flex-col items-start justify-between w-full">
-              <Text className="text-foreground mb-3">Accent Color</Text>
+              <Text className="text-foreground mb-3">{t('accentColor')}</Text>
               <AccentColorSwatches
                 value={accentColor}
                 onChange={setAccentColor}
@@ -153,10 +230,10 @@ export default function SettingsScreen() {
           </SegmentedRow>
         </SegmentedList>
 
-        <SectionTitle>Notifications</SectionTitle>
+        <SectionTitle>{t('notifications')}</SectionTitle>
         <SegmentedList className="mb-1">
           <SegmentedRow
-            leading={<Text className="text-foreground">Push Notifications</Text>}
+            leading={<Text className="text-foreground">{t('pushNotifications')}</Text>}
             trailing={
               <Switch
                 value={currentUser?.push_notifications_enabled ?? true}
@@ -172,9 +249,9 @@ export default function SettingsScreen() {
           <SegmentedRow
             leading={
               <View className="flex-1 pr-3">
-                <Text className="text-foreground">Use This Device for Notifications</Text>
+                <Text className="text-foreground">{t('useThisDevice')}</Text>
                 <Text className="text-foreground-secondary text-xs mt-0.5">
-                  Re-registers this device and moves its push token to your account.
+                  {t('useThisDeviceHint')}
                 </Text>
               </View>
             }
@@ -190,18 +267,18 @@ export default function SettingsScreen() {
           />
         </SegmentedList>
 
-        <SectionTitle>Sync</SectionTitle>
+        <SectionTitle>{t('sync')}</SectionTitle>
         <SegmentedList className="mb-1">
           <SegmentedRow
-            leading={<Text className="text-foreground">Realtime Updates</Text>}
+            leading={<Text className="text-foreground">{t('realtimeUpdates')}</Text>}
             trailing={<ConnectionIndicator />}
           />
         </SegmentedList>
 
-        <SectionTitle>Privacy</SectionTitle>
+        <SectionTitle>{t('privacy')}</SectionTitle>
         <SegmentedList className="mb-1">
           <SegmentedRow
-            leading={<Text className="text-foreground">Share Crash & Diagnostic Reports</Text>}
+            leading={<Text className="text-foreground">{t('shareCrashReports')}</Text>}
             trailing={
               <Switch
                 value={crashReportingEnabled}
@@ -215,10 +292,10 @@ export default function SettingsScreen() {
 
         {__DEV__ && (
           <View>
-            <SectionTitle>Developer</SectionTitle>
+            <SectionTitle>{t('developer')}</SectionTitle>
             <SegmentedList>
               <SegmentedRow
-                leading={<Text className="text-foreground">Developer Options</Text>}
+                leading={<Text className="text-foreground">{t('developerOptions')}</Text>}
                 trailing={<Chevron />}
                 onPress={() => router.push('/developer-options' as never)}
               />
@@ -226,22 +303,22 @@ export default function SettingsScreen() {
           </View>
         )}
 
-        <SectionTitle>About</SectionTitle>
+        <SectionTitle>{t('about')}</SectionTitle>
         <SegmentedList>
           <SegmentedRow
-            leading={<Text className="text-foreground">Privacy Policy</Text>}
+            leading={<Text className="text-foreground">{t('privacyPolicy')}</Text>}
             trailing={<Chevron />}
             onPress={handlePrivacyPolicy}
           />
           <SegmentedRow
-            leading={<Text className="text-foreground">Acknowledgements & Licenses</Text>}
+            leading={<Text className="text-foreground">{t('acknowledgements')}</Text>}
             trailing={<Chevron />}
             onPress={() => router.push('/acknowledgements' as never)}
           />
           <SegmentedRow
             leading={
               <View className="flex-row items-center gap-0.5">
-                <Text className="text-foreground">Donate on&nbsp;</Text>
+                <Text className="text-foreground">{t('donateOn')}&nbsp;</Text>
                 <SvgFromUri
                   uri={Image.resolveAssetSource(require('@/assets/kofi_logo.svg')).uri}
                   width={48}
@@ -262,12 +339,19 @@ export default function SettingsScreen() {
             height={72}
             color={`${theme.text}${parseInt("16", 16)}`}
           />
-          <Text className="font-basteleur-bold text-3xl text-foreground/16">Echoes</Text>
-          <Text className="text-foreground/16 text-sm mt-1">Version {Constants.expoConfig?.version} ({Platform.select({
-            ios: Constants.platform?.ios?.buildNumber,
-            android: Constants.expoConfig?.android?.versionCode || ""
-          })})</Text>
-          <Text className="text-foreground/16 text-sm mt-3 font-basteleur-bold">Crafted with ♥ by Zelda</Text>
+          <Text className="font-basteleur-bold text-3xl text-foreground/16">{APP_NAME}</Text>
+          <Text className="text-foreground/16 text-sm mt-1">
+            {t('version', {
+              version: Constants.expoConfig?.version,
+              build: Platform.select({
+                ios: Constants.platform?.ios?.buildNumber,
+                android: Constants.expoConfig?.android?.versionCode || "",
+              }),
+            })}
+          </Text>
+          <Text className="text-foreground/16 text-sm mt-3 font-basteleur-bold">
+            {t('craftedBy', { author: 'Zelda' })}
+          </Text>
           <View className="flex-row items-center justify-center gap-3 mt-3">
             <ExternalLink href="https://zelda.sh" style={{ justifyContent: "flex-end", height: 20, transform: [{ translateY: 1.5}] }} asChild>
               <Pressable>{({pressed}) => (

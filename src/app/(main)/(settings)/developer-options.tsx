@@ -6,10 +6,12 @@ import { useSettingsStore } from '@/store/settings';
 import { Text, View } from '@/tw';
 import * as Sentry from '@sentry/react-native';
 import { Stack } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function DeveloperOptionsScreen() {
+  const { t } = useTranslation('developer');
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
   const { show: showToast } = useToast();
@@ -18,13 +20,13 @@ export default function DeveloperOptionsScreen() {
   function handleResetCrashReportingPrompt() {
     resetCrashReportingPrompt();
     haptics.success();
-    showToast('Crash reporting prompt reset.', 'success');
+    showToast(t('promptReset'), 'success');
   }
 
   function handleCaptureMessage() {
     Sentry.captureMessage('Sentry test message (mobile, developer options)');
     haptics.success();
-    showToast('Sent a test message to Sentry.', 'success');
+    showToast(t('messageSent'), 'success');
   }
 
   function handleThrowError() {
@@ -39,7 +41,7 @@ export default function DeveloperOptionsScreen() {
           headerShown: true,
           headerLargeTitleEnabled: false,
           headerTitleAlign: 'center',
-          title: 'Developer Options',
+          title: t('title'),
           ...headerStyle,
         }}
       />
@@ -52,17 +54,17 @@ export default function DeveloperOptionsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Text className="text-foreground-secondary text-xs mb-2 px-1">
-          Sentry environment: {__DEV__ ? 'development' : 'production'}
+          {t('sentryEnvironment', { environment: __DEV__ ? 'development' : 'production' })}
         </Text>
         <SegmentedList>
           <SegmentedRow onPress={handleCaptureMessage}>
-            <Text className="text-foreground">Send Test Message to Sentry</Text>
+            <Text className="text-foreground">{t('sendTestMessage')}</Text>
           </SegmentedRow>
           <SegmentedRow onPress={handleThrowError} destructive>
-            <Text className="text-red-500 font-medium">Throw Test Error (crashes app)</Text>
+            <Text className="text-red-500 font-medium">{t('throwTestError')}</Text>
           </SegmentedRow>
           <SegmentedRow onPress={handleResetCrashReportingPrompt}>
-            <Text className="text-foreground">Reset Crash/Diagnostics Prompt</Text>
+            <Text className="text-foreground">{t('resetPrompt')}</Text>
           </SegmentedRow>
         </SegmentedList>
       </ScrollView>

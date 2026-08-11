@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/Button';
+import { APP_NAME } from '@/constants/app';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { useSettingsStore } from '@/store/settings';
@@ -6,9 +7,11 @@ import { ScrollView, Text, View } from '@/tw';
 import { router, useNavigation } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { BackHandler } from 'react-native';
 
 export default function CrashReportingConsentScreen() {
+  const { t } = useTranslation('consent');
   const navigation = useNavigation();
   const headerStyle = useHeaderGlobalStyle();
   const theme = useTheme();
@@ -16,13 +19,13 @@ export default function CrashReportingConsentScreen() {
 
   useEffect(() => {
     navigation.setOptions({
-      title: 'Help Improve Echoes',
+      title: t('crash.title', { appName: APP_NAME }),
       headerLeft: () => null,
       headerBackVisible: false,
       gestureEnabled: false,
       ...headerStyle,
     });
-  }, [navigation, headerStyle]);
+  }, [navigation, headerStyle, t]);
 
   // Block the Android hardware back button — this screen isn't dismissable until answered.
   useEffect(() => {
@@ -60,19 +63,22 @@ export default function CrashReportingConsentScreen() {
           />
         </View>
         <Text className="text-foreground text-2xl font-basteleur-bold text-center mb-6">
-          Help Improve Echoes
+          {t('crash.title', { appName: APP_NAME })}
         </Text>
         <Text className="text-foreground-secondary text-center mb-8 px-2">
-          Echoes can automatically send crash reports and diagnostic logs to help fix bugs and
-          improve reliability. <Text className="font-bold">This never includes your financial data.</Text> You can change this
-          anytime in Settings.
+          <Trans
+            i18nKey="crash.body"
+            ns="consent"
+            values={{ appName: APP_NAME }}
+            components={{ strong: <Text className="font-bold" /> }}
+          />
         </Text>
         <View className="gap-3">
           <Button variant="primary" onPress={() => handleAnswer(true)}>
-            Share crash data
+            {t('crash.accept')}
           </Button>
           <Button variant="secondary" onPress={() => handleAnswer(false)}>
-            Don&apos;t share crash data
+            {t('crash.decline')}
           </Button>
         </View>
       </ScrollView>

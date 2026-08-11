@@ -2,6 +2,7 @@ import '@/global.css';
 
 import { ToastProvider } from '@/components/Toast';
 import { SENTRY_DSN } from '@/constants/app';
+import { initI18n } from '@/i18n';
 import { KeyboardHeightProvider } from '@/hooks/use-keyboard-height';
 import { SheetHostProvider } from '@/hooks/use-sheet-host';
 import { useAuthStore } from '@/store/auth';
@@ -19,6 +20,11 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 SplashScreen.preventAutoHideAsync();
+
+// Synchronous so the first render already has strings. The stored override (if
+// any) is applied by the settings store once AsyncStorage resolves, while the
+// splash screen is still up.
+initI18n();
 
 // Consent gate: nothing leaves the device until the user has answered the crash reporting
 // prompt and opted in. Dropping events here (rather than skipping Sentry.init) keeps native

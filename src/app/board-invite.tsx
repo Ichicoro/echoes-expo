@@ -1,7 +1,7 @@
 import { useToast } from '@/components/Toast';
 import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
-import { DEFAULT_BASE_URL, SHOW_QR_CODE_LOGO } from '@/constants/app';
+import { APP_NAME, DEFAULT_BASE_URL, SHOW_QR_CODE_LOGO } from '@/constants/app';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
@@ -10,11 +10,13 @@ import { useBoardStore } from '@/store/board';
 import { ScrollView, Text, View } from '@/tw';
 import { router, useNavigation } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Share } from 'react-native';
 import QRCode from 'react-native-qrcode-styled';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function BoardInviteScreen() {
+  const { t } = useTranslation('board');
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
@@ -29,27 +31,27 @@ export default function BoardInviteScreen() {
 
   useEffect(() => {
     navigation.setOptions({
-      title: 'Invite Users',
+      title: t('invite.title'),
       headerLeft: () => <HeaderCloseButton onPress={() => router.back()} />,
       ...headerStyle,
     });
-  }, [navigation, headerStyle]);
+  }, [navigation, headerStyle, t]);
 
   function handleReset() {
     Alert.alert(
-      'Reset Code',
-      'The current code will stop working immediately. Anyone you already invited will need the new one.',
+      t('invite.resetTitle'),
+      t('invite.resetMessage'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common:cancel'), style: 'cancel' },
         {
-          text: 'Reset',
+          text: t('invite.resetConfirm'),
           style: 'destructive',
           onPress: async () => {
             setIsResetting(true);
             try {
               await resetJoinCode();
               haptics.success();
-              showToast('Code reset!', 'success');
+              showToast(t('invite.resetDone'), 'success');
             } catch (err) {
               haptics.error();
               showToast(parseDjangoError(err), 'error');
@@ -65,7 +67,12 @@ export default function BoardInviteScreen() {
   function handleShare() {
     if (!currentBoard || !inviteUrl) return;
     Share.share({
-      message: `Join my board "${currentBoard.name}" on Echoes with code ${currentBoard.join_code}\n${inviteUrl}`,
+      message: t('invite.shareMessage', {
+        boardName: currentBoard.name,
+        appName: APP_NAME,
+        code: currentBoard.join_code,
+        url: inviteUrl,
+      }),
     });
   }
 
@@ -89,8 +96,7 @@ export default function BoardInviteScreen() {
               {currentBoard.join_code.slice(0, 3)}–{currentBoard.join_code.slice(3, 6)}–{currentBoard.join_code.slice(6, 9)}
             </Text>
             <Text className="text-xs text-foreground-secondary mt-2">
-              {/* eslint-disable-next-line react/no-unescaped-entities */}
-              Share this code so others can join "{currentBoard.name}"
+              {t('invite.shareHint', { boardName: currentBoard.name })}
             </Text>
           </View>
         </SegmentedRow>
@@ -114,7 +120,7 @@ export default function BoardInviteScreen() {
               />
             </View>
             <Text className="text-xs text-foreground-secondary mt-6 text-center px-6">
-              {`Or scan this code — opens Echoes and joins "${currentBoard.name}" directly`}
+              {t('invite.qrHint', { boardName: currentBoard.name, appName: APP_NAME })}
             </Text>
           </View>
         </SegmentedRow>
@@ -122,18 +128,18 @@ export default function BoardInviteScreen() {
 
       <SegmentedList className="mb-3">
         <SegmentedRow onPress={handleShare} centerContent>
-          <Text className="font-medium" style={{ color: theme.accent }}>Share code</Text>
+          <Text className="font-medium" style={{ color: theme.accent }}>{t('invite.share')}</Text>
         </SegmentedRow>
         <SegmentedRow onPress={handleReset} destructive centerContent>
           {isResetting ? (
             <ActivityIndicator size="small" />
           ) : (
-            <Text className="text-red-500 font-medium">Reset code</Text>
+            <Text className="text-red-500 font-medium">{t('invite.reset')}</Text>
           )}
         </SegmentedRow>
       </SegmentedList>
       <Text className="text-xs text-foreground-secondary text-center mt-2">
-        Resetting invalidates the code above — anyone with the old one can no longer join.
+        {t('invite.resetHint')}
       </Text>
     </ScrollView>
   );
