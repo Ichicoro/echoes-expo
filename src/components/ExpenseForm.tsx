@@ -132,13 +132,18 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     (parts: Participant[], type: SplitTypeEnum, total: number) => {
       const active = parts.filter((p) => p.isActive);
       if (active.length === 0) return parts;
+      // The API stores percentages as decimal(5,2) and rejects anything longer,
+      // so an even share of three (33.333...) has to be rounded before it can
+      // be submitted. The resulting 99.99% total is within the API's tolerance,
+      // and it reconciles the leftover cent across the shares.
+      const evenPercentage = Math.round((100 / active.length) * 100) / 100;
       return parts.map((p) => {
         if (!p.isActive) return { ...p, amount: 0, percentage: 0 };
         if (type === 'equal') {
-          return { ...p, amount: total / active.length, percentage: 100 / active.length };
+          return { ...p, amount: total / active.length, percentage: evenPercentage };
         }
         if (type === 'percentage') {
-          return { ...p, percentage: 100 / active.length };
+          return { ...p, percentage: evenPercentage };
         }
         return { ...p, amount: total / active.length };
       });
@@ -184,12 +189,15 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     if (active.length === 0) return t('split.selectAtLeastOne');
     if (splitType === 'percentage') {
       const total = active.reduce((sum, p) => sum + p.percentage, 0);
-      if (Math.abs(total - 100) > 0.5) {
-        return t('split.mustTotalPercent', { total: total.toFixed(1) });
+      // Compare in hundredths so the tolerance matches the backend's exactly
+      // (it allows 0.01) — 33.33 x3 sums to 99.99 but floats it to
+      // 99.99000000000001, which a plain `- 100 > 0.01` would wrongly reject.
+      if (Math.abs(Math.round(total * 100) - 10000) > 1) {
+        return t('split.mustTotalPercent', { total: total.toFixed(2) });
       }
     } else if (splitType === 'amount') {
       const total = active.reduce((sum, p) => sum + p.amount, 0);
-      if (Math.abs(total - amount) > 0.01) {
+      if (Math.abs(Math.round(total * 100) - Math.round(amount * 100)) > 1) {
         return t('split.mustTotalAmount', {
           symbol: CURRENCY_SYMBOL,
           expected: amount.toFixed(2),
@@ -230,7 +238,10 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
               splitType === 'percentage'
                 ? ((p.percentage / 100) * amount).toFixed(2)
                 : p.amount.toFixed(2),
-            ...(splitType === 'percentage' ? { percentage: p.percentage } : {}),
+            // decimal(5,2) server-side: a hand-typed 33.333 is rejected as-is.
+            ...(splitType === 'percentage'
+              ? { percentage: Math.round(p.percentage * 100) / 100 }
+              : {}),
           })),
       };
 
