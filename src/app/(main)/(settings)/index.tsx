@@ -5,10 +5,10 @@ import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { APP_NAME } from '@/constants/app';
 import { Colors } from '@/constants/theme';
-import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type Language } from '@/i18n';
-import { GRAMMATICAL_GENDERS, type GrammaticalGenderSetting } from '@/i18n/gender';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
+import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type Language } from '@/i18n';
+import { GRAMMATICAL_GENDERS, type GrammaticalGenderSetting } from '@/i18n/gender';
 import { haptics } from '@/lib/haptics';
 import { registerForPushNotifications } from '@/lib/push-notifications';
 import { useAuthStore } from '@/store/auth';

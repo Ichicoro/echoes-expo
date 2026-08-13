@@ -9,6 +9,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { formatDateForApi, formatDateTime, formatExpenseDate } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
+import { formatAmount } from '@/lib/number';
 import { useBoardStore } from '@/store/board';
 import { useUserStore } from '@/store/user';
 import {
@@ -47,6 +48,53 @@ interface ExpenseFormProps {
   expense?: Expense;
   onSuccess: () => void;
   onCancel: () => void;
+}
+
+/**
+ * Mirrors the API's share reconciliation: floor every share to the cent, then
+ * hand the leftover pennies to the payer (`priorityIndex`) first and then to
+ * whoever lost the most to rounding. Splitting 100.00 three ways is
+ * 33.34/33.33/33.33, not 33.33 x3 — without this the form would preview a
+ * total a cent short of the expense and disagree with what the server stores.
+ */
+function reconcileShares(
+  rawShares: number[],
+  total: number,
+  priorityIndex?: number,
+): number[] {
+  // The epsilon matters: 8.29 * 100 is 828.9999999999999 in binary floating
+  // point, so a share landing exactly on a cent would floor a penny low and
+  // the leftover would go to the wrong rows. The server does this in Decimal
+  // and has no such rounding error, and a preview that disagrees with what
+  // gets saved is worse than no preview. Real shares are exact to four
+  // decimal places (2dp percentage x 2dp amount), so 1e-9 can only ever
+  // absorb representation error.
+  const cents = rawShares.map((s) => s * 100);
+  const floored = cents.map((c) => Math.floor(c + 1e-9));
+  const leftover = Math.round(total * 100) - floored.reduce((a, b) => a + b, 0);
+  if (!floored.length || !leftover) return floored.map((c) => c / 100);
+
+  // The payer absorbs the rounding: they take the spare penny, and on a
+  // negative leftover they're the one who gives it back. Everyone else is
+  // ordered by largest remaining fraction.
+  //
+  // There can be more leftover pennies than there are shares (33.33% x3 of
+  // 284.20 leaves 4 pennies for 3 people), so everyone takes a full round
+  // first and only the rest goes by this order.
+  const sign = leftover > 0 ? 1 : -1;
+  const each = Math.floor(Math.abs(leftover) / floored.length);
+  const remaining = Math.abs(leftover) % floored.length;
+  const order = cents
+    .map((c, i) => ({ i, rem: c - floored[i] }))
+    .sort((a, b) => {
+      const priority = Number(b.i === priorityIndex) - Number(a.i === priorityIndex);
+      return priority !== 0 ? priority : (b.rem - a.rem) * sign;
+    })
+    .map((x) => x.i);
+  order.forEach((i, rank) => {
+    floored[i] += sign * (each + (rank < remaining ? 1 : 0));
+  });
+  return floored.map((c) => c / 100);
 }
 
 function sanitizeNumericInput(text: string): string {
@@ -129,7 +177,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   const amountInvalid = !(amount > 0);
 
   const recalcSplits = useCallback(
-    (parts: Participant[], type: SplitTypeEnum, total: number) => {
+    (parts: Participant[], type: SplitTypeEnum, total: number, payerId?: string) => {
       const active = parts.filter((p) => p.isActive);
       if (active.length === 0) return parts;
       // The API stores percentages as decimal(5,2) and rejects anything longer,
@@ -137,15 +185,23 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
       // be submitted. The resulting 99.99% total is within the API's tolerance,
       // and it reconciles the leftover cent across the shares.
       const evenPercentage = Math.round((100 / active.length) * 100) / 100;
+      const payerIndex = active.findIndex((p) => p.user.id === payerId);
+      const shares = reconcileShares(
+        active.map(() => total / active.length),
+        total,
+        payerIndex === -1 ? undefined : payerIndex,
+      );
+      const shareByUser = new Map(active.map((p, i) => [p.user.id, shares[i]]));
       return parts.map((p) => {
         if (!p.isActive) return { ...p, amount: 0, percentage: 0 };
+        const share = shareByUser.get(p.user.id) ?? 0;
         if (type === 'equal') {
-          return { ...p, amount: total / active.length, percentage: evenPercentage };
+          return { ...p, amount: share, percentage: evenPercentage };
         }
         if (type === 'percentage') {
           return { ...p, percentage: evenPercentage };
         }
-        return { ...p, amount: total / active.length };
+        return { ...p, amount: share };
       });
     },
     [],
@@ -156,8 +212,11 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   // changes into `participants` state via an effect. Manual per-person edits
   // for 'amount'/'percentage' modes still live directly in `participants`.
   const displayParticipants = useMemo(
-    () => (splitType === 'equal' ? recalcSplits(participants, 'equal', amount) : participants),
-    [participants, recalcSplits, splitType, amount],
+    () =>
+      splitType === 'equal'
+        ? recalcSplits(participants, 'equal', amount, selectedPayer?.id)
+        : participants,
+    [participants, recalcSplits, splitType, amount, selectedPayer?.id],
   );
 
   function toggleParticipant(userId: string) {
@@ -165,7 +224,8 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
       const next = prev.map((p) =>
         p.user.id === userId ? { ...p, isActive: !p.isActive } : p,
       );
-      if (splitType === 'equal') return recalcSplits(next, 'equal', amount);
+      if (splitType === 'equal')
+        return recalcSplits(next, 'equal', amount, selectedPayer?.id);
       return next;
     });
   }
@@ -212,11 +272,29 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   // the backend rejects the request without them (payer_id is required) or
   // the numbers are simply nonsensical (a zero amount, or splits that don't
   // add up).
+  const splitError = validateSplits();
+
+  // What each person actually owes in percentage mode, reconciled the way the
+  // server will reconcile it — so the row showing 33.34 is the row that really
+  // gets the extra cent. Skipped while the percentages don't add up, since
+  // there'd be no meaningful leftover to hand out.
+  const percentageShares = useMemo(() => {
+    if (splitType !== 'percentage' || splitError !== null) return null;
+    const active = displayParticipants.filter((p) => p.isActive);
+    const payerIndex = active.findIndex((p) => p.user.id === selectedPayer?.id);
+    const shares = reconcileShares(
+      active.map((p) => (p.percentage / 100) * amount),
+      amount,
+      payerIndex === -1 ? undefined : payerIndex,
+    );
+    return new Map(active.map((p, i) => [p.user.id, shares[i]]));
+  }, [splitType, splitError, displayParticipants, amount, selectedPayer?.id]);
+
   const isValid =
     description.trim().length > 0 &&
     !!selectedPayer &&
     !amountInvalid &&
-    validateSplits() === null;
+    splitError === null;
 
   const submitExpense = useCallback(async () => {
     if (!currentBoard) return;
@@ -478,7 +556,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                       value={splitType}
                       onChange={(v) => {
                         setSplitType(v);
-                        setParticipants((prev) => recalcSplits(prev, v, amount));
+                        setParticipants((prev) => recalcSplits(prev, v, amount, selectedPayer?.id));
                       }}
                     />
                   </View>
@@ -488,11 +566,19 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                     key={p.user.id}
                     participant={p}
                     splitType={splitType}
+                    previewAmount={percentageShares?.get(p.user.id)}
                     onToggle={() => toggleParticipant(p.user.id)}
                     onValueChange={(v) => updateParticipantValue(p.user.id, v)}
                   />
                 ))}
               </SegmentedList>
+              {/* Save is disabled while this is set, so say why — otherwise the
+                  button just greys out with no explanation. */}
+              {splitError && (
+                <Text className="text-red-500 text-sm font-basteleur-bold -mt-2 mb-3 px-2">
+                  {splitError}
+                </Text>
+              )}
             </>
           )}
 
@@ -690,11 +776,13 @@ function HideKeyboardAccessory({ nativeID }: { nativeID: string }) {
 function ParticipantRow({
   participant,
   splitType,
+  previewAmount,
   onToggle,
   onValueChange,
 }: {
   participant: Participant;
   splitType: SplitTypeEnum;
+  previewAmount?: number;
   onToggle: () => void;
   onValueChange: (v: string) => void;
 }) {
@@ -766,6 +854,14 @@ function ParticipantRow({
       }
       trailing={
         <View className="flex-row items-center gap-1 font-basteleur-bold">
+          {/* In percentage mode the % is the input, so show the money it works
+              out to — including whoever picks up the rounding cent. */}
+          {previewAmount !== undefined && participant.isActive && (
+            <Text className="text-sm text-foreground-secondary font-basteleur-bold mr-2">
+              {CURRENCY_SYMBOL}
+              {formatAmount(previewAmount)}
+            </Text>
+          )}
           {<Text className="text-sm text-gray-500 dark:text-gray-500 font-basteleur-bold">{splitType !== "percentage" ? CURRENCY_SYMBOL : "%"}</Text>}
           <TextInput
             className={clsx("text-foreground-secondary font-basteleur-bold text-right min-w-15", {
