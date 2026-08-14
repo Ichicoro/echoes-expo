@@ -6,7 +6,8 @@ import { MoneyText } from '@/components/ui/MoneyText';
 import { PullRefreshIndicator } from '@/components/ui/PullRefreshIndicator';
 import { useGenderContext } from '@/hooks/use-gender-context';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
-import { useTheme } from '@/hooks/use-theme';
+import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
+import { darken, darkenForWhiteText, lighten } from '@/lib/color';
 import { parseDjangoError } from '@/lib/api';
 import { formatExpenseDate } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
@@ -16,8 +17,12 @@ import { useUserStore } from '@/store/user';
 import { Pressable, Text, View } from '@/tw';
 import { userName, type Expense } from '@/types';
 import { Button, Host, Icon, Row, Text as UIText } from '@expo/ui';
-import { Button as ComposeButton, IconButton as ComposeIconButton } from '@expo/ui/jetpack-compose';
-import { clip, height as composeHeight, size as composeSize, dropShadow, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
+import {
+  Button as ComposeButton,
+  FilledTonalButton as ComposeFilledTonalButton,
+  IconButton as ComposeIconButton,
+} from '@expo/ui/jetpack-compose';
+import { clip, size as composeSize, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
 import { GlassEffectContainer } from '@expo/ui/swift-ui';
 import { buttonStyle, font, frame, glassEffect, padding } from '@expo/ui/swift-ui/modifiers';
 import { CustomRefreshControl } from 'expo-custom-refresh';
@@ -33,9 +38,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SWIPE_ACTION_WIDTH = 70;
 
-// `buttonStyle('plain')` contributes no padding of its own, unlike the glass button
-// styles, so the height has to be pinned explicitly. 44 is the standard height a
-// regular-size control resolves to — tweak here to resize both buttons together.
+// iOS only: `buttonStyle('plain')` contributes no padding of its own, unlike the glass
+// button styles, so the height has to be pinned explicitly. 44 is the standard height a
+// regular-size control resolves to. Android is left on Material's own button metrics.
 const GLASS_BUTTON_HEIGHT = 44;
 
 // Liquid Glass elements only blend with each other inside a GlassEffectContainer, and
@@ -46,12 +51,12 @@ function GlassBar({ children, spacing = 10 }: { children: React.ReactNode; spaci
   return <GlassEffectContainer spacing={spacing}>{children}</GlassEffectContainer>;
 }
 
-// One button for both platforms. Android can't go through the universal `Button`:
-// that renders a Material `filled` button, which takes its container color from the
-// Host's seedColor (a washed-out tonal green, not the accent) and adds its own 24dp
-// content padding on top of whatever we pass. The Compose button underneath exposes
-// `colors` and `contentPadding`, so it's the only way to land on the iOS colors and
-// metrics. `padding`/`frame` are SwiftUI-only and inert on Android, hence the split.
+// One button for both platforms. iOS gets a Liquid Glass capsule; Android gets the
+// stock Material filled / filled-tonal pair, recolored to the accent and otherwise
+// left on Material's own metrics — the height, content padding, corner radius and
+// drop shadow we used to pin by hand were all fighting them. The universal `Button`
+// can't express "tonal", and its container color comes from the Host seedColor, so
+// Android still goes through the Compose components directly.
 function GlassBarButton({
   icon,
   iconSize,
@@ -68,6 +73,19 @@ function GlassBarButton({
   onPress: () => void;
 }) {
   const theme = useTheme();
+  const mode = useResolvedThemeMode();
+
+  // Material derives filled/tonal colors from a generated scheme; we only have the raw
+  // accent, so the two container/content pairs are mixed from it the same way a scheme
+  // would — the tonal pair lands near-white on light and a muted accent on dark.
+  const androidColors = tinted
+    // Filled carries white label text, so a pastel accent gets darkened until that stays legible.
+    ? { containerColor: darkenForWhiteText(theme.accent), contentColor: '#ffffff' }
+    : mode === 'dark'
+      ? { containerColor: darken(theme.accent, 0.55), contentColor: lighten(theme.accent, 0.7) }
+      : { containerColor: lighten(theme.accent, 0.82), contentColor: darken(theme.accent, 0.45) };
+
+  const contentColor = Platform.OS === 'android' ? androidColors.contentColor : theme.text;
 
   const content = (
     <Row
@@ -81,8 +99,9 @@ function GlassBarButton({
     >
       <Icon
         name={icon}
-        size={iconSize}
-        color={theme.text}
+        // Material sizes button icons at 18dp; the iOS sizes are tuned per-glyph.
+        size={Platform.OS === 'android' ? 18 : iconSize}
+        color={contentColor}
         // Compose rejects negative padding outright (it throws, killing the
         // process), so the optical nudge stays iOS-only.
         style={Platform.OS === 'ios' ? iconStyle : undefined}
@@ -90,9 +109,10 @@ function GlassBarButton({
       <UIText
         textStyle={{
           fontFamily: 'Space Grotesk',
-          fontWeight: 'bold',
-          fontSize: 18,
-          color: theme.text,
+          // Material's label-large metrics on Android; iOS matches the glass bar's own.
+          fontWeight: Platform.OS === 'android' ? '500' : 'bold',
+          fontSize: Platform.OS === 'android' ? 14 : 18,
+          color: contentColor,
         }}
         modifiers={
           Platform.OS === 'ios'
@@ -106,28 +126,11 @@ function GlassBarButton({
   );
 
   if (Platform.OS === 'android') {
+    const AndroidButton = tinted ? ComposeButton : ComposeFilledTonalButton;
     return (
-      <ComposeButton
-        onClick={onPress}
-        colors={{
-          // iOS regular glass reads as a frosted capsule that's clearly lighter than
-          // the page; `backgroundElement` is only 6 points off `background` and all but
-          // disappears on dark, so the untinted variant borrows the selected surface.
-          containerColor: tinted ? theme.accent : theme.backgroundSelected,
-          contentColor: theme.text,
-        }}
-        contentPadding={{ start: 16, end: 16, top: 0, bottom: 0 }}
-        modifiers={[
-          composeHeight(GLASS_BUTTON_HEIGHT),
-          dropShadow(
-            { type: 'roundedCorner', radius: 100 },
-            { radius: 10, color: tinted ? theme.accent : theme.backgroundSelected }
-          ),
-          clip({ type: 'roundedCorner', radius: 100 }),
-        ]}
-      >
+      <AndroidButton onClick={onPress} colors={androidColors}>
         {content}
-      </ComposeButton>
+      </AndroidButton>
     );
   }
 
