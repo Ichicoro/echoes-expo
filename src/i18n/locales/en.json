@@ -212,7 +212,18 @@
       "label": "Language",
       "system": "System"
     },
+    "dynamicAccent": {
+      "label": "Material You"
+    },
     "accentColor": "Accent Color",
+    "backgroundTint": {
+      "label": "Background Tint",
+      "hint": "Shades the app's surfaces with your accent color.",
+      "off": "Off",
+      "subtle": "Subtle",
+      "medium": "Medium",
+      "strong": "Strong"
+    },
     "notifications": "Notifications",
     "pushNotifications": "Push Notifications",
     "useThisDevice": "Use This Device for Notifications",

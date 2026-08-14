@@ -1,5 +1,6 @@
 import '@/global.css';
 
+import { ThemeVariablesProvider } from '@/components/theme-variables-provider';
 import { ToastProvider } from '@/components/Toast';
 import { SENTRY_DSN } from '@/constants/app';
 import { initI18n } from '@/i18n';
@@ -116,6 +117,7 @@ function RootLayout() {
       <KeyboardHeightProvider>
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <ThemeProvider value={effectiveScheme === 'dark' ? DarkTheme : DefaultTheme}>
+          <ThemeVariablesProvider>
           <ToastProvider>
             <Stack screenOptions={{ headerShown: false, headerTitleAlign: 'center', headerTitleStyle: {
               fontFamily: "Basteleur-Bold",
@@ -220,6 +222,7 @@ function RootLayout() {
             </Stack>
             <StatusBar style="auto" />
           </ToastProvider>
+          </ThemeVariablesProvider>
         </ThemeProvider>
       </SafeAreaProvider>
       </KeyboardHeightProvider>

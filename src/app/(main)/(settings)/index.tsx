@@ -1,18 +1,19 @@
 import { ExternalLink } from '@/components/external-link';
-import { AccentColorSwatches } from '@/components/ui/AccentColorSwatches';
+import { AccentColorSwatches, DYNAMIC_ACCENT, type AccentChoice } from '@/components/ui/AccentColorSwatches';
 import { ConnectionIndicator } from '@/components/ui/ConnectionIndicator';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { APP_NAME } from '@/constants/app';
 import { Colors } from '@/constants/theme';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useSystemAccentPalette } from '@/hooks/use-system-accent';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type Language } from '@/i18n';
 import { GRAMMATICAL_GENDERS, type GrammaticalGenderSetting } from '@/i18n/gender';
 import { haptics } from '@/lib/haptics';
 import { registerForPushNotifications } from '@/lib/push-notifications';
 import { useAuthStore } from '@/store/auth';
-import { useSettingsStore } from '@/store/settings';
+import { BACKGROUND_TINTS, useSettingsStore, type BackgroundTint } from '@/store/settings';
 import { useUserStore } from '@/store/user';
 import { ScrollView, Text, View } from '@/tw';
 import { userName } from '@/types';
@@ -42,6 +43,8 @@ export default function SettingsScreen() {
   const themeMode = useSettingsStore((s) => s.themeMode);
   // const oledDarkMode = useSettingsStore((s) => s.oledDarkMode);
   const accentColor = useSettingsStore((s) => s.accentColor);
+  const dynamicAccent = useSettingsStore((s) => s.dynamicAccent);
+  const backgroundTint = useSettingsStore((s) => s.backgroundTint);
   const crashReportingEnabled = useSettingsStore((s) => s.crashReportingEnabled);
   const setThemeMode = useSettingsStore((s) => s.setThemeMode);
   const language = useSettingsStore((s) => s.language);
@@ -50,6 +53,8 @@ export default function SettingsScreen() {
   const setGrammaticalGender = useSettingsStore((s) => s.setGrammaticalGender);
   // const setOledDarkMode = useSettingsStore((s) => s.setOledDarkMode);
   const setAccentColor = useSettingsStore((s) => s.setAccentColor);
+  const setDynamicAccent = useSettingsStore((s) => s.setDynamicAccent);
+  const setBackgroundTint = useSettingsStore((s) => s.setBackgroundTint);
   const setCrashReportingEnabled = useSettingsStore((s) => s.setCrashReportingEnabled);
   const setPushNotificationsEnabled = useUserStore((s) => s.setPushNotificationsEnabled);
   const theme = useTheme();
@@ -57,6 +62,18 @@ export default function SettingsScreen() {
   // const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
   const [registeringDevice, setRegisteringDevice] = useState(false);
+  // Null wherever Material You doesn't exist, which is what hides the swatch for it.
+  const systemAccent = useSystemAccentPalette();
+
+  // The two settings are one choice in the UI: picking a fixed color has to release the
+  // system palette, or the swatch would appear selected while the accent ignored it.
+  async function handleAccentChange(choice: AccentChoice) {
+    if (choice === DYNAMIC_ACCENT) {
+      await setDynamicAccent(true);
+      return;
+    }
+    await Promise.all([setDynamicAccent(false), setAccentColor(choice)]);
+  }
 
   const iconColor = `${theme.text}${parseInt("24", 16)}`;
 
@@ -65,6 +82,13 @@ export default function SettingsScreen() {
     neutral: t('grammaticalGender.neutral'),
     feminine: t('grammaticalGender.feminine'),
     masculine: t('grammaticalGender.masculine'),
+  };
+
+  const backgroundTintText: Record<BackgroundTint, string> = {
+    off: t('backgroundTint.off'),
+    subtle: t('backgroundTint.subtle'),
+    medium: t('backgroundTint.medium'),
+    strong: t('backgroundTint.strong'),
   };
 
   const themeText: Record<ThemeMode, string> = {
@@ -222,12 +246,41 @@ export default function SettingsScreen() {
             <View className="flex-col items-start justify-between w-full">
               <Text className="text-foreground mb-3">{t('accentColor')}</Text>
               <AccentColorSwatches
-                value={accentColor}
-                onChange={setAccentColor}
+                value={dynamicAccent ? DYNAMIC_ACCENT : accentColor}
+                onChange={handleAccentChange}
                 defaultColor={Colors[resolvedScheme].accent}
+                dynamicColor={systemAccent?.[resolvedScheme]}
+                dynamicLabel={t('dynamicAccent.label')}
               />
               </View>
           </SegmentedRow>
+          <SegmentedRow
+            leading={
+              <View className="flex-1 pr-3">
+                <Text className="text-foreground">{t('backgroundTint.label')}</Text>
+                <Text className="text-foreground-secondary text-xs mt-0.5">
+                  {t('backgroundTint.hint')}
+                </Text>
+              </View>
+            }
+            trailing={
+              <MenuView
+                onPressAction={(e) => setBackgroundTint(e.nativeEvent.event as BackgroundTint)}
+                actions={BACKGROUND_TINTS.map((key) => ({
+                  title: backgroundTintText[key],
+                  id: key,
+                  state: key === backgroundTint ? 'on' : 'off',
+                }))}
+              >
+                <View className="flex-row items-center justify-end gap-1 min-w-[100px]">
+                  <Text className="text-foreground-secondary text-right">
+                    {backgroundTintText[backgroundTint]}
+                  </Text>
+                  <SymbolView name={{ios: "chevron.down", android: "arrow_downward" }} size={14} tintColor={theme.textSecondary} />
+                </View>
+              </MenuView>
+            }
+          />
         </SegmentedList>
 
         <SectionTitle>{t('notifications')}</SectionTitle>

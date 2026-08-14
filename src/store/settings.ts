@@ -7,6 +7,15 @@ import { immer } from 'zustand/middleware/immer';
 
 type ThemeMode = 'system' | 'light' | 'dark';
 
+/** How strongly the accent color bleeds into the app's surfaces. */
+export type BackgroundTint = 'off' | 'subtle' | 'medium' | 'strong';
+
+export const BACKGROUND_TINTS: BackgroundTint[] = ['off', 'subtle', 'medium', 'strong'];
+
+function isBackgroundTint(value: unknown): value is BackgroundTint {
+  return BACKGROUND_TINTS.includes(value as BackgroundTint);
+}
+
 interface SettingsState {
   themeMode: ThemeMode;
   /** Explicit language override, or null to follow the device locale. */
@@ -16,6 +25,10 @@ interface SettingsState {
   oledDarkMode: boolean;
   /** User-picked accent color (hex), or null to use the theme's default accent. */
   accentColor: string | null;
+  /** Android only: derive the accent from the system's Material You palette instead. */
+  dynamicAccent: boolean;
+  /** Tints the app's surfaces toward the accent hue (Material You, dialled down). */
+  backgroundTint: BackgroundTint;
   crashReportingEnabled: boolean;
   crashReportingPromptSeen: boolean;
   pushNotificationsPromptSeen: boolean;
@@ -30,6 +43,8 @@ interface SettingsActions {
   setGrammaticalGender: (gender: GrammaticalGenderSetting) => Promise<void>;
   setOledDarkMode: (enabled: boolean) => Promise<void>;
   setAccentColor: (color: string | null) => Promise<void>;
+  setDynamicAccent: (enabled: boolean) => Promise<void>;
+  setBackgroundTint: (tint: BackgroundTint) => Promise<void>;
   setCrashReportingEnabled: (enabled: boolean) => Promise<void>;
   answerCrashReportingPrompt: (enabled: boolean) => Promise<void>;
   resetCrashReportingPrompt: () => Promise<void>;
@@ -41,6 +56,8 @@ const LANGUAGE_KEY = 'settings_language';
 const GRAMMATICAL_GENDER_KEY = 'settings_grammatical_gender';
 const OLED_KEY = 'settings_oled_dark_mode';
 const ACCENT_COLOR_KEY = 'settings_accent_color';
+const DYNAMIC_ACCENT_KEY = 'settings_dynamic_accent';
+const BACKGROUND_TINT_KEY = 'settings_background_tint';
 const CRASH_REPORTING_ENABLED_KEY = 'settings_crash_reporting_enabled';
 const CRASH_REPORTING_PROMPT_SEEN_KEY = 'settings_crash_reporting_prompt_seen';
 const PUSH_NOTIFICATIONS_PROMPT_SEEN_KEY = 'settings_push_notifications_prompt_seen';
@@ -52,6 +69,8 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
     grammaticalGender: 'system',
     oledDarkMode: false,
     accentColor: null,
+    dynamicAccent: false,
+    backgroundTint: 'medium',
     crashReportingEnabled: false,
     crashReportingPromptSeen: false,
     pushNotificationsPromptSeen: false,
@@ -64,6 +83,8 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         grammaticalGender,
         oled,
         accentColor,
+        dynamicAccent,
+        backgroundTint,
         crashReportingEnabled,
         crashReportingPromptSeen,
         pushNotificationsPromptSeen,
@@ -73,6 +94,8 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         AsyncStorage.getItem(GRAMMATICAL_GENDER_KEY),
         AsyncStorage.getItem(OLED_KEY),
         AsyncStorage.getItem(ACCENT_COLOR_KEY),
+        AsyncStorage.getItem(DYNAMIC_ACCENT_KEY),
+        AsyncStorage.getItem(BACKGROUND_TINT_KEY),
         AsyncStorage.getItem(CRASH_REPORTING_ENABLED_KEY),
         AsyncStorage.getItem(CRASH_REPORTING_PROMPT_SEEN_KEY),
         AsyncStorage.getItem(PUSH_NOTIFICATIONS_PROMPT_SEEN_KEY),
@@ -89,6 +112,8 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
           : 'system';
         s.oledDarkMode = oled === 'true';
         s.accentColor = accentColor ?? null;
+        s.dynamicAccent = dynamicAccent === 'true';
+        s.backgroundTint = isBackgroundTint(backgroundTint) ? backgroundTint : 'medium';
         s.crashReportingEnabled = crashReportingEnabled === 'true';
         s.crashReportingPromptSeen = crashReportingPromptSeen === 'true';
         s.pushNotificationsPromptSeen = pushNotificationsPromptSeen === 'true';
@@ -126,6 +151,16 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
       } else {
         await AsyncStorage.removeItem(ACCENT_COLOR_KEY);
       }
+    },
+
+    setDynamicAccent: async (enabled) => {
+      set((s) => { s.dynamicAccent = enabled; });
+      await AsyncStorage.setItem(DYNAMIC_ACCENT_KEY, String(enabled));
+    },
+
+    setBackgroundTint: async (tint) => {
+      set((s) => { s.backgroundTint = tint; });
+      await AsyncStorage.setItem(BACKGROUND_TINT_KEY, tint);
     },
 
     setOledDarkMode: async (enabled) => {

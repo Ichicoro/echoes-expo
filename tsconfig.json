@@ -11,6 +11,9 @@
       ],
       "expo-grammatical-gender": [
         "./modules/expo-grammatical-gender"
+      ],
+      "expo-system-accent": [
+        "./modules/expo-system-accent"
       ]
     }
   },

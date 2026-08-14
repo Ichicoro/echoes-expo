@@ -15,6 +15,7 @@ const config = getSentryExpoConfig(__dirname);
 config.resolver.extraNodeModules = {
   ...config.resolver.extraNodeModules,
   'expo-grammatical-gender': path.resolve(__dirname, 'modules/expo-grammatical-gender'),
+  'expo-system-accent': path.resolve(__dirname, 'modules/expo-system-accent'),
 };
 config.watchFolders = [
   ...(config.watchFolders ?? []),
