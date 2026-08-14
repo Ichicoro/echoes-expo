@@ -1,18 +1,19 @@
 import { BoardPickerHeader } from '@/components/BoardPickerHeader';
-import { APP_NAME } from '@/constants/app';
 import { useToast } from '@/components/Toast';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { MoneyText } from '@/components/ui/MoneyText';
 import { PullRefreshIndicator } from '@/components/ui/PullRefreshIndicator';
+import { APP_NAME } from '@/constants/app';
 import { useGenderContext } from '@/hooks/use-gender-context';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
-import { darken, darkenForWhiteText, lighten } from '@/lib/color';
 import { parseDjangoError } from '@/lib/api';
+import { darken, darkenForWhiteText, lighten, withAlpha } from '@/lib/color';
 import { formatExpenseDate } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
 import { useBoardPickerStore } from '@/store/boardPicker';
+import { useSettingsStore, type BackgroundTint } from '@/store/settings';
 import { useUserStore } from '@/store/user';
 import { Pressable, Text, View } from '@/tw';
 import { userName, type Expense } from '@/types';
@@ -74,6 +75,7 @@ function GlassBarButton({
 }) {
   const theme = useTheme();
   const mode = useResolvedThemeMode();
+  const backgroundTint = useSettingsStore((s) => s.backgroundTint);
 
   // Material derives filled/tonal colors from a generated scheme; we only have the raw
   // accent, so the two container/content pairs are mixed from it the same way a scheme
@@ -146,7 +148,11 @@ function GlassBarButton({
           glass: {
             variant: 'regular',
             interactive: true,
-            ...(tinted ? { tint: `${theme.accent}88` } : {}),
+            // The primary keeps its fixed strength — it's the accent button, so it answers to
+            // neither the tint setting nor the mode. The secondary is decoration and does.
+            ...(tinted
+              ? { tint: `${theme.accent}88` }
+              : glassTint(theme.accent, backgroundTint, mode, SECONDARY_GLASS_TINT)),
           },
           shape: 'capsule',
         }),
@@ -167,6 +173,35 @@ function GlassBarButton({
 // One capsule with bare icons inside is what the native toolbar renders anyway.
 const HEADER_BUTTON_SIZE = 32;
 const HEADER_BUTTON_SPACING = Platform.OS === 'ios' ? 18 : 18;
+
+// How much accent the header capsule's glass carries, per tint level. Untinted glass reads as
+// plain grey next to an accented bottom bar, but this capsule sits behind icons rather than a
+// label, so it runs far lighter than the bottom bar's primary button (which tints at 0x88/53%)
+// — enough to pick up the hue, not enough to compete with the glyphs.
+const HEADER_GLASS_TINT = { subtle: 0.08, medium: 0.14, strong: 0.22 } as const;
+
+// The secondary bottom-bar button. Heavier than the header capsule (it carries a label, and it
+// sits right next to the primary, where plain grey reads as a different material rather than a
+// quieter version of the same one) but nowhere near the primary's 53% — the gap between the two
+// is what makes it legible as secondary.
+const SECONDARY_GLASS_TINT = { subtle: 0.08, medium: 0.15, strong: 0.2 } as const;
+
+/**
+ * The `glass` tint for a decorative (non-accent) control, or nothing at all.
+ *
+ * Light mode gets no tint: glass over a light background is already close to white, so the same
+ * alpha that reads as a hint of color on dark reads as a dirty smudge there — the material has
+ * no depth left to carry it. Dark mode is where the tint does its job.
+ */
+function glassTint(
+  accent: string,
+  backgroundTint: BackgroundTint,
+  mode: 'light' | 'dark',
+  levels: Record<Exclude<BackgroundTint, 'off'>, number>
+) {
+  if (backgroundTint === 'off' || mode === 'light') return {};
+  return { tint: withAlpha(accent, levels[backgroundTint]) };
+}
 
 function HeaderIconButton({ icon, onPress }: { icon: React.ComponentProps<typeof Icon>['name']; onPress: () => void }) {
   const theme = useTheme();
@@ -376,6 +411,8 @@ export default function ExpensesScreen() {
   const theme = useTheme();
   const headerHeight = useHeaderHeight();
   const { show: showToast } = useToast();
+  const backgroundTint = useSettingsStore((s) => s.backgroundTint);
+  const mode = useResolvedThemeMode();
 
   const expenses = useBoardStore((s) => s.expenses);
   const isLoading = useBoardStore((s) => s.isLoading);
@@ -442,7 +479,14 @@ export default function ExpensesScreen() {
                 Platform.OS === 'ios'
                   ? [
                     padding({ horizontal: 6, vertical: 6 }),
-                    glassEffect({ glass: { variant: 'regular', interactive: true }, shape: 'capsule' }),
+                    glassEffect({
+                      glass: {
+                        variant: 'regular',
+                        interactive: true,
+                        ...glassTint(theme.accent, backgroundTint, mode, HEADER_GLASS_TINT),
+                      },
+                      shape: 'capsule',
+                    }),
                   ]
                   : [paddingAll(6), clip({ type: 'roundedCorner', radius: 100 })]
               }

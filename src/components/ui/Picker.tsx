@@ -1,9 +1,24 @@
-import { darkenForWhiteText } from '@/lib/color';
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { useTheme } from '@/hooks/use-theme';
+import { darkenForWhiteText, withAlpha } from '@/lib/color';
+import { useSettingsStore } from '@/store/settings';
 import { Host, SegmentedButton, SingleChoiceSegmentedButtonRow, Text } from '@expo/ui/jetpack-compose';
 import { fillMaxWidth, weight } from '@expo/ui/jetpack-compose/modifiers';
+import { Host as SwiftUIHost, Picker as SwiftUIPicker, Text as SwiftUIText } from '@expo/ui/swift-ui';
+import {
+  background,
+  disabled as disabledModifier,
+  pickerStyle,
+  shapes,
+  tag,
+} from '@expo/ui/swift-ui/modifiers';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { Platform } from 'react-native';
+
+// Tints the control's *track*, per tint level — the unselected capsule the segments sit in.
+// SwiftUI paints the selected segment's pill itself, and neither `pickerStyle('segmented')` nor
+// `.tint` exposes it, so the tint runs behind the whole control and the pill stays neutral. That
+// suits a slight tint: the numbers are low because the track sits directly under the labels.
+const TRACK_TINT = { subtle: 0.1, medium: 0.16, strong: 0.26 } as const;
 
 interface PickerProps<T extends string> {
   options: { label: string; value: T }[];
@@ -24,6 +39,10 @@ interface PickerProps<T extends string> {
  * regardless of `tintColor`, which reads poorly against a colored background
  * on Android. Android renders its own segmented buttons instead, darkening
  * `tintColor` just enough to keep white selected-label text legible.
+ *
+ * iOS drops the community wrapper as well — it's a thin SwiftUI `Picker` that discards
+ * `tintColor` (documented android/web-only) and takes no modifiers, so the same picker is
+ * assembled here to leave room for the track tint.
  */
 export function Picker<T extends string>({
   options,
@@ -34,6 +53,8 @@ export function Picker<T extends string>({
   tintColor,
   textColor,
 }: PickerProps<T>) {
+  const theme = useTheme();
+  const backgroundTint = useSettingsStore((s) => s.backgroundTint);
   const selectedIndex = options.findIndex((opt) => opt.value === value);
 
   if (Platform.OS === 'android') {
@@ -61,17 +82,32 @@ export function Picker<T extends string>({
     );
   }
 
+  const trackTint =
+    backgroundTint === 'off'
+      ? null
+      : withAlpha(tintColor ?? theme.accent, TRACK_TINT[backgroundTint]);
+
   return (
-    <SegmentedControl
-      values={options.map((opt) => opt.label)}
-      selectedIndex={selectedIndex === -1 ? undefined : selectedIndex}
-      enabled={enabled}
-      style={style}
-      tintColor={tintColor}
-      onChange={(event) => {
-        const opt = options[event.nativeEvent.selectedSegmentIndex];
-        if (opt) onChange(opt.value);
-      }}
-    />
+    <SwiftUIHost matchContents={{ vertical: true }} style={style} ignoreSafeArea="all">
+      <SwiftUIPicker
+        label=""
+        selection={selectedIndex === -1 ? undefined : selectedIndex}
+        onSelectionChange={(index) => {
+          const opt = options[index];
+          if (opt) onChange(opt.value);
+        }}
+        modifiers={[
+          pickerStyle('segmented'),
+          ...(enabled ? [] : [disabledModifier()]),
+          ...(trackTint ? [background(trackTint, shapes.capsule())] : []),
+        ]}
+      >
+        {options.map((opt, index) => (
+          <SwiftUIText key={opt.value} modifiers={[tag(index)]}>
+            {opt.label}
+          </SwiftUIText>
+        ))}
+      </SwiftUIPicker>
+    </SwiftUIHost>
   );
 }

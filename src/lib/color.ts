@@ -46,6 +46,13 @@ export function lighten(hex: string, amount: number): string {
   return rgbToHex(mix(r), mix(g), mix(b));
 }
 
+/** Restates a hex color with an alpha channel (0-1), as the `#rrggbbaa` form RN accepts. */
+export function withAlpha(hex: string, alpha: number): string {
+  const [r, g, b] = hexToRgb(hex);
+  const a = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
+  return `${rgbToHex(r, g, b)}${a.toString(16).padStart(2, '0')}`;
+}
+
 /** Blends a hex color toward black by `amount` (0-1). */
 export function darken(hex: string, amount: number): string {
   const [r, g, b] = hexToRgb(hex);

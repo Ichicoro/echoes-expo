@@ -364,12 +364,19 @@ export default function LoginScreen() {
                 justifyContent: 'center',
               })}
             >
-              {isLoading ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <Text className="text-white font-semibold">
-                  {isSignup ? t('signUp') : t('signIn')}
-                </Text>
+              {/* The label stays mounted (just hidden) while loading so the button keeps
+                  its text-derived height on both platforms — swapping it out for the
+                  spinner resizes the button and makes the parent layout transition jump. */}
+              <Text
+                className="text-white font-semibold"
+                style={{ opacity: isLoading ? 0 : 1 }}
+              >
+                {isSignup ? t('signUp') : t('signIn')}
+              </Text>
+              {isLoading && (
+                <View className="absolute inset-0 items-center justify-center">
+                  <ActivityIndicator color="#fff" />
+                </View>
               )}
             </RNPressable>
           </Animated.View>
