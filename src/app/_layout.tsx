@@ -113,11 +113,14 @@ function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* Above SheetHostProvider: the host renders sheets as its own siblings, so anything
+          below it would leave sheet content outside the accent-tinted CSS variables and
+          falling back to the neutral ones in global.css. */}
+      <ThemeVariablesProvider>
       <SheetHostProvider>
       <KeyboardHeightProvider>
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <ThemeProvider value={effectiveScheme === 'dark' ? DarkTheme : DefaultTheme}>
-          <ThemeVariablesProvider>
           <ToastProvider>
             <Stack screenOptions={{ headerShown: false, headerTitleAlign: 'center', headerTitleStyle: {
               fontFamily: "Basteleur-Bold",
@@ -222,11 +225,11 @@ function RootLayout() {
             </Stack>
             <StatusBar style="auto" />
           </ToastProvider>
-          </ThemeVariablesProvider>
         </ThemeProvider>
       </SafeAreaProvider>
       </KeyboardHeightProvider>
       </SheetHostProvider>
+      </ThemeVariablesProvider>
     </GestureHandlerRootView>
   );
 }

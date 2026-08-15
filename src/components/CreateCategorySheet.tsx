@@ -1,4 +1,5 @@
 import { useToast } from '@/components/Toast';
+import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
@@ -6,7 +7,6 @@ import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
 import { Pressable, ScrollView, Text, TextInput, View } from '@/tw';
 import type { ExpenseCategory } from '@/types';
-import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
 import { EmojiKeyboard, type EmojiType } from '@softwhere-uz/react-native-emoji-keyboard';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -195,10 +195,8 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
                     nameInputRef.current?.focus()
                   }}
                   disabled={isSaving}
-                  className={`w-11 h-11 rounded-full items-center justify-center ${
-                    emoji === e ? '' : 'bg-background-element'
-                  }`}
-                  style={emoji === e ? { backgroundColor: `${theme.accent}33` } : undefined}
+                  className={`w-11 h-11 rounded-full items-center justify-center`}
+                  style={emoji === e ? { backgroundColor: `${theme.accent}33` } : { backgroundColor: theme.backgroundElement }}
                 >
                   <Text style={{ fontSize: 22 }}>{e}</Text>
                 </Pressable>
@@ -241,7 +239,14 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
                   ref={nameInputRef}
                   key={`name-${inputKey}`}
                   autoFocus={visible}
-                  className="text-foreground"
+                  // No background of its own — the row is the surface. Painting one here
+                  // draws a second box inside the row, offset by the row's padding.
+                  style={{
+                    color: theme.text,
+                    includeFontPadding: false,
+                    paddingVertical: 0,
+                    textAlignVertical: 'center',
+                  }}
                   placeholder={t('category.namePlaceholder')}
                   placeholderTextColor="#999"
                   value={name}
