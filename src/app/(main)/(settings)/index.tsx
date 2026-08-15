@@ -1,6 +1,7 @@
 import { ExternalLink } from '@/components/external-link';
 import { AccentColorSwatches, DYNAMIC_ACCENT, type AccentChoice } from '@/components/ui/AccentColorSwatches';
 import { ConnectionIndicator } from '@/components/ui/ConnectionIndicator';
+import { NativeSwitch } from '@/components/ui/NativeSwitch';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { APP_NAME } from '@/constants/app';
@@ -26,7 +27,7 @@ import { SymbolView } from 'expo-symbols';
 import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Image, Platform, Pressable, Switch } from 'react-native';
+import { ActivityIndicator, Alert, Image, Platform, Pressable } from 'react-native';
 import { SvgFromUri } from 'react-native-svg';
 
 type ThemeMode = 'system' | 'light' | 'dark';
@@ -288,14 +289,12 @@ export default function SettingsScreen() {
           <SegmentedRow
             leading={<Text className="text-foreground">{t('pushNotifications')}</Text>}
             trailing={
-              <Switch
+              <NativeSwitch
                 value={currentUser?.push_notifications_enabled ?? true}
                 onValueChange={async (value) => {
                   await setPushNotificationsEnabled(value);
                   if (value) await registerForPushNotifications({ allowPrompt: true });
                 }}
-                trackColor={{ false: theme.backgroundSelected, true: theme.accent }}
-                thumbColor={Platform.OS === 'android' ? (currentUser?.push_notifications_enabled ? theme.accentLight : theme.backgroundElement) : undefined}
               />
             }
           />
@@ -333,12 +332,7 @@ export default function SettingsScreen() {
           <SegmentedRow
             leading={<Text className="text-foreground">{t('shareCrashReports')}</Text>}
             trailing={
-              <Switch
-                value={crashReportingEnabled}
-                onValueChange={setCrashReportingEnabled}
-                trackColor={{ false: theme.backgroundSelected, true: theme.accent }}
-                thumbColor={Platform.OS === 'android' ? (crashReportingEnabled ? theme.accentLight : theme.backgroundElement) : undefined}
-              />
+              <NativeSwitch value={crashReportingEnabled} onValueChange={setCrashReportingEnabled} />
             }
           />
         </SegmentedList>

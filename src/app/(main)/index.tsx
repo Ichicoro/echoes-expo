@@ -3,6 +3,7 @@ import { useToast } from '@/components/Toast';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { MoneyText } from '@/components/ui/MoneyText';
 import { PullRefreshIndicator } from '@/components/ui/PullRefreshIndicator';
+import { groupedRowStyle, showsRowDivider } from '@/components/ui/SegmentedList';
 import { APP_NAME } from '@/constants/app';
 import { useGenderContext } from '@/hooks/use-gender-context';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
@@ -32,7 +33,7 @@ import { useHeaderHeight } from 'expo-router/build/react-navigation';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, SectionList } from 'react-native';
+import { Alert, Platform, SectionList, type ViewStyle } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -287,18 +288,12 @@ function ExpenseRow({
   onDelete,
 }: {
   expense: Expense;
-  cornerStyle: {
-    borderTopLeftRadius: number;
-    borderTopRightRadius: number;
-    borderBottomLeftRadius: number;
-    borderBottomRightRadius: number;
-    overflow: 'hidden';
-    borderCurve: 'continuous';
-  };
+  cornerStyle: ViewStyle;
   openSwipeableRef: React.RefObject<SwipeableMethods | null>;
   onDelete: (expense: Expense) => void;
 }) {
   const { t } = useTranslation('expense');
+  const theme = useTheme();
   const swipeableRef = useRef<SwipeableMethods>(null);
   // The underlying Pressable's touch responder isn't reconciled with the
   // swipe pan gesture, so a drag that reveals the actions and then snaps
@@ -354,12 +349,19 @@ function ExpenseRow({
           router.push(`/expense/${expense.id}` as never);
         }}
         // onLongPress={() => showExpenseActions(expense)}
-        android_ripple={{ color: 'rgba(0,0,0,0.05)' }}
+        // Foreground, or the row's opaque background paints over it; and tied to the text
+        // color so it stays visible in dark mode. Same as SegmentedRow.
+        android_ripple={{ color: `${theme.text}1f`, foreground: true }}
         style={({ pressed }) => ({
           opacity: pressed && Platform.OS === 'ios' ? 0.6 : 1,
         })}
       >
-        <View className="flex-row items-center px-4 py-3 bg-background-element">
+        {/* Same Android row rhythm as SegmentedList: 56dp minimum, 44 elsewhere. */}
+        <View
+          className={`flex-row items-center px-4 py-3 bg-background-element ${
+            Platform.OS === 'android' ? 'min-h-[56px]' : 'min-h-[44px]'
+          }`}
+        >
           <View className="mr-3">
             <CategoryIcon category={expense.category} />
           </View>
@@ -569,23 +571,14 @@ export default function ExpensesScreen() {
             const isFirst = index === 0;
             const isLast = index === section.data.length - 1;
 
-            const cornerStyle = {
-              borderTopLeftRadius: isFirst ? 20 : 0,
-              borderTopRightRadius: isFirst ? 20 : 0,
-              borderBottomLeftRadius: isLast ? 20 : 0,
-              borderBottomRightRadius: isLast ? 20 : 0,
-              overflow: 'hidden' as const,
-              borderCurve: 'continuous' as const,
-            };
-
             return (
               <>
-                {!isFirst && (
+                {!isFirst && showsRowDivider && (
                   <View className="h-px bg-black/8 dark:bg-black/8" />
                 )}
                 <ExpenseRow
                   expense={expense}
-                  cornerStyle={cornerStyle}
+                  cornerStyle={groupedRowStyle(isFirst, isLast)}
                   openSwipeableRef={openSwipeableRef}
                   onDelete={confirmDeleteExpense}
                 />

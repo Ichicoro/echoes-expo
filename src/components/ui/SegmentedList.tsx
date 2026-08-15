@@ -1,15 +1,71 @@
+import { useTheme } from '@/hooks/use-theme';
 import { Pressable, Text, View } from '@/tw';
 import { SymbolView } from 'expo-symbols';
 import React, { Children, isValidElement } from 'react';
-import { Platform } from 'react-native';
+import { Platform, type ViewStyle } from 'react-native';
 
 interface SegmentedListProps {
   children: React.ReactNode;
   className?: string;
 }
 
+/** Material's grouped list: separate cards, large radius on the group's outer corners
+ *  and a small one on the interior ones, with a hairline of space between rows. */
+const ANDROID_OUTER_RADIUS = 20;
+const ANDROID_INNER_RADIUS = 8;
+const ANDROID_ROW_GAP = 3;
+
+const GROUP_RADIUS = 20;
+
+/**
+ * Corners and spacing for one row of a grouped list, given where it sits in its group.
+ * Android rounds and gaps every row into its own card; iOS rounds only the group's ends
+ * so the rows read as a single block with dividers between them.
+ *
+ * Rows are laid out one at a time — inside a list's `renderItem`, or by `SegmentedList` —
+ * so the shape has to be derivable from position alone.
+ */
+export function groupedRowStyle(isFirst: boolean, isLast: boolean): ViewStyle {
+  if (Platform.OS === 'android') {
+    return {
+      overflow: 'hidden',
+      marginTop: isFirst ? 0 : ANDROID_ROW_GAP,
+      borderTopLeftRadius: isFirst ? ANDROID_OUTER_RADIUS : ANDROID_INNER_RADIUS,
+      borderTopRightRadius: isFirst ? ANDROID_OUTER_RADIUS : ANDROID_INNER_RADIUS,
+      borderBottomLeftRadius: isLast ? ANDROID_OUTER_RADIUS : ANDROID_INNER_RADIUS,
+      borderBottomRightRadius: isLast ? ANDROID_OUTER_RADIUS : ANDROID_INNER_RADIUS,
+    };
+  }
+  return {
+    overflow: 'hidden',
+    borderCurve: 'continuous',
+    borderTopLeftRadius: isFirst ? GROUP_RADIUS : 0,
+    borderTopRightRadius: isFirst ? GROUP_RADIUS : 0,
+    borderBottomLeftRadius: isLast ? GROUP_RADIUS : 0,
+    borderBottomRightRadius: isLast ? GROUP_RADIUS : 0,
+  };
+}
+
+/** Whether a divider belongs above a row — Android's gap already separates its cards. */
+export const showsRowDivider = Platform.OS !== 'android';
+
 export function SegmentedList({ children, className }: SegmentedListProps) {
   const items = Children.toArray(children).filter(isValidElement);
+
+  // Android groups its rows as gapped cards, so there is nothing to clip at the group
+  // level and no divider to bridge — each row rounds and clips itself.
+  if (Platform.OS === 'android') {
+    return (
+      <View className={className}>
+        {items.map((child, i) => (
+          <View key={i} style={groupedRowStyle(i === 0, i === items.length - 1)}>
+            {child}
+          </View>
+        ))}
+      </View>
+    );
+  }
+
   return (
     <View
       className={`rounded-[20px] overflow-hidden ${className ?? ''}`}
@@ -70,9 +126,15 @@ export function SegmentedRow({
   selected,
   selectedColor,
 }: SegmentedRowProps) {
+  const theme = useTheme();
+
+  // A row holding a native Switch is 32dp of switch plus the padding; every other Android
+  // row matches that so the list keeps one rhythm.
+  const metrics = Platform.OS === 'android' ? 'px-4 py-3 min-h-[56px]' : 'px-4 py-3 min-h-[44px]';
+
   const inner = (
     <View
-      className={`flex-row items-center px-4 py-3 min-h-[44px] ${
+      className={`flex-row items-center ${metrics} ${
         selected ? '' : 'bg-background-element'
       } ${disabled ? 'opacity-40' : ''}`}
       style={selected ? { backgroundColor: selectedColor } : undefined}
@@ -106,7 +168,10 @@ export function SegmentedRow({
       <Pressable
         onPress={disabled ? undefined : onPress}
         onLongPress={disabled ? undefined : onLongPress}
-        android_ripple={{ color: 'rgba(0,0,0,0.08)' }}
+        // The ripple has to be drawn in the foreground: the row's own opaque background
+        // sits above the Pressable's, which is where a background ripple would land. Its
+        // color follows the text so it stays visible on a dark surface.
+        android_ripple={{ color: `${theme.text}1f`, foreground: true }}
         style={({ pressed }) => [{ opacity: pressed && Platform.OS === 'ios' ? 0.6 : 1 }]}
       >
         {inner}

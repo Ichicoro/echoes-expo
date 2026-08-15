@@ -2,6 +2,7 @@ import { CreateCategorySheet } from '@/components/CreateCategorySheet';
 import { EditFieldSheet } from '@/components/EditFieldSheet';
 import { useToast } from '@/components/Toast';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
+import { NativeSwitch } from '@/components/ui/NativeSwitch';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useGenderContext } from '@/hooks/use-gender-context';
@@ -18,7 +19,7 @@ import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Platform, Switch } from 'react-native';
+import { ActivityIndicator, Alert, Platform } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -401,11 +402,9 @@ export default function BoardSettingsScreen() {
               <SegmentedRow
                 leading={<Text className="text-foreground">{t('settings.notifyOnExpense')}</Text>}
                 trailing={
-                  <Switch
+                  <NativeSwitch
                     value={currentBoard.notify_on_expense ?? true}
                     onValueChange={setNotifyOnExpense}
-                    trackColor={{ false: theme.backgroundSelected, true: theme.accent }}
-                    thumbColor={Platform.OS === 'android' ? (currentBoard.notify_on_expense ? theme.accentLight : theme.backgroundElement) : undefined}
                   />
                 }
               />
