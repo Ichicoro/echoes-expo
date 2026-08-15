@@ -1,16 +1,19 @@
+import { EditFieldSheet } from '@/components/EditFieldSheet';
 import { useToast } from '@/components/Toast';
 import { HeaderButton } from '@/components/ui/HeaderButton';
-import { SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
+import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
-import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from '@/tw';
+import { ScrollView, Text, View } from '@/tw';
 import { router, useNavigation } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+type EditingSheet = 'name' | 'description' | null;
 
 export default function CreateBoardScreen() {
   const { t } = useTranslation('board');
@@ -23,6 +26,7 @@ export default function CreateBoardScreen() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [editingSheet, setEditingSheet] = useState<EditingSheet>(null);
 
   const isValid = name.trim().length > 0;
 
@@ -49,7 +53,7 @@ export default function CreateBoardScreen() {
   useEffect(() => {
     navigation.setOptions({
       title: t('create.title'),
-      headerLeft: () => <HeaderButton onPress={() => router.back()}>{t('common:cancel')}</HeaderButton>,
+      // headerLeft: () => <HeaderButton onPress={() => router.back()}>{t('common:cancel')}</HeaderButton>,
       headerRight: () =>
         isLoading ? (
           <ActivityIndicator size="small" />
@@ -60,60 +64,71 @@ export default function CreateBoardScreen() {
         ),
       ...headerStyle,
     });
-  }, [navigation, isValid, isLoading, name, description, headerStyle, t]);
+  }, [navigation, isValid, isLoading, name, description, headerStyle, t, handleSubmit]);
 
   return (
     <View className="flex-1">
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      <ScrollView
+        className="flex-1 bg-background"
+        contentContainerStyle={{
+          padding: 16,
+          paddingTop: 16,
+          paddingBottom: insets.bottom + 32,
+        }}
+        contentInsetAdjustmentBehavior="automatic"
+        showsVerticalScrollIndicator={false}
       >
-        <ScrollView
-          className="flex-1 bg-background"
-          contentContainerStyle={{
-            padding: 16,
-            paddingTop: 16,
-            paddingBottom: insets.bottom + 32,
-          }}
-          contentInsetAdjustmentBehavior="automatic"
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-        >
-          <SectionTitle first>{t('create.details')}</SectionTitle>
-          <SegmentedList>
-            <SegmentedRow
-              trailing={
-                <TextInput
-                  className="text-foreground min-w-[200px] text-right"
-                  placeholder={t('create.namePlaceholder')}
-                  placeholderTextColor="#999"
-                  value={name}
-                  onChangeText={setName}
-                  returnKeyType="next"
-                  autoCorrect={false}
-                  autoFocus
-                />
-              }
-            >
-              <Text className="text-foreground">{t('create.name')}</Text>
-            </SegmentedRow>
-            <SegmentedRow
-              trailing={
-                <TextInput
-                  className="text-foreground min-w-[200px] text-right"
-                  placeholder={t('create.descriptionPlaceholder')}
-                  placeholderTextColor="#999"
-                  value={description}
-                  onChangeText={setDescription}
-                  returnKeyType="done"
-                />
-              }
-            >
-              <Text className="text-foreground">{t('create.description')}</Text>
-            </SegmentedRow>
-          </SegmentedList>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        <SectionTitle first>{t('create.details')}</SectionTitle>
+        <SegmentedList>
+          <SegmentedRow
+            leading={<Text className="text-foreground">{t('create.name')}</Text>}
+            trailing={
+              <View className="flex-row items-center gap-2">
+                <Text className="text-foreground-secondary max-w-40" numberOfLines={1}>
+                  {name.trim()}
+                </Text>
+                <Chevron />
+              </View>
+            }
+            onPress={() => setEditingSheet('name')}
+          />
+          <SegmentedRow
+            leading={<Text className="text-foreground">{t('create.description')}</Text>}
+            trailing={
+              <View className="flex-row items-center gap-2">
+                <Text className="text-foreground-secondary max-w-40" numberOfLines={1}>
+                  {description.trim()}
+                </Text>
+                <Chevron />
+              </View>
+            }
+            onPress={() => setEditingSheet('description')}
+          />
+        </SegmentedList>
+      </ScrollView>
+
+      <EditFieldSheet
+        visible={editingSheet === 'name'}
+        onClose={() => setEditingSheet(null)}
+        title={t('create.name')}
+        placeholder={t('create.namePlaceholder')}
+        value={name}
+        onSave={setName}
+        successMessage={null}
+      />
+
+      <EditFieldSheet
+        visible={editingSheet === 'description'}
+        onClose={() => setEditingSheet(null)}
+        title={t('create.description')}
+        placeholder={t('create.descriptionPlaceholder')}
+        value={description}
+        multiline
+        autoCorrect
+        autoCapitalize="sentences"
+        onSave={setDescription}
+        successMessage={null}
+      />
     </View>
   );
 }

@@ -23,9 +23,13 @@ interface EditFieldSheetProps {
   autoCorrect?: boolean;
   keyboardType?: KeyboardTypeOptions;
   maxLength?: number;
-  onSave: (value: string) => Promise<void>;
-  /** Defaults to a generic "Saved!" from the common namespace. */
-  successMessage?: string;
+  onSave: (value: string) => Promise<void> | void;
+  /**
+   * Defaults to a generic "Saved!" from the common namespace. Pass null to
+   * skip the toast entirely (e.g. when the edit only updates local draft
+   * state and nothing has actually been persisted yet).
+   */
+  successMessage?: string | null;
   /**
    * Debounced async check run against the trimmed value whenever it differs
    * from `value`. Return an error message to block saving, or null if fine.
@@ -112,7 +116,7 @@ export function EditFieldSheet({
     try {
       await onSave(text.trim());
       haptics.success();
-      showToast(successMessage ?? t('saved'), 'success');
+      if (successMessage !== null) showToast(successMessage ?? t('saved'), 'success');
       onClose();
     } catch (err) {
       haptics.error();
