@@ -92,7 +92,7 @@ export default function BoardInviteScreen() {
       <SegmentedList className="mb-3">
         <SegmentedRow centerContent>
           <View className="items-center pt-3 pb-2">
-            <Text className="text-4xl font-bold tracking-[6px] text-foreground font-basteleur-bold" selectable>
+            <Text className="text-4xl tracking-[6px] text-foreground font-basteleur-bold" selectable>
               {currentBoard.join_code.slice(0, 3)}–{currentBoard.join_code.slice(3, 6)}–{currentBoard.join_code.slice(6, 9)}
             </Text>
             <Text className="text-xs text-foreground-secondary mt-2">
