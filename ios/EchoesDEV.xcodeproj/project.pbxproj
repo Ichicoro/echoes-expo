@@ -7,36 +7,36 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		07E01B6E29EA4537B24A1167 /* Basteleur-Moonlight.otf in Resources */ = {isa = PBXBuildFile; fileRef = 2CA0EAE5EB8B4623B90607D1 /* Basteleur-Moonlight.otf */; };
+		01CC429263084D7595A6759A /* Basteleur-Moonlight.otf in Resources */ = {isa = PBXBuildFile; fileRef = 63B283D720B246E6BF1F8CBC /* Basteleur-Moonlight.otf */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
-		3031CBB8481DF43DE337D92B /* libPods-EchoesDEV.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 83049FC367A0F3C886002776 /* libPods-EchoesDEV.a */; };
+		342243A393076E9F0499FD14 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9DFDD5C747194EE63C007C9 /* ExpoModulesProvider.swift */; };
+		3DC3B5F58186215BE46154BA /* libPods-EchoesDEV.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 42727017319222406228C934 /* libPods-EchoesDEV.a */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
-		62AA8A4E1A62449EABC53C7F /* notification_sound.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 143023AD98B14997B47ED0DD /* notification_sound.m4a */; };
-		B11AE007CC9969F146F25C6D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1645F09255513CF4097B914B /* PrivacyInfo.xcprivacy */; };
-		BB25DD0F5C034B8E9E81D43B /* app-icon-dev.icon in Resources */ = {isa = PBXBuildFile; fileRef = 4374ED05C7BA4A5A8DA9512A /* app-icon-dev.icon */; };
+		52A0A6CC81BC4818A24EA51D /* Basteleur-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 13E47F9ADAFD440D90E357D3 /* Basteleur-Bold.otf */; };
+		57DABF42E9D94CCDAE3CCE69 /* app-icon-dev.icon in Resources */ = {isa = PBXBuildFile; fileRef = 83D29F80B4A743CF846BE7CA /* app-icon-dev.icon */; };
+		58584839E74D4D3B8E9FD76F /* notification_sound.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 4248608293DB4CCD8697AD7A /* notification_sound.m4a */; };
+		6B208781E5DAA728421D8F79 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7EB9C134FD5CF807D0CCC0BB /* PrivacyInfo.xcprivacy */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
-		C3565F1296C941799A05DB9B /* Basteleur-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 9B264D98903746349B30215E /* Basteleur-Bold.otf */; };
-		C96673911E16400118E2BCB0 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44C9665D58D801884741CF08 /* ExpoModulesProvider.swift */; };
-		CC94BDC31BC24667AC5D2144 /* SpaceGrotesk-VariableFont_wght.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9F356787DE144EA39E5C2D6A /* SpaceGrotesk-VariableFont_wght.ttf */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
+		FA1546FA17DC408D89B3932D /* Figtree-VariableFont_wght.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BE120F5D93F749B9B1752EE7 /* Figtree-VariableFont_wght.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		13B07F961A680F5B00A75B9A /* EchoesDEV.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EchoesDEV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = EchoesDEV/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = EchoesDEV/Info.plist; sourceTree = "<group>"; };
-		143023AD98B14997B47ED0DD /* notification_sound.m4a */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = notification_sound.m4a; path = EchoesDEV/notification_sound.m4a; sourceTree = "<group>"; };
-		1645F09255513CF4097B914B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = EchoesDEV/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		2CA0EAE5EB8B4623B90607D1 /* Basteleur-Moonlight.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Basteleur-Moonlight.otf"; path = "../assets/basteleur/fonts/otf/Basteleur-Moonlight.otf"; sourceTree = "<group>"; };
-		2D57F189C9AFA3C9DF51E76B /* Pods-EchoesDEV.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-EchoesDEV.release.xcconfig"; path = "Target Support Files/Pods-EchoesDEV/Pods-EchoesDEV.release.xcconfig"; sourceTree = "<group>"; };
-		4374ED05C7BA4A5A8DA9512A /* app-icon-dev.icon */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "app-icon-dev.icon"; path = "EchoesDEV/app-icon-dev.icon"; sourceTree = "<group>"; };
-		44C9665D58D801884741CF08 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-EchoesDEV/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-		83049FC367A0F3C886002776 /* libPods-EchoesDEV.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-EchoesDEV.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		9B264D98903746349B30215E /* Basteleur-Bold.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Basteleur-Bold.otf"; path = "../assets/basteleur/fonts/otf/Basteleur-Bold.otf"; sourceTree = "<group>"; };
-		9F356787DE144EA39E5C2D6A /* SpaceGrotesk-VariableFont_wght.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "SpaceGrotesk-VariableFont_wght.ttf"; path = "../assets/SpaceGrotesk-VariableFont_wght.ttf"; sourceTree = "<group>"; };
+		13E47F9ADAFD440D90E357D3 /* Basteleur-Bold.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Basteleur-Bold.otf"; path = "../assets/basteleur/fonts/otf/Basteleur-Bold.otf"; sourceTree = "<group>"; };
+		4248608293DB4CCD8697AD7A /* notification_sound.m4a */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = notification_sound.m4a; path = EchoesDEV/notification_sound.m4a; sourceTree = "<group>"; };
+		42727017319222406228C934 /* libPods-EchoesDEV.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-EchoesDEV.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		63B283D720B246E6BF1F8CBC /* Basteleur-Moonlight.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Basteleur-Moonlight.otf"; path = "../assets/basteleur/fonts/otf/Basteleur-Moonlight.otf"; sourceTree = "<group>"; };
+		7EB9C134FD5CF807D0CCC0BB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = EchoesDEV/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		83D29F80B4A743CF846BE7CA /* app-icon-dev.icon */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "app-icon-dev.icon"; path = "EchoesDEV/app-icon-dev.icon"; sourceTree = "<group>"; };
+		8F1D03B84AD5E2DDB76A337D /* Pods-EchoesDEV.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-EchoesDEV.release.xcconfig"; path = "Target Support Files/Pods-EchoesDEV/Pods-EchoesDEV.release.xcconfig"; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = EchoesDEV/SplashScreen.storyboard; sourceTree = "<group>"; };
-		B08251D74E757005652D52B5 /* Pods-EchoesDEV.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-EchoesDEV.debug.xcconfig"; path = "Target Support Files/Pods-EchoesDEV/Pods-EchoesDEV.debug.xcconfig"; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
+		BE120F5D93F749B9B1752EE7 /* Figtree-VariableFont_wght.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Figtree-VariableFont_wght.ttf"; path = "../assets/Figtree-VariableFont_wght.ttf"; sourceTree = "<group>"; };
+		BEB69F842C066CFFEE7F2AFE /* Pods-EchoesDEV.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-EchoesDEV.debug.xcconfig"; path = "Target Support Files/Pods-EchoesDEV/Pods-EchoesDEV.debug.xcconfig"; sourceTree = "<group>"; };
+		E9DFDD5C747194EE63C007C9 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-EchoesDEV/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = EchoesDEV/AppDelegate.swift; sourceTree = "<group>"; };
 		F11748442D0722820044C1D9 /* EchoesDEV-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "EchoesDEV-Bridging-Header.h"; path = "EchoesDEV/EchoesDEV-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -47,7 +47,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3031CBB8481DF43DE337D92B /* libPods-EchoesDEV.a in Frameworks */,
+				3DC3B5F58186215BE46154BA /* libPods-EchoesDEV.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -63,31 +63,49 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
-				4374ED05C7BA4A5A8DA9512A /* app-icon-dev.icon */,
-				143023AD98B14997B47ED0DD /* notification_sound.m4a */,
-				1645F09255513CF4097B914B /* PrivacyInfo.xcprivacy */,
+				83D29F80B4A743CF846BE7CA /* app-icon-dev.icon */,
+				4248608293DB4CCD8697AD7A /* notification_sound.m4a */,
+				7EB9C134FD5CF807D0CCC0BB /* PrivacyInfo.xcprivacy */,
 			);
 			name = EchoesDEV;
 			sourceTree = "<group>";
 		};
-		2C3FB506761F4B529AB9DD41 /* Resources */ = {
+		2A7801AD364718BEA26982DD /* EchoesDEV */ = {
 			isa = PBXGroup;
 			children = (
-				9F356787DE144EA39E5C2D6A /* SpaceGrotesk-VariableFont_wght.ttf */,
-				9B264D98903746349B30215E /* Basteleur-Bold.otf */,
-				2CA0EAE5EB8B4623B90607D1 /* Basteleur-Moonlight.otf */,
+				E9DFDD5C747194EE63C007C9 /* ExpoModulesProvider.swift */,
 			);
-			name = Resources;
-			path = "";
+			name = EchoesDEV;
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				83049FC367A0F3C886002776 /* libPods-EchoesDEV.a */,
+				42727017319222406228C934 /* libPods-EchoesDEV.a */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		4EA249742C634A94BB6B584E /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				BE120F5D93F749B9B1752EE7 /* Figtree-VariableFont_wght.ttf */,
+				13E47F9ADAFD440D90E357D3 /* Basteleur-Bold.otf */,
+				63B283D720B246E6BF1F8CBC /* Basteleur-Moonlight.otf */,
+			);
+			name = Resources;
+			path = "";
+			sourceTree = "<group>";
+		};
+		70E53DDD4CCBB32C2F011512 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				BEB69F842C066CFFEE7F2AFE /* Pods-EchoesDEV.debug.xcconfig */,
+				8F1D03B84AD5E2DDB76A337D /* Pods-EchoesDEV.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
 			sourceTree = "<group>";
 		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
@@ -104,9 +122,9 @@
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
-				2C3FB506761F4B529AB9DD41 /* Resources */,
-				E9B10D219215C9CA7C0FF420 /* Pods */,
-				E7CB3F840F06E8D236997EF3 /* ExpoModulesProviders */,
+				4EA249742C634A94BB6B584E /* Resources */,
+				70E53DDD4CCBB32C2F011512 /* Pods */,
+				9E46E6FC448BA413CACECF29 /* ExpoModulesProviders */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -121,12 +139,12 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		ACD60D3E35A7AE03F9705B35 /* EchoesDEV */ = {
+		9E46E6FC448BA413CACECF29 /* ExpoModulesProviders */ = {
 			isa = PBXGroup;
 			children = (
-				44C9665D58D801884741CF08 /* ExpoModulesProvider.swift */,
+				2A7801AD364718BEA26982DD /* EchoesDEV */,
 			);
-			name = EchoesDEV;
+			name = ExpoModulesProviders;
 			sourceTree = "<group>";
 		};
 		BB2F792B24A3F905000567C9 /* Supporting */ = {
@@ -138,24 +156,6 @@
 			path = EchoesDEV/Supporting;
 			sourceTree = "<group>";
 		};
-		E7CB3F840F06E8D236997EF3 /* ExpoModulesProviders */ = {
-			isa = PBXGroup;
-			children = (
-				ACD60D3E35A7AE03F9705B35 /* EchoesDEV */,
-			);
-			name = ExpoModulesProviders;
-			sourceTree = "<group>";
-		};
-		E9B10D219215C9CA7C0FF420 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				B08251D74E757005652D52B5 /* Pods-EchoesDEV.debug.xcconfig */,
-				2D57F189C9AFA3C9DF51E76B /* Pods-EchoesDEV.release.xcconfig */,
-			);
-			name = Pods;
-			path = Pods;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -164,14 +164,14 @@
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "EchoesDEV" */;
 			buildPhases = (
 				08A4A3CD28434E44B6B9DE2E /* [CP] Check Pods Manifest.lock */,
-				2015A99A39C70C1A2CCB96C5 /* [Expo] Configure project */,
+				5FE32862D2C1E99A2F0769EF /* [Expo] Configure project */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */,
-				B26BDB36E278402AADC58641 /* Upload Debug Symbols to Sentry */,
-				78767B81612CAD6F8FDEEA82 /* [CP] Embed Pods Frameworks */,
+				CC0A466769E54300B0AB5C01 /* Upload Debug Symbols to Sentry */,
+				C09DAA2FE2BECD89565D3B58 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -221,12 +221,12 @@
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
-				BB25DD0F5C034B8E9E81D43B /* app-icon-dev.icon in Resources */,
-				62AA8A4E1A62449EABC53C7F /* notification_sound.m4a in Resources */,
-				CC94BDC31BC24667AC5D2144 /* SpaceGrotesk-VariableFont_wght.ttf in Resources */,
-				C3565F1296C941799A05DB9B /* Basteleur-Bold.otf in Resources */,
-				07E01B6E29EA4537B24A1167 /* Basteleur-Moonlight.otf in Resources */,
-				B11AE007CC9969F146F25C6D /* PrivacyInfo.xcprivacy in Resources */,
+				57DABF42E9D94CCDAE3CCE69 /* app-icon-dev.icon in Resources */,
+				58584839E74D4D3B8E9FD76F /* notification_sound.m4a in Resources */,
+				FA1546FA17DC408D89B3932D /* Figtree-VariableFont_wght.ttf in Resources */,
+				52A0A6CC81BC4818A24EA51D /* Basteleur-Bold.otf in Resources */,
+				01CC429263084D7595A6759A /* Basteleur-Moonlight.otf in Resources */,
+				6B208781E5DAA728421D8F79 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -272,7 +272,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		2015A99A39C70C1A2CCB96C5 /* [Expo] Configure project */ = {
+		5FE32862D2C1E99A2F0769EF /* [Expo] Configure project */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -295,50 +295,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-EchoesDEV/expo-configure-project.sh\"\n";
-		};
-		78767B81612CAD6F8FDEEA82 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-EchoesDEV/Pods-EchoesDEV-frameworks.sh",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoFileSystem/ExpoFileSystem.framework/ExpoFileSystem",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoFont/ExpoFont.framework/ExpoFont",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/ExpoImage.framework/ExpoImage",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImage.framework/SDWebImage",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImageAVIFCoder.framework/SDWebImageAVIFCoder",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImageSVGCoder.framework/SDWebImageSVGCoder",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImageWebPCoder.framework/SDWebImageWebPCoder",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/libavif.framework/libavif",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoModulesCore/ExpoModulesCore.framework/ExpoModulesCore",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoModulesJSI/ExpoModulesJSI.framework/ExpoModulesJSI",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoModulesWorklets/ExpoModulesWorklets.framework/ExpoModulesWorklets",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/React-Core-prebuilt/React.framework/React",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ReactNativeDependencies/ReactNativeDependencies.framework/ReactNativeDependencies",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/hermes-engine/Pre-built/hermesvm.framework/hermesvm",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoFileSystem.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoFont.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoImage.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImage.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImageAVIFCoder.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImageSVGCoder.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImageWebPCoder.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/libavif.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoModulesCore.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoModulesJSI.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoModulesWorklets.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/React.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ReactNativeDependencies.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/hermesvm.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-EchoesDEV/Pods-EchoesDEV-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
 		};
 		800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -388,7 +344,51 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-EchoesDEV/Pods-EchoesDEV-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		B26BDB36E278402AADC58641 /* Upload Debug Symbols to Sentry */ = {
+		C09DAA2FE2BECD89565D3B58 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-EchoesDEV/Pods-EchoesDEV-frameworks.sh",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoFileSystem/ExpoFileSystem.framework/ExpoFileSystem",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoFont/ExpoFont.framework/ExpoFont",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/ExpoImage.framework/ExpoImage",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImage.framework/SDWebImage",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImageAVIFCoder.framework/SDWebImageAVIFCoder",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImageSVGCoder.framework/SDWebImageSVGCoder",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImageWebPCoder.framework/SDWebImageWebPCoder",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/libavif.framework/libavif",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoModulesCore/ExpoModulesCore.framework/ExpoModulesCore",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoModulesJSI/ExpoModulesJSI.framework/ExpoModulesJSI",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoModulesWorklets/ExpoModulesWorklets.framework/ExpoModulesWorklets",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/React-Core-prebuilt/React.framework/React",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ReactNativeDependencies/ReactNativeDependencies.framework/ReactNativeDependencies",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/hermes-engine/Pre-built/hermesvm.framework/hermesvm",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputPaths = (
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoFileSystem.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoFont.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoImage.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImage.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImageAVIFCoder.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImageSVGCoder.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImageWebPCoder.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/libavif.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoModulesCore.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoModulesJSI.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoModulesWorklets.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/React.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ReactNativeDependencies.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/hermesvm.framework",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-EchoesDEV/Pods-EchoesDEV-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		CC0A466769E54300B0AB5C01 /* Upload Debug Symbols to Sentry */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -410,7 +410,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
-				C96673911E16400118E2BCB0 /* ExpoModulesProvider.swift in Sources */,
+				342243A393076E9F0499FD14 /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -419,7 +419,7 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = B08251D74E757005652D52B5 /* Pods-EchoesDEV.debug.xcconfig */;
+			baseConfigurationReference = BEB69F842C066CFFEE7F2AFE /* Pods-EchoesDEV.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "app-icon-dev";
 				CLANG_ENABLE_MODULES = YES;
@@ -457,7 +457,7 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 2D57F189C9AFA3C9DF51E76B /* Pods-EchoesDEV.release.xcconfig */;
+			baseConfigurationReference = 8F1D03B84AD5E2DDB76A337D /* Pods-EchoesDEV.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "app-icon-dev";
 				CLANG_ENABLE_MODULES = YES;

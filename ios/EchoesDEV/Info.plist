@@ -33,7 +33,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>31</string>
+	<string>34</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSMinimumSystemVersion</key>
@@ -61,7 +61,7 @@
 	<true/>
 	<key>UIAppFonts</key>
 	<array>
-		<string>SpaceGrotesk-VariableFont_wght.ttf</string>
+		<string>Figtree-VariableFont_wght.ttf</string>
 		<string>Basteleur-Bold.otf</string>
 		<string>Basteleur-Moonlight.otf</string>
 	</array>

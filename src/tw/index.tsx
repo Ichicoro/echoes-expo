@@ -28,10 +28,10 @@ View.displayName = 'CSS(View)';
 const FONT_FAMILY_CLASS_RE =
   /\bfont-(?!thin\b|extralight\b|light\b|normal\b|medium\b|semibold\b|bold\b|extrabold\b|black\b|italic\b|not-italic\b)\S+/;
 
-// Defaults text-bearing elements to Space Grotesk unless the caller already picked a font family.
+// Defaults text-bearing elements to Figtree unless the caller already picked a font family.
 const withDefaultFontFamily = (className?: string) => {
   const hasFontFamilyClass = className ? FONT_FAMILY_CLASS_RE.test(className) : false;
-  return hasFontFamilyClass ? className : ['font-space-grotesk', className].filter(Boolean).join(' ');
+  return hasFontFamilyClass ? className : ['font-figtree', className].filter(Boolean).join(' ');
 };
 
 export type TextType =
@@ -75,13 +75,16 @@ export const Text = (props: TextProps) => {
   // with no explicit size the underlying (native default / className-resolved) size is invisible
   // to us here anyway, so minimumFontSize wins.
   const mergedStyle = useMemo(() => {
-    const base = !themeColor && !type
-      ? style
-      : [themeColor && { color: theme[themeColor] }, type && textTypeStyles[type], style];
+    const base = [
+      textBase,
+      themeColor && { color: theme[themeColor] },
+      type && textTypeStyles[type],
+      style,
+    ];
     if (minimumFontSize == null) return base;
     const flatFontSize = (StyleSheet.flatten(base) as TextStyle | undefined)?.fontSize;
     const floored = typeof flatFontSize === 'number' ? Math.max(flatFontSize, minimumFontSize) : minimumFontSize;
-    return [base, { fontSize: floored }];
+    return [base, { fontSize: floored, fontWeight: 700 }];
   }, [themeColor, type, style, theme, minimumFontSize]);
 
   return useCssElement(
@@ -97,45 +100,58 @@ export const Text = (props: TextProps) => {
 };
 Text.displayName = 'CSS(Text)';
 
+// Figtree reads lighter and tighter than Space Grotesk did at the same nominal weight, so every
+// text type carries a little tracking, and iOS — which renders Figtree from the variable font's
+// named instances (300-900) — steps each weight up. Android ships static Figtree cuts, which are
+// already sturdy enough at their nominal weight.
+const LETTER_SPACING = 0.5;
+
+type FontWeight = 400 | 500 | 600 | 700 | 800 | 900;
+
+/**
+ * iOS weight bump. Body copy (400/500) climbs two steps, where Figtree's thinness shows most;
+ * heavier types climb one, so they stay distinct instead of all pinning to the 900 ceiling.
+ */
+const IOS_WEIGHT_STEP: Record<FontWeight, FontWeight> = {
+  400: 600,
+  500: 700,
+  600: 700,
+  700: 800,
+  800: 900,
+  900: 900,
+};
+
+/** Baseline tracking, applied under every Text and TextInput so untyped callers get it too. */
+const textBase = { letterSpacing: LETTER_SPACING };
+
+const textType = ({
+  fontSize,
+  lineHeight,
+  fontWeight = 400,
+}: {
+  fontSize: number;
+  lineHeight: number;
+  fontWeight?: FontWeight;
+}): TextStyle => ({
+  fontSize,
+  lineHeight,
+  fontWeight: Platform.OS === 'ios' ? IOS_WEIGHT_STEP[fontWeight] : fontWeight,
+});
+
 const textTypeStyles = StyleSheet.create({
-  small: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 500,
-  },
-  smallBold: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 700,
-  },
-  default: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: 500,
-  },
-  title: {
-    fontSize: 48,
-    fontWeight: 600,
-    lineHeight: 52,
-  },
-  subtitle: {
-    fontSize: 32,
-    lineHeight: 44,
-    fontWeight: 600,
-  },
-  link: {
-    lineHeight: 30,
-    fontSize: 14,
-  },
-  linkPrimary: {
-    lineHeight: 30,
-    fontSize: 14,
-    color: '#3c87f7',
-  },
+  small: textType({ fontSize: 14, lineHeight: 20, fontWeight: 500 }),
+  smallBold: textType({ fontSize: 14, lineHeight: 20, fontWeight: 700 }),
+  default: textType({ fontSize: 16, lineHeight: 24, fontWeight: 500 }),
+  title: textType({ fontSize: 48, lineHeight: 52, fontWeight: 600 }),
+  subtitle: textType({ fontSize: 32, lineHeight: 44, fontWeight: 600 }),
+  link: textType({ fontSize: 14, lineHeight: 30 }),
+  linkPrimary: { ...textType({ fontSize: 14, lineHeight: 30 }), color: '#3c87f7' },
   code: {
     fontFamily: Fonts.mono,
     fontWeight: Platform.select({ android: 700 }) ?? 500,
     fontSize: 12,
+    // Opts out of textBase: the mono face is already evenly spaced by design.
+    letterSpacing: 0,
   },
 });
 
@@ -170,7 +186,7 @@ export const TextInput = forwardRef<
   RNTextInput,
   React.ComponentProps<typeof RNTextInput> & { className?: string; minimumFontSize?: number }
 >((props, ref) => {
-  const { className, minimumFontSize = 17, style, cursorColor, selectionColor, ...rest } = props;
+  const { className, minimumFontSize = 19, style, cursorColor, selectionColor, ...rest } = props;
   const theme = useTheme();
   // Same fix as Text's mergedStyle above: the useMemo (not the presence or
   // absence of an override) is what keeps the style reference stable across
@@ -178,10 +194,10 @@ export const TextInput = forwardRef<
   // no explicit style.fontSize, the underlying size is invisible to us here,
   // so minimumFontSize wins rather than being treated as a no-op.
   const mergedStyle = useMemo(() => {
-    if (minimumFontSize == null || Platform.OS === "android") return style;
+    if (minimumFontSize == null || Platform.OS === "android") return [textBase, style];
     const flatFontSize = (StyleSheet.flatten(style) as TextStyle | undefined)?.fontSize;
     const floored = typeof flatFontSize === 'number' ? Math.max(flatFontSize, minimumFontSize) : minimumFontSize;
-    return [style, { fontSize: floored }];
+    return [textBase, style, { fontSize: floored }];
   }, [style, minimumFontSize]);
   return (useCssElement as (...args: unknown[]) => React.ReactElement)(
     RNTextInput,

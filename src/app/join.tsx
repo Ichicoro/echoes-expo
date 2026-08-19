@@ -245,7 +245,15 @@ export default function JoinBoardScreen() {
             {invalidMessage && (
               <Animated.Text
                 style={[
-                  { color: '#FF6467', fontSize: 16, fontWeight: '500', textAlign: 'center', marginTop: 4, fontFamily: "Space Grotesk" },
+                  {
+                    color: '#FF6467',
+                    fontSize: 16,
+                    fontWeight: Platform.OS === 'ios' ? '600' : '500',
+                    letterSpacing: 0.5,
+                    textAlign: 'center',
+                    marginTop: 4,
+                    fontFamily: 'Figtree',
+                  },
                   messageStyle,
                 ]}
               >
