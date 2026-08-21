@@ -18,25 +18,35 @@ import { useSettingsStore, type BackgroundTint } from '@/store/settings';
 import { useUserStore } from '@/store/user';
 import { Pressable, Text, View } from '@/tw';
 import { userName, type Expense } from '@/types';
+import type { IconName } from '@expo/ui';
 import { Button, Host, Icon, Row, Text as UIText } from '@expo/ui';
 import {
   Button as ComposeButton,
   FilledTonalButton as ComposeFilledTonalButton,
+  RNHostView as ComposeHostView,
   IconButton as ComposeIconButton,
+  DropdownMenu,
+  DropdownMenuItem,
 } from '@expo/ui/jetpack-compose';
 import { clip, size as composeSize, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
-import { GlassEffectContainer } from '@expo/ui/swift-ui';
+import {
+  ContextMenu,
+  GlassEffectContainer,
+  Button as SwiftUIButton,
+  RNHostView as SwiftUIHostView,
+} from '@expo/ui/swift-ui';
 import { buttonStyle, font, frame, glassEffect, padding } from '@expo/ui/swift-ui/modifiers';
 import { CustomRefreshControl } from 'expo-custom-refresh';
 import { router, Stack } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/build/react-navigation';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform, SectionList, type ViewStyle } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { SFSymbol } from 'sf-symbols-typescript';
 
 const SWIPE_ACTION_WIDTH = 70;
 
@@ -283,6 +293,123 @@ function SwipeActions({
   );
 }
 
+type ExpenseRowAction = {
+  label: string;
+  /** SF Symbol, shown next to the label in the iOS context menu. */
+  systemImage: SFSymbol;
+  /** Leading icon for the Android dropdown. Build it with `Icon.select` so Metro drops the other platform's asset. */
+  icon: IconName;
+  destructive?: boolean;
+  onPress: () => void;
+};
+
+// The red the swipe action already uses for delete; the menus reuse it so destructive
+// reads the same everywhere. iOS gets it from the `destructive` button role instead.
+const DESTRUCTIVE_COLOR = '#fb2c36';
+
+/**
+ * Wraps a row in the platform's native long-press menu.
+ *
+ * iOS gets a SwiftUI `contextMenu` with no `Preview` slot, which is what makes UIKit lift and
+ * highlight the trigger — the row itself — rather than a separate preview card. Android has no
+ * equivalent, so it gets a Material dropdown anchored to the row, opened by the row's own
+ * `onLongPress` (Compose's `DropdownMenu` is a controlled component; nothing opens it for us).
+ *
+ * The row stays a React Native view on both platforms: `RNHostView` bridges it into the native
+ * hierarchy, and `matchContents` hands its Yoga size back so the host doesn't collapse or stretch
+ * it. `children` is a render prop only because Android has to attach that long-press handler.
+ */
+function ExpenseRowMenu({
+  actions,
+  children,
+}: {
+  actions: ExpenseRowAction[];
+  children: (props: { onLongPress?: () => void }) => React.ReactElement;
+}) {
+  const theme = useTheme();
+  const [expanded, setExpanded] = useState(false);
+
+  if (Platform.OS === 'ios') {
+    return (
+      // Width comes from RN layout (the row fills the list); only the height is measured
+      // back out of SwiftUI, which is what `matchContents` on the inner host produces.
+      <Host matchContents={{ vertical: true }} style={{ width: '100%' }}>
+        <ContextMenu>
+          <ContextMenu.Items>
+            {actions.map((action) => (
+              <SwiftUIButton
+                key={action.label}
+                label={action.label}
+                systemImage={action.systemImage}
+                role={action.destructive ? 'destructive' : 'default'}
+                onPress={action.onPress}
+              />
+            ))}
+          </ContextMenu.Items>
+          <ContextMenu.Trigger>
+            <SwiftUIHostView matchContents>{children({})}</SwiftUIHostView>
+          </ContextMenu.Trigger>
+        </ContextMenu>
+      </Host>
+    );
+  }
+
+  if (Platform.OS === 'android') {
+    return (
+      <Host matchContents={{ vertical: true }} style={{ width: '100%' }} seedColor={theme.accent}>
+        <DropdownMenu expanded={expanded} onDismissRequest={() => setExpanded(false)}>
+          <DropdownMenu.Items>
+            {actions.map((action) => {
+              const color = action.destructive ? DESTRUCTIVE_COLOR : theme.text;
+              return (
+                <DropdownMenuItem
+                  key={action.label}
+                  elementColors={{ textColor: color, leadingIconColor: color }}
+                  onClick={() => {
+                    setExpanded(false);
+                    action.onPress();
+                  }}
+                >
+                  <DropdownMenuItem.LeadingIcon>
+                    <Icon name={action.icon} size={24} color={color} />
+                  </DropdownMenuItem.LeadingIcon>
+                  <DropdownMenuItem.Text>
+                    {/* Material's label-large metrics, same as the bottom bar's buttons. */}
+                    <UIText
+                      textStyle={{
+                        fontFamily: 'Figtree',
+                        fontWeight: '500',
+                        fontSize: 14,
+                        letterSpacing: 0.5,
+                        color,
+                      }}
+                    >
+                      {action.label}
+                    </UIText>
+                  </DropdownMenuItem.Text>
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenu.Items>
+          <DropdownMenu.Trigger>
+            <ComposeHostView matchContents>
+              {children({
+                onLongPress: () => {
+                  // Compose fires no haptic of its own here, and iOS's context menu does.
+                  haptics.medium();
+                  setExpanded(true);
+                },
+              })}
+            </ComposeHostView>
+          </DropdownMenu.Trigger>
+        </DropdownMenu>
+      </Host>
+    );
+  }
+
+  return children({});
+}
+
 function ExpenseRow({
   expense,
   cornerStyle,
@@ -302,6 +429,35 @@ function ExpenseRow({
   // back closed (row never actually opens) still lets the Pressable see a
   // tap on release. Suppress onPress for the duration of any drag.
   const isSwiping = useRef(false);
+
+  const openExpense = useCallback(() => {
+    router.push(`/expense/${expense.id}` as never);
+  }, [expense.id]);
+
+  const actions: ExpenseRowAction[] = useMemo(
+    () => [
+      {
+        label: t('receipt:actions.print'),
+        systemImage: 'printer.fill',
+        icon: Icon.select({ ios: 'printer.fill', android: require('@expo/material-symbols/receipt_long.xml') }),
+        onPress: () => router.push(`/receipt/${expense.id}` as never),
+      },
+      {
+        label: t('common:edit'),
+        systemImage: 'pencil',
+        icon: Icon.select({ ios: 'pencil', android: require('@expo/material-symbols/edit.xml') }),
+        onPress: openExpense,
+      },
+      {
+        label: t('common:delete'),
+        systemImage: 'trash',
+        icon: Icon.select({ ios: 'trash', android: require('@/assets/delete_rounded_fill.xml') }),
+        destructive: true,
+        onPress: () => onDelete(expense),
+      },
+    ],
+    [expense, onDelete, openExpense, t]
+  );
 
   return (
     <Swipeable
@@ -332,7 +488,7 @@ function ExpenseRow({
           translation={translation}
           onEdit={() => {
             swipeable.close();
-            router.push(`/expense/${expense.id}` as never);
+            openExpense();
           }}
           onDelete={() => {
             swipeable.close();
@@ -341,50 +497,57 @@ function ExpenseRow({
         />
       )}
     >
-      <Pressable
-        onPress={() => {
-          if (isSwiping.current) return;
-          if (openSwipeableRef.current && openSwipeableRef.current !== swipeableRef.current) {
-            openSwipeableRef.current.close();
-            openSwipeableRef.current = null;
-          }
-          router.push(`/expense/${expense.id}` as never);
-        }}
-        // onLongPress={() => showExpenseActions(expense)}
-        // Foreground, or the row's opaque background paints over it; and tied to the text
-        // color so it stays visible in dark mode. Same as SegmentedRow.
-        android_ripple={{ color: `${theme.text}1f`, foreground: true }}
-        style={({ pressed }) => ({
-          opacity: pressed && Platform.OS === 'ios' ? 0.6 : 1,
-        })}
-      >
-        {/* Same Android row rhythm as SegmentedList: 56dp minimum, 44 elsewhere. */}
-        <View
-          className={`flex-row items-center px-4 py-3 bg-background-element ${
-            Platform.OS === 'android' ? 'min-h-[56px]' : 'min-h-[44px]'
-          }`}
+      <ExpenseRowMenu actions={actions}>
+        {({ onLongPress }) => (
+        <Pressable
+          onPress={() => {
+            if (isSwiping.current) return;
+            if (openSwipeableRef.current && openSwipeableRef.current !== swipeableRef.current) {
+              openSwipeableRef.current.close();
+              openSwipeableRef.current = null;
+            }
+            openExpense();
+          }}
+          // iOS never gets a handler here: the SwiftUI context menu owns the long press, and a
+          // competing RN one would fight its lift animation. Android's dropdown has to be opened
+          // by hand, so there it does.
+          onLongPress={onLongPress}
+          // Foreground, or the row's opaque background paints over it; and tied to the text
+          // color so it stays visible in dark mode. Same as SegmentedRow.
+          android_ripple={{ color: `${theme.text}1f`, foreground: true }}
+          style={({ pressed }) => ({
+            opacity: pressed && Platform.OS === 'ios' ? 0.6 : 1,
+          })}
         >
-          <View className="mr-3">
-            <CategoryIcon category={expense.category} />
-          </View>
+          {/* Same Android row rhythm as SegmentedList: 56dp minimum, 44 elsewhere. */}
+          <View
+            className={`flex-row items-center px-4 py-3 bg-background-element ${
+              Platform.OS === 'android' ? 'min-h-[56px]' : 'min-h-[44px]'
+            }`}
+          >
+            <View className="mr-3">
+              <CategoryIcon category={expense.category} />
+            </View>
 
-          <View className="flex-1">
-            <Text
-              className="font-medium text-foreground"
-              numberOfLines={1}
-            >
-              {expense.description ?? '???'}
-            </Text>
-            <Text className="text-xs text-foreground-secondary mt-0.5">
-              {t('paidBy', { name: userName(expense.payer) })}
-            </Text>
-          </View>
+            <View className="flex-1">
+              <Text
+                className="font-medium text-foreground"
+                numberOfLines={1}
+              >
+                {expense.description ?? '???'}
+              </Text>
+              <Text className="text-xs text-foreground-secondary mt-0.5">
+                {t('paidBy', { name: userName(expense.payer) })}
+              </Text>
+            </View>
 
-          <View className="items-end">
-            <MoneyText amount={expense.amount} />
+            <View className="items-end">
+              <MoneyText amount={expense.amount} />
+            </View>
           </View>
-        </View>
-      </Pressable>
+        </Pressable>
+        )}
+      </ExpenseRowMenu>
     </Swipeable>
   );
 }
@@ -443,6 +606,15 @@ export default function ExpensesScreen() {
   const handleRefresh = useCallback(async () => {
     await Promise.all([refreshExpenses(), refreshBoard()]);
   }, [refreshExpenses, refreshBoard]);
+
+  // Mock for now — the menu item is wired, the sharing itself isn't built yet.
+  const shareExpense = useCallback(
+    (expense: Expense) => {
+      haptics.light();
+      showToast(t('share.soon', { description: expense.description ?? '???' }), 'info');
+    },
+    [showToast, t]
+  );
 
   function confirmDeleteExpense(expense: Expense) {
     Alert.alert(t('delete.title'), t('delete.message', { context: genderContext }), [

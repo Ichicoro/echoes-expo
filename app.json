@@ -68,6 +68,7 @@
         }
       ],
       "expo-ios-scene-lifecycle-plugin",
+      "expo-sharing",
       [
         "@sentry/react-native/expo",
         {

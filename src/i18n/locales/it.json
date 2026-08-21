@@ -20,7 +20,8 @@
     "boardsLoadFailed": "Impossibile caricare le tue board. {{error}}",
     "edit": "Modifica",
     "areYouSure_feminine": "Sei sicura?",
-    "areYouSure_masculine": "Sei sicuro?"
+    "areYouSure_masculine": "Sei sicuro?",
+    "share": "Condividi"
   },
   "auth": {
     "tagline": "Spese condivise, semplificate.",
@@ -186,6 +187,9 @@
       "selectAtLeastOne": "Seleziona almeno una persona con cui dividere.",
       "mustTotalPercent": "La divisione deve arrivare al 100% (adesso è {{total}}%).",
       "mustTotalAmount": "La divisione deve arrivare a {{symbol}}{{expected}} (adesso è {{symbol}}{{total}})."
+    },
+    "share": {
+      "soon": "La condivisione di «{{description}}» non è ancora pronta."
     }
   },
   "stats": {
@@ -300,5 +304,62 @@
       "thirdTitle_feminine": "Sei assolutamente sicura?",
       "thirdTitle_masculine": "Sei assolutamente sicuro?"
     }
+  },
+  "receipt": {
+    "title": "Scontrino",
+    "notFound": "Questa spesa si è dileguata.",
+    "printerName": "ECHO-MATIC 2000",
+    "status": {
+      "warming": "RISCALDAMENTO...",
+      "printing": "STAMPA IN CORSO...",
+      "done": "PRONTO - ATTENTO AL BORDO"
+    },
+    "store": "ALIMENTARI {{name}}",
+    "slogans": [
+      "vendiamo vibes, paghi dopo",
+      "aperto da sempre, chiuso mai",
+      "il posto meno amato dal tuo portafoglio",
+      "ora con il 30% di sensi di colpa in più",
+      "corsia 4: conseguenze"
+    ],
+    "register": "CASSA #{{register}} - LINEA {{lane}}",
+    "cashier": "CASSIERE: {{name}}",
+    "unnamedItem": "ACQUISTO MISTERIOSO",
+    "dept": "REPARTO: {{name}}",
+    "splitsHeader": "CHI DEVE COSA",
+    "subtotal": "SUBTOTALE",
+    "vibeTax": "TASSA VIBES (0%)",
+    "total": "TOTALE",
+    "paidBy": "PAGATO DA: {{name}}",
+    "method": "METODO: {{currency}} + FIDUCIA CIECA",
+    "change": "RESTO: {{text}}",
+    "changeDue": [
+      "un silenzio imbarazzante",
+      "un abbraccio, prima o poi",
+      "un (1) favore",
+      "niente, mai",
+      "un messaggio molto diretto"
+    ],
+    "thanks": "*** GRAZIE PER AVER DIVISO ***",
+    "footers": [
+      "Non vincolante legalmente. Emotivamente, molto.",
+      "Oggi sei tra i primi 3 spendaccioni.",
+      "Conservalo. Noi la copia ce l'abbiamo.",
+      "Può causare litigi nel gruppo.",
+      "Punti fedeltà accumulati: 0.",
+      "Chiedici del piano rateale (non esiste)."
+    ],
+    "friendshipRating": "INDICE DI AMICIZIA",
+    "fineprint": "NIENTE RIMBORSI - NIENTE RIMPIANTI",
+    "copied": "Scontrino copiato. Usalo con criterio.",
+    "tornMessage": "Strappato e archiviato tra i «problemi del te del futuro».",
+    "actions": {
+      "copy": "COPIA",
+      "tearOff": "STRAPPA",
+      "printAnother": "STAMPA ANCORA",
+      "print": "Stampa scontrino"
+    },
+    "shareFailed": "Non sono riuscito a passarti lo scontrino.",
+    "shareTitle": "Condividi lo scontrino"
   }
 }

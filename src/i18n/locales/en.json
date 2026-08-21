@@ -18,7 +18,8 @@
     "genericError": "Something went wrong. Please try again.",
     "unknownError": "An unknown error occurred",
     "boardsLoadFailed": "Couldn't load your boards. {{error}}",
-    "edit": "Edit"
+    "edit": "Edit",
+    "share": "Share"
   },
   "auth": {
     "tagline": "Shared expenses, simplified.",
@@ -180,6 +181,9 @@
       "selectAtLeastOne": "Select at least one person to split with.",
       "mustTotalPercent": "Splits must add up to 100% (currently {{total}}%).",
       "mustTotalAmount": "Splits must add up to {{symbol}}{{expected}} (currently {{symbol}}{{total}})."
+    },
+    "share": {
+      "soon": "Sharing “{{description}}” isn’t ready yet."
     }
   },
   "stats": {
@@ -301,5 +305,62 @@
     "resetPrompt": "Reset Crash/Diagnostics Prompt",
     "promptReset": "Crash reporting prompt reset.",
     "messageSent": "Sent a test message to Sentry."
+  },
+  "receipt": {
+    "title": "Receipt",
+    "notFound": "That expense has left the building.",
+    "printerName": "ECHO-MATIC 2000",
+    "status": {
+      "warming": "WARMING UP...",
+      "printing": "PRINTING...",
+      "done": "READY - MIND THE EDGE"
+    },
+    "store": "{{name}} CORNER SHOP",
+    "slogans": [
+      "we sell vibes, you pay later",
+      "est. whenever, closes never",
+      "your wallet's least favourite place",
+      "now with 30% more guilt",
+      "aisle 4: consequences"
+    ],
+    "register": "REG #{{register}} - LANE {{lane}}",
+    "cashier": "CASHIER: {{name}}",
+    "unnamedItem": "MYSTERY PURCHASE",
+    "dept": "DEPT: {{name}}",
+    "splitsHeader": "WHO OWES WHAT",
+    "subtotal": "SUBTOTAL",
+    "vibeTax": "VIBE TAX (0%)",
+    "total": "TOTAL",
+    "paidBy": "PAID BY: {{name}}",
+    "method": "METHOD: {{currency}} + BLIND TRUST",
+    "change": "CHANGE DUE: {{text}}",
+    "changeDue": [
+      "an awkward silence",
+      "a hug, eventually",
+      "one (1) favour",
+      "nothing, ever",
+      "a strongly worded message"
+    ],
+    "thanks": "*** THANK YOU FOR SPLITTING ***",
+    "footers": [
+      "Not legally binding. Emotionally, very.",
+      "You were a top 3 spender today.",
+      "Keep for your records. We kept ours.",
+      "May cause group chat arguments.",
+      "Loyalty points earned: 0.",
+      "Ask us about our payment plan (there is none)."
+    ],
+    "friendshipRating": "FRIENDSHIP RATING",
+    "fineprint": "NO REFUNDS - NO REGRETS - NO TAKEBACKS",
+    "copied": "Receipt copied. Paste responsibly.",
+    "tornMessage": "Torn off and filed under “problems for future you”.",
+    "actions": {
+      "copy": "COPY",
+      "tearOff": "TEAR OFF",
+      "printAnother": "PRINT ANOTHER",
+      "print": "Print receipt"
+    },
+    "shareFailed": "Couldn't hand over the receipt.",
+    "shareTitle": "Share receipt"
   }
 }

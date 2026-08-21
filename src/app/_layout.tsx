@@ -3,9 +3,9 @@ import '@/global.css';
 import { ThemeVariablesProvider } from '@/components/theme-variables-provider';
 import { ToastProvider } from '@/components/Toast';
 import { SENTRY_DSN } from '@/constants/app';
-import { initI18n } from '@/i18n';
 import { KeyboardHeightProvider } from '@/hooks/use-keyboard-height';
 import { SheetHostProvider } from '@/hooks/use-sheet-host';
+import { initI18n } from '@/i18n';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
 import { useSettingsStore } from '@/store/settings';
@@ -192,6 +192,17 @@ function RootLayout() {
                 options={{
                   presentation: 'modal',
                   headerShown: true,
+                  headerTransparent: true,
+                  headerBlurEffect: undefined,
+                  headerShadowVisible: true,
+                  headerBackVisible: true,
+                }}
+              />
+              <Stack.Screen
+                name="receipt/[id]"
+                options={{
+                  presentation: 'card',
+                  headerShown: false,
                   headerTransparent: true,
                   headerBlurEffect: undefined,
                   headerShadowVisible: true,
