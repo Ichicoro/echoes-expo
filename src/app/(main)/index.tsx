@@ -253,33 +253,19 @@ function HeaderIconButton({ icon, onPress }: { icon: React.ComponentProps<typeof
 
 function SwipeActions({
   translation,
-  onEdit,
   onDelete,
 }: {
   translation: SharedValue<number>;
-  onEdit: () => void;
   onDelete: () => void;
 }) {
   const { t } = useTranslation('common');
+  // Delete is the only action, so it takes the whole drag past its resting width.
   const deleteStyle = useAnimatedStyle(() => ({
-    width: Math.max(SWIPE_ACTION_WIDTH, -translation.value - SWIPE_ACTION_WIDTH),
+    width: Math.max(SWIPE_ACTION_WIDTH, -translation.value),
   }));
-  const theme = useTheme();
 
   return (
     <View className="flex-row h-full">
-      <View
-        style={{ width: SWIPE_ACTION_WIDTH, backgroundColor: theme.accent }}
-        className="items-center justify-center"
-      >
-        <Pressable onPress={onEdit} className="w-full h-full items-center justify-center">
-          {Platform.OS === 'ios' ? (
-            <SymbolView name="pencil" size={20} tintColor="#fff" />
-          ) : (
-            <Text className="text-white font-medium">{t('edit')}</Text>
-          )}
-        </Pressable>
-      </View>
       <Animated.View style={[{ height: '100%', backgroundColor: '#fb2c36' }, deleteStyle]}>
         <Pressable onPress={onDelete} className="w-full h-full items-center justify-center">
           {Platform.OS === 'ios' ? (
@@ -486,10 +472,6 @@ function ExpenseRow({
       renderRightActions={(_progress, translation, swipeable) => (
         <SwipeActions
           translation={translation}
-          onEdit={() => {
-            swipeable.close();
-            openExpense();
-          }}
           onDelete={() => {
             swipeable.close();
             onDelete(expense);
