@@ -64,8 +64,8 @@
 		<string>Figtree-VariableFont_wght.ttf</string>
 		<string>Basteleur-Bold.otf</string>
 		<string>Basteleur-Moonlight.otf</string>
-		<string>Datatype-Regular.ttf</string>
-		<string>Datatype-Bold.ttf</string>
+		<string>MartianMono-Regular.ttf</string>
+		<string>MartianMono-Bold.ttf</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

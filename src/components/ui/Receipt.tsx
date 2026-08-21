@@ -25,17 +25,6 @@ export const PAPER = '#F7F2E4';
 const INK = '#2C2A26';
 const INK_MUTED = '#7A7365';
 
-/**
- * Horizontal stretch, the way a thermal printer's double-width mode works.
- * Datatype is a monospace — its width axis redraws the letterform inside a
- * fixed 500/1000em cell, so no instance of it is actually *wider* — which
- * leaves scaling the drawn text as the only way to widen it. The content is
- * laid out at `width / STRETCH` and then scaled back up to `width`, so the
- * line breaking happens against the stretched result and nothing overflows
- * the paper.
- */
-const STRETCH = 1.25;
-
 /** The till prints in pounds; the rest of the app keeps its own E symbol. */
 const RECEIPT_CURRENCY = '£';
 
@@ -132,7 +121,7 @@ function Leader() {
       <Text
         numberOfLines={1}
         ellipsizeMode="clip"
-        className="font-datatype"
+        className="font-martian-mono"
         style={{ fontSize: 12, color: INK_MUTED }}
       >
         {'.'.repeat(80)}
@@ -160,7 +149,7 @@ function Barcode({ value, seed }: { value: string; seed: number }) {
           />
         ))}
       </View>
-      <Text className="font-datatype mt-1" style={{ fontSize: 11, color: INK_MUTED, letterSpacing: 2 }}>
+      <Text className="font-martian-mono mt-1" style={{ fontSize: 11, color: INK_MUTED, letterSpacing: 2 }}>
         {value}
       </Text>
     </View>
@@ -212,102 +201,93 @@ export function Receipt({
   return (
     <View style={{ width }}>
       {showTopEdge && <TornEdge width={width} side="top" />}
-      <View
-        style={{
-          backgroundColor: PAPER,
-          paddingHorizontal: 18,
-          paddingVertical: 16,
-          alignItems: 'center',
-        }}
-      >
-        <View style={{ width: (width - 36) / STRETCH, transform: [{ scaleX: STRETCH }] }}>
-          {rows.map((row, index) => {
-            switch (row.kind) {
-              case 'gap':
-                return <View key={index} style={{ height: 10 }} />;
+      <View style={{ backgroundColor: PAPER, paddingHorizontal: 18, paddingVertical: 16 }}>
+        {rows.map((row, index) => {
+          switch (row.kind) {
+            case 'gap':
+              return <View key={index} style={{ height: 10 }} />;
 
-              case 'rule':
-                return (
+            case 'rule':
+              return (
+                <Text
+                  key={index}
+                  numberOfLines={1}
+                  ellipsizeMode="clip"
+                  className="font-martian-mono my-1.5"
+                  style={{ fontSize: 12, color: INK_MUTED }}
+                >
+                  {(row.style === 'solid' ? '=' : '-').repeat(60)}
+                </Text>
+              );
+
+            case 'center':
+              return (
+                <Text
+                  key={index}
+                  className="font-martian-mono text-center"
+                  style={{
+                    fontSize: row.emphasis === 'title' ? 20 : row.emphasis === 'muted' ? 11 : 13,
+                    lineHeight: row.emphasis === 'title' ? 26 : 17,
+                    letterSpacing: row.emphasis === 'title' ? 2 : 0.5,
+                    fontWeight: row.emphasis === 'muted' ? '400' : '700',
+                    color: row.emphasis === 'muted' ? INK_MUTED : INK,
+                  }}
+                >
+                  {row.text}
+                </Text>
+              );
+
+            case 'left':
+              return (
+                <Text
+                  key={index}
+                  className="font-martian-mono"
+                  style={{
+                    fontSize: row.muted ? 11 : 12,
+                    lineHeight: 17,
+                    color: row.muted ? INK_MUTED : INK,
+                  }}
+                >
+                  {row.text}
+                </Text>
+              );
+
+            case 'pair':
+              return (
+                <View key={index} className="flex-row items-baseline">
                   <Text
-                    key={index}
+                    className="font-martian-mono"
                     numberOfLines={1}
                     ellipsizeMode="clip"
-                    className="font-datatype my-1.5"
-                    style={{ fontSize: 12, color: INK_MUTED }}
-                  >
-                    {(row.style === 'solid' ? '=' : '-').repeat(60)}
-                  </Text>
-                );
-
-              case 'center':
-                return (
-                  <Text
-                    key={index}
-                    className="font-datatype text-center"
                     style={{
-                      fontSize: row.emphasis === 'title' ? 20 : row.emphasis === 'muted' ? 11 : 13,
-                      lineHeight: row.emphasis === 'title' ? 26 : 17,
-                      letterSpacing: row.emphasis === 'title' ? 2 : 0.5,
-                      fontWeight: row.emphasis === 'muted' ? '400' : '700',
-                      color: row.emphasis === 'muted' ? INK_MUTED : INK,
+                      fontSize: row.strong ? 15 : 12,
+                      lineHeight: row.strong ? 22 : 17,
+                      fontWeight: row.strong ? '700' : '400',
+                      color: row.muted ? INK_MUTED : INK,
+                      flexShrink: 1,
                     }}
                   >
-                    {row.text}
+                    {row.label}
                   </Text>
-                );
-
-              case 'left':
-                return (
+                  <Leader />
                   <Text
-                    key={index}
-                    className="font-datatype"
+                    className="font-martian-mono"
                     style={{
-                      fontSize: row.muted ? 11 : 12,
-                      lineHeight: 17,
+                      fontSize: row.strong ? 15 : 12,
+                      lineHeight: row.strong ? 22 : 17,
+                      fontWeight: row.strong ? '700' : '400',
                       color: row.muted ? INK_MUTED : INK,
                     }}
                   >
-                    {row.text}
+                    {row.value}
                   </Text>
-                );
+                </View>
+              );
 
-              case 'pair':
-                return (
-                  <View key={index} className="flex-row items-baseline">
-                    <Text
-                      className="font-datatype"
-                      numberOfLines={1}
-                      ellipsizeMode="clip"
-                      style={{
-                        fontSize: row.strong ? 15 : 12,
-                        lineHeight: row.strong ? 22 : 17,
-                        fontWeight: row.strong ? '700' : '400',
-                        color: row.muted ? INK_MUTED : INK,
-                        flexShrink: 1,
-                      }}
-                    >
-                      {row.label}
-                    </Text>
-                    <Leader />
-                    <Text
-                      className="font-datatype"
-                      style={{
-                        fontSize: row.strong ? 15 : 12,
-                        lineHeight: row.strong ? 22 : 17,
-                        fontWeight: row.strong ? '700' : '400',
-                        color: row.muted ? INK_MUTED : INK,
-                      }}
-                    >
-                      {row.value}
-                    </Text>
-                  </View>
-                );
-
-              case 'barcode':
-                return <Barcode key={index} value={row.value} seed={seed} />;
-            }
-          })}
-        </View>
+            case 'barcode':
+              return <Barcode key={index} value={row.value} seed={seed} />;
+          }
+        })}
       </View>
       <TornEdge width={width} side="bottom" />
     </View>

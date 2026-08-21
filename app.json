@@ -84,8 +84,8 @@
               "./assets/Figtree-VariableFont_wght.ttf",
               "./assets/basteleur/fonts/otf/Basteleur-Bold.otf",
               "./assets/basteleur/fonts/otf/Basteleur-Moonlight.otf",
-              "./assets/datatype/Datatype-Regular.ttf",
-              "./assets/datatype/Datatype-Bold.ttf"
+              "./assets/martian-mono/MartianMono-Regular.ttf",
+              "./assets/martian-mono/MartianMono-Bold.ttf"
             ]
           },
           "android": {
@@ -112,14 +112,14 @@
                 ]
               },
               {
-                "fontFamily": "Datatype ExtraExpanded",
+                "fontFamily": "Martian Mono",
                 "fontDefinitions": [
                   {
-                    "path": "./assets/datatype/Datatype-Regular.ttf",
+                    "path": "./assets/martian-mono/MartianMono-Regular.ttf",
                     "weight": 400
                   },
                   {
-                    "path": "./assets/datatype/Datatype-Bold.ttf",
+                    "path": "./assets/martian-mono/MartianMono-Bold.ttf",
                     "weight": 700
                   }
                 ]
