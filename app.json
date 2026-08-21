@@ -83,7 +83,9 @@
             "fonts": [
               "./assets/Figtree-VariableFont_wght.ttf",
               "./assets/basteleur/fonts/otf/Basteleur-Bold.otf",
-              "./assets/basteleur/fonts/otf/Basteleur-Moonlight.otf"
+              "./assets/basteleur/fonts/otf/Basteleur-Moonlight.otf",
+              "./assets/datatype/Datatype-Regular.ttf",
+              "./assets/datatype/Datatype-Bold.ttf"
             ]
           },
           "android": {
@@ -105,6 +107,19 @@
                   },
                   {
                     "path": "./assets/static-figtree/Figtree-Bold.ttf",
+                    "weight": 700
+                  }
+                ]
+              },
+              {
+                "fontFamily": "Datatype ExtraExpanded",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/datatype/Datatype-Regular.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./assets/datatype/Datatype-Bold.ttf",
                     "weight": 700
                   }
                 ]

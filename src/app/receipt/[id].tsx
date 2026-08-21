@@ -146,7 +146,7 @@ function ReceiptButton({
       })}
     >
       <Text
-        className="font-mono text-center"
+        className="font-datatype text-center"
         style={{ fontSize: 13, fontWeight: '700', color: tinted ? '#FFFFFF' : theme.text }}
       >
         {label}
@@ -371,7 +371,7 @@ function ReceiptPrinter({ expense }: { expense: Expense }) {
         <View className="flex-row items-center justify-between mb-3">
           <PrinterFace stage={stage} colors={colors} />
           <Text
-            className="font-mono"
+            className="font-datatype"
             style={{ fontSize: 10, letterSpacing: 1.5, color: colors.text }}
           >
             {t('printerName')}
@@ -380,7 +380,7 @@ function ReceiptPrinter({ expense }: { expense: Expense }) {
 
         <View className="flex-row items-center mb-2" style={{ gap: 8 }}>
           <StatusLight busy={busy} />
-          <Text className="font-mono" style={{ fontSize: 11, color: colors.text }}>
+          <Text className="font-datatype" style={{ fontSize: 11, color: colors.text }}>
             {statusLabel}
           </Text>
         </View>

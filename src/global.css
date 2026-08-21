@@ -20,6 +20,10 @@
     --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
     --font-serif: Georgia, 'Times New Roman', serif;
     --font-figtree: 'Figtree';
+    /* Datatype (Frank Tisellano, OFL) — a monospace, used for the receipt.
+       The bundled files are the wdth 150 ("ExtraExpanded") instances of its
+       width axis, which is the family name they register under. */
+    --font-datatype: 'Datatype ExtraExpanded';
   }
 }
 
