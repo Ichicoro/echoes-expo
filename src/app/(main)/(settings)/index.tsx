@@ -8,6 +8,7 @@ import { APP_NAME } from '@/constants/app';
 import { Colors } from '@/constants/theme';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useSystemAccentPalette } from '@/hooks/use-system-accent';
+import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type Language } from '@/i18n';
 import { GRAMMATICAL_GENDERS, type GrammaticalGenderSetting } from '@/i18n/gender';
@@ -18,7 +19,6 @@ import { BACKGROUND_TINTS, useSettingsStore, type BackgroundTint } from '@/store
 import { useUserStore } from '@/store/user';
 import { ScrollView, Text, View } from '@/tw';
 import { userName } from '@/types';
-import { Icon } from '@expo/ui';
 import { MenuView } from '@expo/ui/community/menu';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import Constants from "expo-constants";
@@ -65,6 +65,8 @@ export default function SettingsScreen() {
   const [registeringDevice, setRegisteringDevice] = useState(false);
   // Null wherever Material You doesn't exist, which is what hides the swatch for it.
   const systemAccent = useSystemAccentPalette();
+  const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
+    useTabletContentStyle();
 
   // The two settings are one choice in the UI: picking a fixed color has to release the
   // system palette, or the swatch would appear selected while the accent ignored it.
@@ -128,10 +130,18 @@ export default function SettingsScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <Stack.Screen options={{ title: t('title'), ...headerStyle, }} />
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          headerLargeTitleEnabled: false,
+          headerTitleAlign: 'center',
+          title: t('title'),
+          ...headerStyle,
+        }}
+      />
       {/* Presented as a fullScreenModal, which has no swipe-to-dismiss — the
           close button is the only way out. */}
-      <Stack.Toolbar placement='left'>
+      {/* <Stack.Toolbar placement='left'>
         <Stack.Toolbar.Button
           icon={Icon.select({
             android: require("@/assets/arrow_back_rounded_fill.xml"),
@@ -140,13 +150,15 @@ export default function SettingsScreen() {
           accessibilityLabel={t('common:close')}
           onPress={() => router.back()}
         />
-      </Stack.Toolbar>
+      </Stack.Toolbar> */}
       <ScrollView
+        onLayout={onTabletLayout}
         className="flex-1 bg-background"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 16,
           paddingBottom: 16,
+          ...tabletContentStyle,
         }}
         showsVerticalScrollIndicator={false}
       >

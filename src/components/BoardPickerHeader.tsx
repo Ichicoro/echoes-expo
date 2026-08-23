@@ -1,3 +1,4 @@
+import { useIsTablet } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { useBoardStore } from '@/store/board';
 import { Text, View } from '@/tw';
@@ -13,10 +14,11 @@ interface BoardPickerHeaderProps {
 export function BoardPickerHeader({ title }: BoardPickerHeaderProps) {
   const theme = useTheme();
   const currentBoard = useBoardStore((s) => s.currentBoard);
+  const isTablet = useIsTablet();
 
   return (
     <View
-      className="items-left"
+      className={isTablet ? "items-center" : "items-left"}
     >
       <Text className="text-xl font-semibold text-foreground font-basteleur-bold">{title}</Text>
       {currentBoard && (

@@ -1,5 +1,6 @@
 import { fontAcknowledgements, packageAcknowledgements } from '@/data/acknowledgements';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { Text, View } from '@/tw';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +12,8 @@ export default function AcknowledgementDetailScreen() {
   const { name, source } = useLocalSearchParams<{ name: string; source?: string }>();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
+  const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
+    useTabletContentStyle();
 
   const list = source === 'fonts' ? fontAcknowledgements : packageAcknowledgements;
   const item = list.find((entry) => entry.name === name);
@@ -27,10 +30,12 @@ export default function AcknowledgementDetailScreen() {
         }}
       />
       <ScrollView
+        onLayout={onTabletLayout}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 16,
           paddingBottom: insets.bottom + 32,
+          ...tabletContentStyle
         }}
         showsVerticalScrollIndicator={false}
       >

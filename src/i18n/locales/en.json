@@ -123,6 +123,7 @@
       "dangerZone": "Danger Zone",
       "leaveBoard": "Leave board",
       "deleteBoard": "Delete board",
+      "boardIdCopied": "Board ID copied",
       "leave": {
         "title": "Leave Board?",
         "message": "You'll lose access to \"{{boardName}}\" and its expenses until someone invites you back.",
@@ -352,10 +353,9 @@
     ],
     "friendshipRating": "FRIENDSHIP RATING",
     "fineprint": "NO REFUNDS - NO REGRETS - NO TAKEBACKS",
-    "copied": "Receipt copied. Paste responsibly.",
+    "grabHint": "Hold the paper and pull to tear it off",
     "tornMessage": "Torn off and filed under “problems for future you”.",
     "actions": {
-      "copy": "COPY",
       "tearOff": "TEAR OFF",
       "printAnother": "PRINT ANOTHER",
       "print": "Print receipt"

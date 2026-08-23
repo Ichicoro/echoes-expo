@@ -1,8 +1,10 @@
 import { EditFieldSheet } from '@/components/EditFieldSheet';
 import { useToast } from '@/components/Toast';
 import { HeaderButton } from '@/components/ui/HeaderButton';
+import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
@@ -22,6 +24,8 @@ export default function CreateBoardScreen() {
   const headerStyle = useHeaderGlobalStyle();
   const { show: showToast } = useToast();
   const createBoard = useBoardStore((s) => s.createBoard);
+  const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
+    useTabletContentStyle();
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -53,7 +57,7 @@ export default function CreateBoardScreen() {
   useEffect(() => {
     navigation.setOptions({
       title: t('create.title'),
-      // headerLeft: () => <HeaderButton onPress={() => router.back()}>{t('common:cancel')}</HeaderButton>,
+      headerLeft: () => <HeaderCloseButton onPress={() => router.back()} />,
       headerRight: () =>
         isLoading ? (
           <ActivityIndicator size="small" />
@@ -69,11 +73,13 @@ export default function CreateBoardScreen() {
   return (
     <View className="flex-1">
       <ScrollView
+        onLayout={onTabletLayout}
         className="flex-1 bg-background"
         contentContainerStyle={{
           padding: 16,
           paddingTop: 16,
           paddingBottom: insets.bottom + 32,
+          ...tabletContentStyle
         }}
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}

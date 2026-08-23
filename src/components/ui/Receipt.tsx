@@ -72,7 +72,7 @@ export function useReceiptRows(expense: Expense): ReceiptRow[] {
     if (category) {
       rows.push({
         kind: 'left',
-        text: `   ${t('dept', { name: category.name.toUpperCase() })} ${category.emoji}`,
+        text: `   ${t('dept', { name: category.name.toUpperCase() })}`,
         muted: true,
       });
     }
@@ -87,6 +87,8 @@ export function useReceiptRows(expense: Expense): ReceiptRow[] {
       });
       if (expense.split_type === 'percentage' && split.percentage != null) {
         rows.push({ kind: 'left', text: `     ${formatPercent(split.percentage / 100)}`, muted: true });
+      } else {
+        rows.push({ kind: 'left', text: `     ${formatPercent(1 / expense.splits.length)}`, muted: true });
       }
     }
 
@@ -190,17 +192,30 @@ export function Receipt({
   expense,
   width,
   showTopEdge = false,
+  topEdgeTorn = true,
 }: {
   expense: Expense;
   width: number;
   showTopEdge?: boolean;
+  /**
+   * A sheet still attached to the roll leaves the machine on a clean factory
+   * cut; the ragged edge only exists once someone has torn it off. Either way
+   * the edge occupies the same height, so switching it over doesn't move the
+   * paper.
+   */
+  topEdgeTorn?: boolean;
 }) {
   const rows = useReceiptRows(expense);
   const seed = receiptSeed(expense.id);
 
   return (
     <View style={{ width }}>
-      {showTopEdge && <TornEdge width={width} side="top" />}
+      {showTopEdge &&
+        (topEdgeTorn ? (
+          <TornEdge width={width} side="top" />
+        ) : (
+          <View style={{ width, height: TOOTH_HEIGHT, backgroundColor: PAPER }} />
+        ))}
       <View style={{ backgroundColor: PAPER, paddingHorizontal: 18, paddingVertical: 16 }}>
         {rows.map((row, index) => {
           switch (row.kind) {

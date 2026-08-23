@@ -86,18 +86,19 @@ export default function MainLayout() {
         }}
       >
         {/* Expenses is the app — everything else covers it. */}
-        <Stack.Screen name="index" />
-        {/* Groups, not screens: each keeps its own nested Stack so pushes
-            (settings → acknowledgements → detail) stay inside the modal.
-            headerShown is off here because that inner Stack draws the header. */}
-        <Stack.Screen
-          name="(statistics)"
-          options={{ presentation: 'fullScreenModal', headerShown: false }}
-        />
-        <Stack.Screen
-          name="(settings)"
-          options={{ presentation: 'fullScreenModal', headerShown: false, headerBackButtonDisplayMode: 'minimal', headerBackVisible: true }}
-        />
+        <Stack.Screen name="index" options={{ title: "Echoes" }} />
+        {/* Statistics and settings are flat inside this stack rather than nested
+            ones: a nested Stack draws its own header underneath this one, and the
+            only way to hide the duplicate is to drop this stack's header — which
+            costs the group its native back button. Flat, each screen gets exactly
+            one header from here and the back chain (settings → acknowledgements →
+            detail) is the native one. Titles are set by the screens themselves. */}
+        <Stack.Screen name="(statistics)/index" options={{ presentation: 'card' }} />
+        <Stack.Screen name="(settings)/index" />
+        <Stack.Screen name="(settings)/user-settings" />
+        <Stack.Screen name="(settings)/developer-options" />
+        <Stack.Screen name="(settings)/acknowledgements" />
+        <Stack.Screen name="(settings)/acknowledgements/detail" />
       </Stack>
 
       <BoardPicker visible={boardPickerVisible} onClose={closeBoardPicker} />

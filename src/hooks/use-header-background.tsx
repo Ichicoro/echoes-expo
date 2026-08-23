@@ -22,6 +22,7 @@ export function useHeaderGlobalStyle(): NativeStackNavigationOptions {
     //     right: "automatic"
     //   } : undefined,
     // },
+    headerBackButtonMenuEnabled: false,
     ...(Platform.OS === 'android' ? {
       headerTransparent: false, 
       headerStyle: { backgroundColor: theme.background },

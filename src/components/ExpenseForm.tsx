@@ -32,6 +32,7 @@ import { ActivityIndicator, Alert, InputAccessoryView, Keyboard, Platform } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UserAvatar } from './ui/UserAvatar';
 
+import { useTabletContentStyle } from '@/hooks/use-tablet';
 import clsx from "clsx";
 import { CreateCategorySheet } from './CreateCategorySheet';
 import { HeaderCloseButton } from './ui/HeaderCloseButton';
@@ -139,6 +140,8 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   const updateExpense = useBoardStore((s) => s.updateExpense);
   const deleteExpense = useBoardStore((s) => s.deleteExpense);
   const currentUser = useUserStore((s) => s.currentUser);
+  const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
+    useTabletContentStyle();
 
   const [description, setDescription] = useState(expense?.description ?? '');
   const [amountText, setAmountText] = useState(
@@ -416,10 +419,12 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
+          onLayout={onTabletLayout}
           className="flex-1 bg-background"
           contentContainerStyle={{
             padding: 16,
             paddingBottom: insets.bottom + 32,
+            ...tabletContentStyle
           }}
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"

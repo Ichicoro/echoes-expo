@@ -46,6 +46,7 @@ import { Alert, Platform, SectionList, type ViewStyle } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTabletContentStyle } from '@/hooks/use-tablet';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
 const SWIPE_ACTION_WIDTH = 70;
@@ -556,6 +557,8 @@ export default function ExpensesScreen() {
   const { t, i18n } = useTranslation('expense');
   const genderContext = useGenderContext();
   const insets = useSafeAreaInsets();
+  const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
+    useTabletContentStyle();
   const headerStyle = useHeaderGlobalStyle();
   const theme = useTheme();
   const headerHeight = useHeaderHeight();
@@ -693,6 +696,7 @@ export default function ExpensesScreen() {
           )}
         >
         <SectionList
+          onLayout={onTabletLayout}
           sections={sections}
           keyExtractor={(e) => e.id}
           stickySectionHeadersEnabled={false}
@@ -702,6 +706,7 @@ export default function ExpensesScreen() {
             paddingTop: 16,
             paddingBottom: insets.bottom + 100,
             flexGrow: 1,
+            ...tabletContentStyle,
           }}
           onScrollBeginDrag={() => {
             openSwipeableRef.current?.close();

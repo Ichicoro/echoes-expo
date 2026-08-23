@@ -5,6 +5,7 @@ import { ToastProvider } from '@/components/Toast';
 import { SENTRY_DSN } from '@/constants/app';
 import { KeyboardHeightProvider } from '@/hooks/use-keyboard-height';
 import { SheetHostProvider } from '@/hooks/use-sheet-host';
+import { useIsTablet } from '@/hooks/use-tablet';
 import { initI18n } from '@/i18n';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
@@ -96,12 +97,19 @@ function RootLayout() {
       })();
     }
 
-    Notifications.getLastNotificationResponseAsync().then((response) => {
-      if (response) handleResponse(response);
-    });
+    const lastNotifResp = Notifications.getLastNotificationResponse();
+    if (lastNotifResp) { handleResponse(lastNotifResp); }
+
     const subscription = Notifications.addNotificationResponseReceivedListener(handleResponse);
     return () => subscription.remove();
   }, []);
+
+  // react-native-screens drops a formSheet's React content when an iPad rotates —
+  // the native header survives, the screen below it comes back empty. pageSheet
+  // renders the same on iPad and relayouts correctly, so the sheets use it there.
+  const isTablet = useIsTablet();
+  const sheetPresentation =
+    Platform.OS === 'ios' && isTablet ? ('pageSheet' as const) : ('formSheet' as const);
 
   const effectiveScheme =
     themeMode === 'system' ? systemScheme : themeMode === 'dark' ? 'dark' : 'light';
@@ -122,16 +130,16 @@ function RootLayout() {
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <ThemeProvider value={effectiveScheme === 'dark' ? DarkTheme : DefaultTheme}>
           <ToastProvider>
-            <Stack screenOptions={{ headerShown: false, headerTitleAlign: 'center', headerTitleStyle: {
+            <Stack screenOptions={{ title: "Echoes", headerShown: false, headerTitleAlign: 'center', headerTitleStyle: {
               fontFamily: "Basteleur-Bold",
-            } }}>
+            }, headerBackButtonMenuEnabled: false, }}>
               <Stack.Screen name="index" options={{ animation: 'none' }} />
               <Stack.Screen name="login" options={{ animation: 'none' }} />
               <Stack.Screen name="(main)" options={{ animation: 'none' }} />
               <Stack.Screen
                 name="add-expense"
                 options={{
-                  presentation: 'modal',
+                  presentation: sheetPresentation,
                   headerShown: true,
                   headerTransparent: true,
                   headerBlurEffect: undefined,
@@ -142,7 +150,7 @@ function RootLayout() {
               <Stack.Screen
                 name="create-board"
                 options={{
-                  presentation: 'modal',
+                  presentation: sheetPresentation,
                   headerShown: true,
                   headerTransparent: true,
                   headerBlurEffect: undefined,
@@ -153,7 +161,7 @@ function RootLayout() {
               <Stack.Screen
                 name="board-invite"
                 options={{
-                  presentation: 'modal',
+                  presentation: sheetPresentation,
                   headerShown: true,
                   headerTransparent: true,
                   headerBlurEffect: undefined,
@@ -164,7 +172,7 @@ function RootLayout() {
               <Stack.Screen
                 name="join"
                 options={{
-                  presentation: 'modal',
+                  presentation: sheetPresentation,
                   headerShown: true,
                   headerTransparent: true,
                   headerBlurEffect: undefined,
@@ -178,7 +186,7 @@ function RootLayout() {
                   headerShown: true,
                   ...(Platform.OS === 'ios'
                     ? {
-                        presentation: 'fullScreenModal',
+                        presentation: 'card',
                         headerTransparent: true,
                         headerBlurEffect: undefined,
                         headerShadowVisible: true,
@@ -202,11 +210,19 @@ function RootLayout() {
                 name="receipt/[id]"
                 options={{
                   presentation: 'card',
-                  headerShown: false,
+                  // The screen dresses this header as the printer itself: the
+                  // chassis is the header background and the slot sits on its
+                  // bottom edge (see `PrinterHeader` in receipt/[id]). Kept
+                  // transparent and hairline-free here so nothing of the
+                  // default bar shows through around it, and the back button
+                  // stays the platform's own — swipe-back and its long-press
+                  // history menu come with it.
+                  headerShown: true,
                   headerTransparent: true,
                   headerBlurEffect: undefined,
-                  headerShadowVisible: true,
+                  headerShadowVisible: false,
                   headerBackVisible: true,
+                  headerBackButtonDisplayMode: 'minimal',
                 }}
               />
               <Stack.Screen

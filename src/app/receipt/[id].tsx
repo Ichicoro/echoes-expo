@@ -1,18 +1,16 @@
-import * as Clipboard from 'expo-clipboard';
 import { File, Paths } from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/build/react-navigation';
+import * as Sharing from 'expo-sharing';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ActivityIndicator,
   Platform,
   View as RNView,
   ScrollView,
   useWindowDimensions,
 } from 'react-native';
-import { captureRef } from 'react-native-view-shot';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   runOnJS,
@@ -22,17 +20,18 @@ import Animated, {
   withDelay,
   withRepeat,
   withSequence,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { captureRef } from 'react-native-view-shot';
 
 import { useToast } from '@/components/Toast';
-import { Receipt, useReceiptRows } from '@/components/ui/Receipt';
-import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { Receipt } from '@/components/ui/Receipt';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { api } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
-import { receiptSeed, receiptToText, registerLabels } from '@/lib/receipt';
+import { receiptSeed, registerLabels } from '@/lib/receipt';
 import { useBoardStore } from '@/store/board';
 import { Pressable, Text, View } from '@/tw';
 import type { Expense } from '@/types';
@@ -50,6 +49,14 @@ const MAX_PRINT_DURATION = 3000;
 const WARMUP_DURATION = 900;
 /** Motor ticks are their own rhythm — one per step would be a continuous buzz. */
 const TICK_INTERVAL = 170;
+/** How far the sheet has to be pulled before letting go tears it off. */
+const TEAR_DISTANCE = 90;
+/**
+ * Hold this long before the pull is treated as a grab. Without it the drag
+ * would fight the scroll view for the same vertical gesture; with it, holding
+ * the paper is what decides you mean to tear it rather than to scroll it.
+ */
+const GRAB_DELAY = 180;
 
 type Stage = 'warming' | 'printing' | 'done' | 'torn';
 
@@ -122,6 +129,160 @@ function PrinterFace({ stage, colors }: { stage: Stage; colors: PrinterColors })
   );
 }
 
+/**
+ * The machine's chassis, drawn as the header's background so the bar itself is
+ * the printer. Full-bleed rather than an inset box: a floating card under a
+ * separate header would be two pieces of furniture, and only one of them would
+ * survive scrolling.
+ */
+function PrinterChassis({
+  colors,
+  mode,
+  capHeight,
+}: {
+  colors: PrinterColors;
+  mode: 'light' | 'dark';
+  capHeight: number;
+}) {
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.body,
+        borderBottomLeftRadius: 22,
+        borderBottomRightRadius: 22,
+        overflow: 'hidden',
+        shadowColor: '#000',
+        shadowOpacity: mode === 'dark' ? 0.5 : 0.18,
+        shadowRadius: 12,
+        shadowOffset: { width: 0, height: 6 },
+        elevation: 6,
+      }}
+    >
+      {/* Lighter cap over the status bar — a cheap plastic-moulding highlight,
+          and the thing that keeps the clock from reading as floating text. */}
+      <View
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: capHeight,
+          backgroundColor: colors.bodyTop,
+        }}
+      />
+
+      {/* The slot, straddling the bar's bottom edge: only its top lip is on
+          screen, so the paper below isn't next to the mouth, it's coming out
+          of it. */}
+      <View
+        style={{
+          position: 'absolute',
+          left: 18,
+          right: 18,
+          bottom: -7,
+          height: 14,
+          borderRadius: 7,
+          backgroundColor: colors.slot,
+        }}
+      />
+    </View>
+  );
+}
+
+/**
+ * The panel where a title would normally go: model name over a live status
+ * line. Two stacked lines is the platform's own title/subtitle shape, which is
+ * why a readout can sit here without looking bolted on.
+ */
+function PrinterReadout({
+  stage,
+  name,
+  label,
+  busy,
+  colors,
+}: {
+  stage: Stage;
+  name: string;
+  label: string;
+  busy: boolean;
+  colors: PrinterColors;
+}) {
+  return (
+    <View className="flex-row items-center" style={{ gap: 9 }}>
+      {/* The face belongs here rather than in `headerRight`: iOS dresses bar
+          accessories as glass buttons, and a face that looks tappable but does
+          nothing is worse than no face at all. */}
+      <PrinterFace stage={stage} colors={colors} />
+      <View className="items-center" style={{ gap: 2 }}>
+        <Text
+          numberOfLines={1}
+          className="font-martian-mono"
+          style={{ fontSize: 8.5, letterSpacing: 1.6, color: colors.text, opacity: 0.6 }}
+        >
+          {name}
+        </Text>
+        <View className="flex-row items-center" style={{ gap: 6 }}>
+          <StatusLight busy={busy} />
+          <Text
+            numberOfLines={1}
+            className="font-martian-mono"
+            style={{ fontSize: 10.5, letterSpacing: 0.3, color: colors.text }}
+          >
+            {label}
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/**
+ * Dresses the navigation header as the printer. Everything here is a real
+ * header slot — the chassis is the background, the readout is the title — so
+ * the machine keeps the platform's back chevron, its swipe-back gesture and
+ * its long-press history menu instead of a hand-drawn button that has none.
+ */
+function PrinterHeader({ stage }: { stage: Stage }) {
+  const { t } = useTranslation('receipt');
+  const mode = useResolvedThemeMode();
+  const colors = PRINTER_COLORS[mode];
+  const insets = useSafeAreaInsets();
+
+  const busy = stage === 'warming' || stage === 'printing';
+  const statusLabel =
+    stage === 'warming'
+      ? t('status.warming')
+      : stage === 'printing'
+        ? t('status.printing')
+        : t('status.done');
+
+  return (
+    <Stack.Screen
+      options={{
+        // The chevron is moulded into the chassis rather than tinted with the
+        // app accent, which would read as the only app-coloured thing on a
+        // beige machine.
+        headerTintColor: colors.text,
+        headerBackground: () => (
+          <PrinterChassis colors={colors} mode={mode} capHeight={insets.top} />
+        ),
+        headerTitle: () => (
+          <PrinterReadout
+            stage={stage}
+            name={t('printerName')}
+            label={statusLabel}
+            busy={busy}
+            colors={colors}
+          />
+        ),
+        headerBackButtonDisplayMode: 'minimal',
+        headerBackVisible: true,
+      }}
+    />
+  );
+}
+
 function ReceiptButton({
   label,
   onPress,
@@ -159,14 +320,11 @@ function ReceiptPrinter({ expense }: { expense: Expense }) {
   const { t } = useTranslation('receipt');
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  // iOS's header is transparent and overlays the content; Android's isn't
-  // (see `useHeaderGlobalStyle`), so only iOS pays for it in padding.
+  // The header *is* the printer, so its height is where the slot is — and
+  // therefore where the paper has to start.
   const headerHeight = useHeaderHeight();
-  const mode = useResolvedThemeMode();
-  const colors = PRINTER_COLORS[mode];
   const { show: showToast } = useToast();
   const reducedMotion = useReducedMotion();
-  const rows = useReceiptRows(expense);
 
   const paperWidth = Math.min(width - 56, 320);
   const scrollRef = useRef<ScrollView>(null);
@@ -177,9 +335,15 @@ function ReceiptPrinter({ expense }: { expense: Expense }) {
   // render instead of needing an effect to reset it.
   const [measured, setMeasured] = useState<{ width: number; height: number } | null>(null);
   const paperHeight = measured?.width === paperWidth ? measured.height : 0;
+  // Until it comes away, the sheet is still joined to the roll inside the
+  // machine, so its top is a clean edge — the zigzag is the scar from tearing
+  // and shouldn't exist before there's been a tear.
+  const [tornEdge, setTornEdge] = useState(false);
 
   const feed = useSharedValue(0);
   const fall = useSharedValue(0);
+  /** How far the sheet has been pulled out of the slot by hand. */
+  const grab = useSharedValue(0);
   // A plain RN view: the capture host has to hold a ref, which the CSS `View`
   // wrapper doesn't forward.
   const paperRef = useRef<RNView>(null);
@@ -235,14 +399,29 @@ function ReceiptPrinter({ expense }: { expense: Expense }) {
     haptics.success();
   }, [stage, reducedMotion, stopTicking]);
 
+  // The feed chases the emerging end, so a sheet longer than the screen stops
+  // with its tail in view and its head still up behind the machine. Winding
+  // back is the printer presenting what it just printed — and the only way to
+  // read a long receipt from the top. A frame late, so the last layout pass of
+  // the feed doesn't scroll it back down again.
+  useEffect(() => {
+    if (stage !== 'done') return;
+    const frame = requestAnimationFrame(() => {
+      scrollRef.current?.scrollTo({ y: 0, animated: !reducedMotion });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [stage, reducedMotion]);
+
   useEffect(() => stopTicking, [stopTicking]);
 
   const paperStyle = useAnimatedStyle(() => ({ height: feed.value }));
 
   const sheetStyle = useAnimatedStyle(() => ({
     transform: [
-      { translateY: fall.value * 700 },
-      { rotate: `${fall.value * 7}deg` },
+      { translateY: grab.value + fall.value * 700 },
+      // A pull leans the sheet a little, the way paper does when you tug one
+      // corner of it; the drop carries on from wherever the hand left it.
+      { rotate: `${(grab.value / TEAR_DISTANCE) * 1.5 + fall.value * 7}deg` },
     ],
     opacity: 1 - fall.value,
   }));
@@ -255,6 +434,13 @@ function ReceiptPrinter({ expense }: { expense: Expense }) {
    */
   const tearOff = useCallback(async () => {
     haptics.heavy();
+    // The edge gives way first, and only then is the sheet photographed: what
+    // gets shared is a torn-off receipt, not one still in the printer. Two
+    // frames because the capture reads the native view, which is a commit
+    // behind this state.
+    setTornEdge(true);
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
 
     let uri: string | null = null;
     try {
@@ -296,158 +482,151 @@ function ReceiptPrinter({ expense }: { expense: Expense }) {
     fall.value = 0;
     // eslint-disable-next-line react-hooks/immutability -- shared value mutation is the documented Reanimated API
     feed.value = 0;
+    // eslint-disable-next-line react-hooks/immutability -- shared value mutation is the documented Reanimated API
+    grab.value = 0;
+    setTornEdge(false);
     setStage('warming');
-  }, [fall, feed]);
+  }, [fall, feed, grab]);
 
   /**
-   * Text first, picture second. Writing to the clipboard replaces its whole
-   * contents on both platforms, so the two can't sit there together: the image
-   * wins where it works, and the monospaced text is what's left behind if the
-   * capture fails.
+   * Grab the paper and pull. Held first (see `GRAB_DELAY`) so the scroll view
+   * keeps the plain vertical swipe, then the sheet follows the finger with
+   * increasing resistance — past `TEAR_DISTANCE` it gives, and letting go
+   * tears; short of it, it snaps back into the slot.
    */
-  const copyReceipt = useCallback(async () => {
-    await Clipboard.setStringAsync(receiptToText(rows));
-    try {
-      const base64 = await captureRef(paperRef, { format: 'png', quality: 1, result: 'base64' });
-      await Clipboard.setImageAsync(base64);
-    } catch {
-      // The text copy stands on its own.
-    }
-    haptics.success();
-    showToast(t('copied'), 'success');
-  }, [rows, showToast, t]);
+  const tearGesture = Gesture.Pan()
+    .enabled(stage === 'done')
+    .activateAfterLongPress(GRAB_DELAY)
+    .onStart(() => {
+      runOnJS(haptics.light)();
+    })
+    .onUpdate((event) => {
+      // Pulling up would push the sheet back into the machine, which the feed
+      // animation owns; only the downward half of the drag is the user's.
+      const pulled = Math.max(0, event.translationY);
+      // Beyond the threshold the paper stops keeping up with the finger — the
+      // cue that it is under strain and about to come away.
+      // eslint-disable-next-line react-hooks/immutability -- shared value mutation is the documented Reanimated API
+      grab.value = pulled > TEAR_DISTANCE ? TEAR_DISTANCE + (pulled - TEAR_DISTANCE) * 0.35 : pulled;
+    })
+    // eslint-disable-next-line react-hooks/refs -- `tearOff` reads the capture ref, but only ever from a finished gesture
+    .onEnd((event) => {
+      // The raw drag rather than `grab`, which has resistance baked in — and
+      // reading a shared value out here is what the compiler objects to.
+      if (event.translationY >= TEAR_DISTANCE) {
+        runOnJS(tearOff)();
+      } else {
+      // eslint-disable-next-line react-hooks/immutability -- shared value mutation is the documented Reanimated API
+        grab.value = withSpring(0, { damping: 18, stiffness: 220 });
+      }
+    });
 
-
-  const statusLabel =
-    stage === 'warming' ? t('status.warming') : stage === 'printing' ? t('status.printing') : t('status.done');
   const busy = stage === 'warming' || stage === 'printing';
 
   return (
-    <ScrollView
-      ref={scrollRef}
-      contentContainerStyle={{
-        paddingTop: (Platform.OS === 'ios' ? headerHeight : 0) + 24,
-        paddingBottom: insets.bottom + 48,
-        alignItems: 'center',
-      }}
-      contentInsetAdjustmentBehavior="automatic"
-      onContentSizeChange={() => {
-        if (busy) scrollRef.current?.scrollToEnd({ animated: false });
-      }}
-    >
-      {/* Printer body. The slot sits at its bottom edge, and the paper is a
-          sibling directly beneath it, so growing the paper's height reads as
-          it being fed out of the machine — the sheet extends downward while
-          the content inside scrolls up past the slot. */}
-      <View
-        style={{
-          width: paperWidth + 44,
-          borderRadius: 24,
-          backgroundColor: colors.body,
-          paddingTop: 14,
-          paddingBottom: 10,
-          paddingHorizontal: 14,
-          shadowColor: '#000',
-          shadowOpacity: mode === 'dark' ? 0.5 : 0.18,
-          shadowRadius: 14,
-          shadowOffset: { width: 0, height: 8 },
-          elevation: 6,
+    <View className="flex-1">
+      <PrinterHeader stage={stage} />
+
+      {/* The paper is the only thing that scrolls. It starts life at the slot
+          in the header and runs off the bottom of the screen; scrolling it back
+          up slides it behind the opaque chassis, which reads as the sheet going
+          back into the machine rather than as content being clipped. */}
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={{
+          // Flush with the header's bottom edge, where the slot's lip is.
+          paddingTop: headerHeight,
+          paddingBottom: insets.bottom + 140,
+          alignItems: 'center',
+        }}
+        showsVerticalScrollIndicator={false}
+        // The padding above already accounts for the transparent header, so iOS
+        // must not inset the content for it a second time.
+        contentInsetAdjustmentBehavior="never"
+        onContentSizeChange={() => {
+          if (busy) scrollRef.current?.scrollToEnd({ animated: false });
         }}
       >
-        {/* Lighter cap along the top — a cheap plastic-moulding highlight. */}
-        <View
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 34,
-            borderTopLeftRadius: 24,
-            borderTopRightRadius: 24,
-            backgroundColor: colors.bodyTop,
-          }}
-        />
+        <GestureDetector gesture={tearGesture}>
+          <Animated.View style={sheetStyle}>
+            <View style={{ width: paperWidth }}>
+              {/* Measured out here rather than inside the feed window: Yoga rounds a
+                  child's layout against its parent's height, so measuring inside a
+                  parent whose height animates every frame reports a sub-pixel
+                  different length each time — which restarted the feed forever. */}
+              {paperHeight === 0 && (
+                <View
+                  pointerEvents="none"
+                  style={{ position: 'absolute', top: 0, left: 0, width: paperWidth, opacity: 0 }}
+                  onLayout={(event) =>
+                    setMeasured({ width: paperWidth, height: Math.ceil(event.nativeEvent.layout.height) })
+                  }
+                >
+                  <Receipt expense={expense} width={paperWidth} showTopEdge />
+                </View>
+              )}
 
-        <View className="flex-row items-center justify-between mb-3">
-          <PrinterFace stage={stage} colors={colors} />
-          <Text
-            className="font-martian-mono"
-            style={{ fontSize: 10, letterSpacing: 1.5, color: colors.text }}
-          >
-            {t('printerName')}
-          </Text>
-        </View>
-
-        <View className="flex-row items-center mb-2" style={{ gap: 8 }}>
-          <StatusLight busy={busy} />
-          <Text className="font-martian-mono" style={{ fontSize: 11, color: colors.text }}>
-            {statusLabel}
-          </Text>
-        </View>
-
-        {/* The slot. Deeper than it needs to be so the paper reads as coming
-            from inside the machine rather than from behind it. */}
-        <View
-          style={{
-            height: 12,
-            borderRadius: 6,
-            backgroundColor: colors.slot,
-            marginHorizontal: 4,
-          }}
-        />
-      </View>
-
-      <Animated.View style={sheetStyle}>
-        <View style={{ width: paperWidth }}>
-          {/* Measured out here rather than inside the feed window: Yoga rounds a
-              child's layout against its parent's height, so measuring inside a
-              parent whose height animates every frame reports a sub-pixel
-              different length each time — which restarted the feed forever. */}
-          {paperHeight === 0 && (
-            <View
-              pointerEvents="none"
-              style={{ position: 'absolute', top: 0, left: 0, width: paperWidth, opacity: 0 }}
-              onLayout={(event) =>
-                setMeasured({ width: paperWidth, height: Math.ceil(event.nativeEvent.layout.height) })
-              }
-            >
-              <Receipt expense={expense} width={paperWidth} showTopEdge />
+              <Animated.View
+                style={[
+                  {
+                    width: paperWidth,
+                    overflow: 'hidden',
+                    shadowColor: '#000',
+                    shadowOpacity: 0.15,
+                    shadowRadius: 6,
+                    shadowOffset: { width: 0, height: 3 },
+                  },
+                  paperStyle,
+                ]}
+              >
+                {/* Pinned to the *bottom* of the feed window, so the sheet leaves the
+                    slot tail-first: the first thing out is the torn edge, and the
+                    store header is the last line to clear the print head. */}
+                <RNView
+                  ref={paperRef}
+                  collapsable={false}
+                  style={{ position: 'absolute', bottom: 0, left: 0, width: paperWidth }}
+                >
+                  <Receipt
+                    expense={expense}
+                    width={paperWidth}
+                    showTopEdge
+                    topEdgeTorn={tornEdge}
+                  />
+                </RNView>
+              </Animated.View>
             </View>
-          )}
-
-          <Animated.View
-            style={[
-              {
-                width: paperWidth,
-                overflow: 'hidden',
-                shadowColor: '#000',
-                shadowOpacity: 0.15,
-                shadowRadius: 6,
-                shadowOffset: { width: 0, height: 3 },
-              },
-              paperStyle,
-            ]}
-          >
-            {/* Pinned to the *bottom* of the feed window, so the sheet leaves the
-                slot tail-first: the first thing out is the torn edge, and the
-                store header is the last line to clear the print head. */}
-            <RNView
-              ref={paperRef}
-              collapsable={false}
-              style={{ position: 'absolute', bottom: 0, left: 0, width: paperWidth }}
-            >
-              <Receipt expense={expense} width={paperWidth} showTopEdge />
-            </RNView>
           </Animated.View>
-        </View>
-      </Animated.View>
+        </GestureDetector>
+      </ScrollView>
 
-      <View className="mt-8 items-center" style={{ gap: 12 }}>
+      {/* Pinned, for the same reason the machine is: a long receipt would
+          otherwise strand these a screenful or two past the bottom. */}
+      <View
+        pointerEvents="box-none"
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: insets.bottom + 16,
+          alignItems: 'center',
+          gap: 10,
+        }}
+      >
         {stage === 'done' && (
-          <View className="flex-row" style={{ gap: 10 }}>
-            <ReceiptButton label={t('actions.copy')} onPress={copyReceipt} />
+          <>
+            {/* On its own this sits on top of the receipt it's describing —
+                pale text on pale paper. The pill gives it its own ground. */}
+            <Text
+              className="text-foreground-secondary text-center bg-background-element"
+              style={{ fontSize: 12, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14, overflow: 'hidden' }}
+            >
+              {t('grabHint')}
+            </Text>
+            {/* The button does what the gesture does — the pull is the fun way,
+                this is the reachable one. */}
             <ReceiptButton label={t('actions.tearOff')} onPress={tearOff} tinted />
-          </View>
+          </>
         )}
 
         {stage === 'torn' && (
@@ -459,7 +638,7 @@ function ReceiptPrinter({ expense }: { expense: Expense }) {
           </>
         )}
       </View>
-    </ScrollView>
+    </View>
   );
 }
 
@@ -491,7 +670,6 @@ function StatusLight({ busy }: { busy: boolean }) {
 
 export default function ReceiptScreen() {
   const { t } = useTranslation('receipt');
-  const headerStyle = useHeaderGlobalStyle();
   const { id } = useLocalSearchParams<{ id: string }>();
   // Preferred over any local copy: on a cold deep link the board data may still
   // be loading, and this picks the expense up the moment it lands.
@@ -518,7 +696,6 @@ export default function ReceiptScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <Stack.Screen options={{ title: t('title'), ...headerStyle }} />
       {expense ? (
         // Remounting per expense keeps the print animation a fresh run rather
         // than resuming mid-feed with another receipt's length.
@@ -528,9 +705,10 @@ export default function ReceiptScreen() {
           <Text className="text-foreground-secondary text-center">{t('notFound')}</Text>
         </View>
       ) : (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" />
-        </View>
+        // No spinner: the machine is already in the header saying it's warming
+        // up, and a second progress indicator underneath it would be the same
+        // sentence twice.
+        <PrinterHeader stage="warming" />
       )}
     </View>
   );

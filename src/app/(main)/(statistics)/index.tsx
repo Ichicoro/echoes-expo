@@ -3,6 +3,7 @@ import { MoneyText } from '@/components/ui/MoneyText';
 import { SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { formatPercent } from '@/lib/number';
 import { categoryLegendRows, userLegendRows, type LegendRow } from '@/lib/stats';
@@ -130,6 +131,8 @@ export default function StatisticsScreen() {
   const themeMode = useResolvedThemeMode();
   const headerStyle = useHeaderGlobalStyle();
   const router = useRouter();
+  const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
+    useTabletContentStyle();
 
   const currentBoard = useBoardStore((s) => s.currentBoard);
   const stats = useStatsStore((s) => s.stats);
@@ -182,16 +185,6 @@ export default function StatisticsScreen() {
       />
       {/* Presented as a fullScreenModal, which has no swipe-to-dismiss — the
           close button is the only way out. */}
-      <Stack.Toolbar placement='left'>
-        <Stack.Toolbar.Button
-          icon={Icon.select({
-            android: require("@/assets/arrow_back_rounded_fill.xml"),
-            ios: 'xmark'
-          })}
-          accessibilityLabel={t('common:close')}
-          onPress={() => router.back()}
-        />
-      </Stack.Toolbar>
       <View className="flex-1 bg-background">
         {isLoading && !stats ? (
           <View className="flex-1 items-center justify-center">
@@ -211,8 +204,13 @@ export default function StatisticsScreen() {
           </View>
         ) : (
           <ScrollView
+            onLayout={onTabletLayout}
             contentInsetAdjustmentBehavior="automatic"
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom }}
+            contentContainerStyle={{ 
+              paddingHorizontal: 16,
+              paddingBottom: insets.bottom,
+              ...tabletContentStyle
+            }}
           >
             <View className="items-center py-2">
               <Text className="text-foreground-secondary text-lg">{t('totalSpent')}</Text>

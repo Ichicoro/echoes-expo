@@ -3,6 +3,7 @@ import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { APP_NAME, DEFAULT_BASE_URL, SHOW_QR_CODE_LOGO } from '@/constants/app';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
@@ -24,6 +25,8 @@ export default function BoardInviteScreen() {
   const theme = useTheme();
   const currentBoard = useBoardStore((s) => s.currentBoard);
   const resetJoinCode = useBoardStore((s) => s.resetJoinCode);
+  const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
+    useTabletContentStyle();
 
   const [isResetting, setIsResetting] = useState(false);
 
@@ -80,11 +83,13 @@ export default function BoardInviteScreen() {
 
   return (
     <ScrollView
+      onLayout={onTabletLayout}
       className="flex-1 bg-background"
       contentContainerStyle={{
         padding: 16,
         paddingTop: 16,
         paddingBottom: insets.bottom + 32,
+        ...tabletContentStyle
       }}
       contentInsetAdjustmentBehavior="automatic"
     >

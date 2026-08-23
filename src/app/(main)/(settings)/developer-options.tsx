@@ -1,6 +1,7 @@
 import { useToast } from '@/components/Toast';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { haptics } from '@/lib/haptics';
 import { useSettingsStore } from '@/store/settings';
 import { Text, View } from '@/tw';
@@ -16,6 +17,8 @@ export default function DeveloperOptionsScreen() {
   const headerStyle = useHeaderGlobalStyle();
   const { show: showToast } = useToast();
   const resetCrashReportingPrompt = useSettingsStore((s) => s.resetCrashReportingPrompt);
+  const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
+    useTabletContentStyle();
 
   function handleResetCrashReportingPrompt() {
     resetCrashReportingPrompt();
@@ -46,10 +49,12 @@ export default function DeveloperOptionsScreen() {
         }}
       />
       <ScrollView
+        onLayout={onTabletLayout}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 16,
           paddingBottom: insets.bottom + 32,
+          ...tabletContentStyle
         }}
         showsVerticalScrollIndicator={false}
       >

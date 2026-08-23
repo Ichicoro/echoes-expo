@@ -7,6 +7,7 @@ import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useGenderContext } from '@/hooks/use-gender-context';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
@@ -15,11 +16,12 @@ import { useUserStore } from '@/store/user';
 import { Pressable, ScrollView, Text, View } from '@/tw';
 import { ExpenseCategory, userName, type User } from '@/types';
 import { Icon } from '@expo/ui';
+import * as Clipboard from 'expo-clipboard';
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Platform } from 'react-native';
+import { ActivityIndicator, Alert } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -218,6 +220,8 @@ export default function BoardSettingsScreen() {
   const [editingCategory, setEditingCategory] = useState<ExpenseCategory | null>(null);
   const theme = useTheme();
   const openSwipeableRef = useRef<SwipeableMethods | null>(null);
+  const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
+    useTabletContentStyle();
 
   function handleLeave() {
     if (!currentBoard) return;
@@ -338,11 +342,6 @@ export default function BoardSettingsScreen() {
           ...headerStyle,
         }}
       />
-      {Platform.OS === 'ios' && (
-        <Stack.Toolbar placement='left'>
-          <Stack.Toolbar.Button icon={"xmark"} accessibilityLabel={t('common:close')} onPress={() => router.back()} />
-        </Stack.Toolbar>
-      )}
       {SHOW_SHARE_BUTTON_HEADER && (
         <Stack.Toolbar placement='right'>
           <Stack.Toolbar.Button icon={Icon.select({
@@ -352,11 +351,13 @@ export default function BoardSettingsScreen() {
         </Stack.Toolbar>
       )}
       <ScrollView
+        onLayout={onTabletLayout}
         className="flex-1 bg-background"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 16,
           paddingBottom: insets.bottom + 32,
+          ...tabletContentStyle
         }}
         showsVerticalScrollIndicator={false}
         onScrollBeginDrag={() => {
@@ -455,8 +456,8 @@ export default function BoardSettingsScreen() {
 
             <SectionTitle>{t('settings.dangerZone')}</SectionTitle>
 
+            <SegmentedList>
             {currentBoard.users.length > 1 && (
-              <SegmentedList className="mb-3">
                 <SegmentedRow onPress={handleLeave} destructive centerContent disabled={isLeaving}>
                   {isLeaving ? (
                     <ActivityIndicator size="small" />
@@ -464,10 +465,7 @@ export default function BoardSettingsScreen() {
                     <Text className="text-red-500 font-medium">{t('settings.leaveBoard')}</Text>
                   )}
                 </SegmentedRow>
-              </SegmentedList>
             )}
-
-            <SegmentedList>
               <SegmentedRow onPress={handleDelete} destructive centerContent disabled={isDeleting}>
                 {isDeleting ? (
                   <ActivityIndicator size="small" />
@@ -476,6 +474,16 @@ export default function BoardSettingsScreen() {
                 )}
               </SegmentedRow>
             </SegmentedList>
+
+            <Pressable onLongPress={() => {
+              Clipboard.setStringAsync(currentBoard.id);
+              showToast(t('settings.boardIdCopied'), 'success');
+            }} style={state => ({ opacity: state.pressed ? 0.6 : 1})}>
+              <View className="font-martian-mono text-xs flex-col items-center mt-6">
+                <Text style={{ color: `${theme.textSecondary}88` }} className="font-martian-mono text-xs">Board ID</Text>
+                <Text style={{ color: `${theme.textSecondary}88` }} className="font-martian-mono text-xs mt-1">{currentBoard.id}</Text>
+              </View>
+            </Pressable>
           </>
         )}
       </ScrollView>

@@ -1,11 +1,8 @@
 /**
- * The novelty-receipt model. A receipt is a flat list of rows so the renderer
- * (paper on screen) and the plain-text builder (clipboard) stay in sync — one
- * source of truth, two outputs.
+ * The novelty-receipt model. A receipt is a flat list of rows, built once and
+ * handed to the renderer — the paper on screen is the only output, and it
+ * leaves the app as a picture of itself.
  */
-
-/** Character width of the plain-text receipt. 32 is what a 58mm thermal roll fits. */
-export const RECEIPT_COLUMNS = 32;
 
 export type ReceiptRow =
   | { kind: 'center'; text: string; emphasis?: 'title' | 'strong' | 'muted' }
@@ -68,37 +65,4 @@ export function barcodeBars(seed: number, count = 38): number[] {
 export function starRating(seed: number): string {
   const filled = 3 + (seed % 3);
   return '*'.repeat(filled) + 'ø'.repeat(5 - filled);
-}
-
-function padPair(label: string, value: string, filler = ' '): string {
-  const room = RECEIPT_COLUMNS - label.length - value.length;
-  if (room <= 0) return `${label} ${value}`.slice(0, RECEIPT_COLUMNS);
-  return label + filler.repeat(room) + value;
-}
-
-function center(text: string): string {
-  if (text.length >= RECEIPT_COLUMNS) return text;
-  return ' '.repeat(Math.floor((RECEIPT_COLUMNS - text.length) / 2)) + text;
-}
-
-/** The same receipt as monospaced text, for sharing / pasting into a chat. */
-export function receiptToText(rows: ReceiptRow[]): string {
-  return rows
-    .map((row) => {
-      switch (row.kind) {
-        case 'center':
-          return center(row.text);
-        case 'left':
-          return row.text;
-        case 'pair':
-          return padPair(row.label, row.value, row.strong ? ' ' : '.');
-        case 'rule':
-          return (row.style === 'solid' ? '=' : '-').repeat(RECEIPT_COLUMNS);
-        case 'gap':
-          return '';
-        case 'barcode':
-          return `${center('|| ||| | |||| || | ||| ||')}\n${center(row.value)}`;
-      }
-    })
-    .join('\n');
 }

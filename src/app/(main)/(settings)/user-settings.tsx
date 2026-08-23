@@ -4,6 +4,7 @@ import { Chevron, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedL
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useGenderContext } from '@/hooks/use-gender-context';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { api, parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
@@ -33,6 +34,8 @@ export default function UserSettingsScreen() {
   const theme = useTheme();
   const [editingSheet, setEditingSheet] = useState<EditingSheet>(null);
   const [isResendingVerification, setIsResendingVerification] = useState(false);
+  const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
+    useTabletContentStyle();
 
   async function handlePickImage() {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -151,10 +154,12 @@ export default function UserSettingsScreen() {
         }}
       />
       <ScrollView
+        onLayout={onTabletLayout}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 16,
           paddingBottom: insets.bottom + 32,
+          ...tabletContentStyle,
         }}
         showsVerticalScrollIndicator={false}
       >

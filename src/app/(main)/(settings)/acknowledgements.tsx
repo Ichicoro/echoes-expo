@@ -1,6 +1,7 @@
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { fontAcknowledgements, packageAcknowledgements } from '@/data/acknowledgements';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { Text, View } from '@/tw';
 import { router, Stack } from 'expo-router';
@@ -13,6 +14,8 @@ export default function AcknowledgementsScreen() {
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
   const theme = useTheme();
+  const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
+    useTabletContentStyle();
 
   return (
     <View className="flex-1 bg-background">
@@ -26,11 +29,13 @@ export default function AcknowledgementsScreen() {
         }}
       />
       <ScrollView
+        onLayout={onTabletLayout}
         contentInsetAdjustmentBehavior="automatic"
         style={{ flex: 1, backgroundColor: theme.background }}
         contentContainerStyle={{
           padding: 16,
           paddingBottom: insets.bottom + 32,
+          ...tabletContentStyle
         }}
         showsVerticalScrollIndicator={false}
       >

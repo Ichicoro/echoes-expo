@@ -127,6 +127,7 @@
       "dangerZone": "Zona pericolosa",
       "leaveBoard": "Abbandona la board",
       "deleteBoard": "Elimina la board",
+      "boardIdCopied": "ID board copiato",
       "leave": {
         "title": "Abbandonare la board?",
         "message": "Perderai l'accesso a \"{{boardName}}\" e alle sue spese finché qualcuno non ti inviterà di nuovo.",
@@ -351,10 +352,9 @@
     ],
     "friendshipRating": "INDICE DI AMICIZIA",
     "fineprint": "NIENTE RIMBORSI - NIENTE RIMPIANTI",
-    "copied": "Scontrino copiato. Usalo con criterio.",
+    "grabHint": "Tieni premuta la carta e tira per strappare",
     "tornMessage": "Strappato e archiviato tra i «problemi del te del futuro».",
     "actions": {
-      "copy": "COPIA",
       "tearOff": "STRAPPA",
       "printAnother": "STAMPA ANCORA",
       "print": "Stampa scontrino"
