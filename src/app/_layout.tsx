@@ -109,7 +109,7 @@ function RootLayout() {
   // renders the same on iPad and relayouts correctly, so the sheets use it there.
   const isTablet = useIsTablet();
   const sheetPresentation =
-    Platform.OS === 'ios' && isTablet ? ('pageSheet' as const) : ('formSheet' as const);
+    Platform.OS === 'ios' && isTablet ? ('pageSheet' as const) : ('card' as const);
 
   const effectiveScheme =
     themeMode === 'system' ? systemScheme : themeMode === 'dark' ? 'dark' : 'light';
