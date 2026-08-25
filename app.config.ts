@@ -27,6 +27,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     ...(config.plugins ?? []),
     withAndroidGradleProps,
+    ...(IS_DEV ? [
+      ["expo-dev-client", {}]
+    ] : []),
     // ...(IS_DEV
     //   ? [
     //       [
