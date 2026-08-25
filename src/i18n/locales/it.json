@@ -15,6 +15,7 @@
     "notAvailable": "n/d",
     "areYouSure": "Vuoi continuare?",
     "hideKeyboard": "Nascondi tastiera",
+    "error": "Errore",
     "genericError": "Qualcosa è andato storto. Riprova.",
     "unknownError": "Si è verificato un errore sconosciuto",
     "boardsLoadFailed": "Impossibile caricare le tue board. {{error}}",

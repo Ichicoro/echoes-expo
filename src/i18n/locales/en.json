@@ -15,6 +15,7 @@
     "notAvailable": "n/a",
     "areYouSure": "Are you sure?",
     "hideKeyboard": "Hide keyboard",
+    "error": "Error",
     "genericError": "Something went wrong. Please try again.",
     "unknownError": "An unknown error occurred",
     "boardsLoadFailed": "Couldn't load your boards. {{error}}",

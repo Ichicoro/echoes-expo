@@ -1,7 +1,6 @@
 import { useToast } from '@/components/Toast';
 import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
-import { HeaderButton } from '@/components/ui/HeaderButton';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { CURRENCY_SYMBOL } from '@/constants/app';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
@@ -24,9 +23,9 @@ import type { Board, Expense, ExpenseCategory, SplitTypeEnum, User } from '@/typ
 import { userName } from '@/types';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { useNavigation } from 'expo-router';
+import { Stack, useNavigation } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, InputAccessoryView, Keyboard, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -35,6 +34,7 @@ import { UserAvatar } from './ui/UserAvatar';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import clsx from "clsx";
 import { CreateCategorySheet } from './CreateCategorySheet';
+import { HeaderButton } from './ui/HeaderButton';
 import { HeaderCloseButton } from './ui/HeaderCloseButton';
 import { Picker } from './ui/Picker';
 
@@ -396,24 +396,22 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   const categories = currentBoard?.expense_categories ?? [];
   const members = currentBoard?.users ?? [];
 
-  useEffect(() => {
-    navigation.setOptions({
-      title: expense ? t('editTitle') : t('newTitle'),
-      headerLeft: () => <HeaderCloseButton onPress={onCancel} />,
-      headerRight: () =>
-        isLoading ? (
-          <ActivityIndicator size="small" />
-        ) : (
-          <HeaderButton onPress={handleSubmit} disabled={!isValid} tone="emphasized">
-            {t('common:save')}
-          </HeaderButton>
-        ),
-      ...headerStyle,
-    });
-  }, [navigation, expense, isValid, isLoading, description, amountText, selectedCategory, selectedPayer, selectedDate, splitType, displayParticipants, onCancel, handleSubmit, headerStyle, theme, t]);
-
   return (
     <View className="flex-1">
+      <Stack.Screen options={{
+        ...headerStyle,
+        title: expense ? t('editTitle') : t('newTitle'),
+        headerBackButtonDisplayMode: "minimal",
+        headerLeft: expense ? () => <HeaderCloseButton onPress={onCancel} /> : undefined,
+        headerRight: () =>
+          isLoading ? (
+            <ActivityIndicator size="small" />
+          ) : (
+            <HeaderButton onPress={handleSubmit} disabled={!isValid} tone="emphasized">
+              {t('common:save')}
+            </HeaderButton>
+          ),
+      }} />
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -643,7 +641,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         >
           <BottomSheetView>
             <ScrollView
-              className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-10' })}
+              className={Platform.select({ ios: 'px-4 pt-5', android: 'px-4 pb-10' })}
               showsVerticalScrollIndicator={false}
             >
               <SectionTitle first>{t('category')}</SectionTitle>

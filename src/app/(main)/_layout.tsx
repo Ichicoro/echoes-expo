@@ -1,10 +1,13 @@
 import { BoardPicker } from '@/components/BoardPicker';
 import { NoBoardsScreen } from '@/components/NoBoardsScreen';
+import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
+import { useTheme } from '@/hooks/use-theme';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
 import { useBoardPickerStore } from '@/store/boardPicker';
-import { Pressable, Text, View } from '@/tw';
+import { Text, View } from '@/tw';
 import { Redirect, Stack } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator } from 'react-native';
@@ -19,6 +22,7 @@ export default function MainLayout() {
   const fetchData = useBoardStore((s) => s.fetchData);
   const boardPickerVisible = useBoardPickerStore((s) => s.visible);
   const closeBoardPicker = useBoardPickerStore((s) => s.close);
+  const theme = useTheme();
 
   const [checkedBoards, setCheckedBoards] = useState(false);
 
@@ -47,10 +51,26 @@ export default function MainLayout() {
   if (boardsError && boards.length === 0) {
     return (
       <View className="flex-1 items-center justify-center bg-background px-6 gap-3">
-        <Text className="text-foreground text-center mb-4">
+        <SymbolView name={{
+          ios: "wifi.slash",
+          android: "network_wifi_3_bar"
+        }} size={72} tintColor={theme.text} />
+        <Text className="text-4xl font-basteleur-bold">{t('edrror')}</Text>
+        <Text className="text-foreground text-center mt-3 mb-3">
           {t('boardsLoadFailed', { error: boardsError })}
         </Text>
-        <Pressable
+        <SegmentedList className="w-full">
+          <SegmentedRow centerContent onPress={() => {
+            setCheckedBoards(false);
+            load({ force: true });
+          }}>
+            <Text className="font-semibold">{t('retry')}</Text>
+          </SegmentedRow>
+          <SegmentedRow destructive centerContent onPress={() => logout()}>
+            <Text className="text-red-600 font-semibold">{t('logout')}</Text>
+          </SegmentedRow>
+        </SegmentedList>
+        {/* <Pressable
           onPress={() => {
             setCheckedBoards(false);
             load({ force: true });
@@ -65,8 +85,8 @@ export default function MainLayout() {
           }}
           className="rounded-xl py-3 px-6 bg-red-600 active:opacity-80"
         >
-          <Text className="text-foreground font-semibold">{t('logout')}</Text>
-        </Pressable>
+          <Text className="text-background font-semibold">{t('logout')}</Text>
+        </Pressable> */}
       </View>
     );
   }
