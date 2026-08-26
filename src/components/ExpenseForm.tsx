@@ -595,10 +595,10 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
               <SegmentedList className="mt-3">
                 {/* Actually opens the expense printer modal */}
                 <SegmentedRow onPress={() => router.push(`/receipt/${expense.id}`)} destructive centerContent>
-                  <Text className="font-medium">{t('shareExpense')}</Text>
+                  <Text className="font-semibold text-foreground">{t('shareExpense')}</Text>
                 </SegmentedRow>
                 <SegmentedRow onPress={handleDelete} destructive centerContent>
-                  <Text className="text-red-500 font-medium">{t('delete.title')}</Text>
+                  <Text className="text-red-500 font-semibold">{t('delete.title')}</Text>
                 </SegmentedRow>
               </SegmentedList>
             </>
