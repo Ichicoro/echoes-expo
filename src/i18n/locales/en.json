@@ -170,7 +170,7 @@
     "saved": "Expense saved!",
     "updated": "Expense updated!",
     "delete": {
-      "title": "Delete Expense",
+      "title": "Delete expense",
       "message": "Are you sure? This cannot be undone.",
       "messageShort": "This action cannot be undone.",
       "done": "Expense deleted"
@@ -184,9 +184,7 @@
       "mustTotalPercent": "Splits must add up to 100% (currently {{total}}%).",
       "mustTotalAmount": "Splits must add up to {{symbol}}{{expected}} (currently {{symbol}}{{total}})."
     },
-    "share": {
-      "soon": "Sharing “{{description}}” isn’t ready yet."
-    }
+    "shareExpense": "Share expense"
   },
   "stats": {
     "title": "Statistics",

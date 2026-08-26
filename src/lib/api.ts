@@ -84,10 +84,19 @@ export const api = {
     updatePartial: (id: string, data: Partial<User>) =>
       apiClient.patch<User>(`/api/users/${id}/`, data),
     delete: (id: string) => apiClient.delete(`/api/users/${id}/`),
-    checkUsername: (username: string) =>
-      apiClient.get<{ available: boolean }>('/api/users/check-username/', { params: { username } }),
-    checkEmail: (email: string) =>
-      apiClient.get<{ available: boolean }>('/api/users/check-email/', { params: { email } }),
+    // `baseURL` overrides the client default for this one call: the availability
+    // checks on the login screen run before the self-hosted server URL has been
+    // committed to the client, so they have to be aimed at it explicitly.
+    checkUsername: (username: string, baseURL?: string) =>
+      apiClient.get<{ available: boolean }>('/api/users/check-username/', {
+        params: { username },
+        ...(baseURL ? { baseURL } : {}),
+      }),
+    checkEmail: (email: string, baseURL?: string) =>
+      apiClient.get<{ available: boolean }>('/api/users/check-email/', {
+        params: { email },
+        ...(baseURL ? { baseURL } : {}),
+      }),
     uploadProfilePicture: (formData: FormData) =>
       apiClient.post('/api/users/me/profile-picture/', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },

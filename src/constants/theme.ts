@@ -20,9 +20,14 @@ export const Colors = {
   },
   dark: {
     text: '#f5f5f5',
-    background: '#161616',
-    backgroundElement: '#1c1c1c',
-    backgroundSelected: '#2c2c2c',
+    // The dark ladder needs a real gap between the page and the cards on it: the previous
+    // #161616/#1c1c1c pair sat 6/255 apart (1.06:1), so a card read as "the background, but
+    // black" rather than as an elevated surface. These land near iOS's own dark grouped-list
+    // step (#000000/#1C1C1E, 1.23:1), with the page kept off pure black.
+    background: '#0d0d0d',
+    backgroundElement: '#242424',
+    // Lifted alongside the element so the card -> selected step keeps its old size (1.22:1).
+    backgroundSelected: '#333333',
     textSecondary: '#B0B4BA',
     accent: '#517A57',
     accentLight: '#8DA891',

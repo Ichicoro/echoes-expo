@@ -23,7 +23,7 @@ import type { Board, Expense, ExpenseCategory, SplitTypeEnum, User } from '@/typ
 import { userName } from '@/types';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { Stack, useNavigation } from 'expo-router';
+import { Stack, useNavigation, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -131,6 +131,7 @@ function buildParticipants(board: Board, expense?: Expense): Participant[] {
 export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) {
   const { t } = useTranslation('expense');
   const navigation = useNavigation();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
   const { show: showToast } = useToast();
@@ -592,6 +593,10 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 {t('createdAt', { date: formatDateTime(expense.created_at) })}
               </Text>
               <SegmentedList className="mt-3">
+                {/* Actually opens the expense printer modal */}
+                <SegmentedRow onPress={() => router.push(`/receipt/${expense.id}`)} destructive centerContent>
+                  <Text className="font-medium">{t('shareExpense')}</Text>
+                </SegmentedRow>
                 <SegmentedRow onPress={handleDelete} destructive centerContent>
                   <Text className="text-red-500 font-medium">{t('delete.title')}</Text>
                 </SegmentedRow>

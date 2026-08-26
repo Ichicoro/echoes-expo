@@ -101,6 +101,14 @@ function hslToHex({ h, s, l }: Hsl): string {
 }
 
 /**
+ * Lightness floor for the mix target. Every dark surface sits below it, so they all aim at this
+ * same lightness — which makes it the ceiling on how light a tinted dark card can get, whatever
+ * the tint level asks for. At 0.14 that ceiling was low enough to keep dark cards flat against
+ * the page no matter how far the tint was turned up.
+ */
+const MIN_TINT_LIGHTNESS = 0.2;
+
+/**
  * Pulls a neutral surface toward the accent's hue — the Material You trick, dialled way down.
  *
  * The surface is mixed by `strength` (0-1) with a color that carries the accent's hue at the
@@ -118,7 +126,9 @@ export function tintSurface(surface: string, accent: string, strength: number): 
   // green would otherwise wash out to plain grey at every mix strength, while a neon one would
   // blow past "slightly tinted" — the level, not the accent, should decide how loud this reads.
   const tintSaturation = Math.min(Math.max(s, 0.3), 0.7);
-  const tint = hexToRgb(hslToHex({ h, s: tintSaturation, l: Math.min(Math.max(l, 0.14), 0.92) }));
+  const tint = hexToRgb(
+    hslToHex({ h, s: tintSaturation, l: Math.min(Math.max(l, MIN_TINT_LIGHTNESS), 0.92) })
+  );
   const [r, g, b] = hexToRgb(surface);
 
   const mix = (c: number, t: number) => Math.round(c + (t - c) * strength);

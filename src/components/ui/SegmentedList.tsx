@@ -49,8 +49,25 @@ export function groupedRowStyle(isFirst: boolean, isLast: boolean): ViewStyle {
 /** Whether a divider belongs above a row — Android's gap already separates its cards. */
 export const showsRowDivider = Platform.OS !== 'android';
 
+/**
+ * Collects a group's rows, descending into fragments.
+ *
+ * `Children.toArray` flattens arrays but treats a `<>…</>` as a single child, so rows grouped
+ * under one condition — `{isSignup && <><SegmentedRow/><SegmentedRow/></>}` — would count as one
+ * item: no divider between them on iOS, and a single clipped card holding both on Android.
+ */
+function flattenRows(children: React.ReactNode): React.ReactElement[] {
+  return Children.toArray(children).flatMap((child) => {
+    if (!isValidElement(child)) return [];
+    if (child.type === React.Fragment) {
+      return flattenRows((child.props as { children?: React.ReactNode }).children);
+    }
+    return [child];
+  });
+}
+
 export function SegmentedList({ children, className }: SegmentedListProps) {
-  const items = Children.toArray(children).filter(isValidElement);
+  const items = flattenRows(children);
 
   // Android groups its rows as gapped cards, so there is nothing to clip at the group
   // level and no divider to bridge — each row rounds and clips itself.
@@ -154,8 +171,10 @@ export function SegmentedRow({
           )}
         </View>
       )}
+      {/* No alignment class in the default branch on purpose: content stretches to the
+          row's width, which is what fields overlaid with an icon rely on. */}
       {children && (
-        <View className={`flex-1 ${centerContent ? 'items-center' : 'items-left'}`}>
+        <View className={`flex-1 ${centerContent ? 'items-center' : ''}`}>
           {children}
         </View>
       )}

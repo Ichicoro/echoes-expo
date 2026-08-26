@@ -190,9 +190,7 @@
       "mustTotalPercent": "La divisione deve arrivare al 100% (adesso è {{total}}%).",
       "mustTotalAmount": "La divisione deve arrivare a {{symbol}}{{expected}} (adesso è {{symbol}}{{total}})."
     },
-    "share": {
-      "soon": "La condivisione di «{{description}}» non è ancora pronta."
-    }
+    "shareExpense": "Condividi spesa"
   },
   "stats": {
     "title": "Statistiche",

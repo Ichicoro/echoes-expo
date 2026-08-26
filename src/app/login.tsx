@@ -1,5 +1,6 @@
-import { Chevron } from '@/components/ui/SegmentedList';
+import { Chevron, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { APP_NAME, DEFAULT_BASE_URL } from '@/constants/app';
+import { useIsTablet, useTabletContentStyle } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { api, parseDjangoError } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
@@ -8,7 +9,7 @@ import { Animated } from '@/tw/animated';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { openBrowserAsync } from 'expo-web-browser';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable as RNPressable } from 'react-native';
 import {
@@ -30,16 +31,96 @@ const FADE_DURATION = 180;
 // shorter/tighter for the same className — so give Android alone a fixed height/padding via an
 // inline style (bypassing the className→stylesheet pipeline, which is cached and can lag behind
 // newly-introduced utility classes) and drop its extra font padding to match iOS.
-const FIELD_CLASS = 'bg-background-element text-foreground rounded-xl px-4 py-3.5';
-const fieldProps =
+//
+// Only the vertical metrics are Android's to set: the horizontal inset is the row's (SegmentedRow
+// pads itself with px-4), so this zeroes its own rather than leaving it unset — an Android
+// TextInput carries a default horizontal padding of its own that would otherwise come back.
+const ANDROID_FIELD_STYLE = { height: 40, paddingHorizontal: 0, paddingVertical: 10 };
+
+const platformFieldProps =
   Platform.OS === 'android'
     ? {
-        placeholderTextColor: '#999',
         textAlignVertical: 'center' as const,
         includeFontPadding: true,
-        style: { height: 40, paddingHorizontal: 20, paddingVertical: 10 },
+        style: ANDROID_FIELD_STYLE,
       }
-    : { placeholderTextColor: '#999' };
+    : {};
+
+// Room for the widgets that sit on top of a field (the password eye, the availability
+// spinner). This has to ride on the inline `style` rather than a `pr-*` className:
+// Android's field props above already set paddingHorizontal inline, and the inline
+// style wins over className-derived styles — a class would silently do nothing there.
+const OVERLAY_GUTTER = 44;
+
+// Placeholders and the widgets overlaid on a field sit back from the typed value. `#999` used to
+// do that by being a mid grey in both themes; `textSecondary` is a real theme color and lands
+// heavier — notably in light mode, where it is much darker than `#999` was — so it is muted with
+// an alpha suffix instead. RN color strings take `#RRGGBBAA`, and `textSecondary` is always a
+// 6-digit hex (it is one of the few surfaces the accent tint never touches), so this concatenates
+// safely. `b3` is 0.7 — the opacity the reveal icon already carried in its own style.
+const MUTED_SUFFIX = 'b3';
+
+/**
+ * Shared props for this screen's fields. A hook rather than a module constant because the
+ * placeholder color is a runtime theme value — and the text color has to come from a class:
+ * `style` is already spoken for on Android (see above), where an inline color would be the one
+ * that wins but only half the platforms would get it. Without either, the typed value falls back
+ * to RN's platform default — black on iOS — on a near-black card.
+ */
+function useFieldProps() {
+  const theme = useTheme();
+
+  return useMemo(() => {
+    const fieldProps = {
+      ...platformFieldProps,
+      className: 'text-foreground',
+      placeholderTextColor: `${theme.textSecondary}${MUTED_SUFFIX}`,
+    };
+    return {
+      fieldProps,
+      overlaidFieldProps: {
+        ...fieldProps,
+        style: {
+          ...(Platform.OS === 'android' ? ANDROID_FIELD_STYLE : null),
+          paddingRight: OVERLAY_GUTTER,
+        },
+      },
+    };
+  }, [theme.textSecondary]);
+}
+
+/** Reveal toggle overlaid on a password field. Android's Material symbols are named
+ *  per state, so the icon has to swap there too or the toggle looks inert. */
+function PasswordEye({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      onPress={onToggle}
+      hitSlop={8}
+      accessibilityRole="button"
+      className="absolute right-0 top-0 bottom-0 w-11 items-center justify-center"
+    >
+      <SymbolView
+        name={{
+          ios: shown ? 'eye.slash' : 'eye',
+          android: shown ? 'visibility_off' : 'visibility',
+        }}
+        size={18}
+        tintColor={`${theme.textSecondary}${MUTED_SUFFIX}`}
+      />
+    </Pressable>
+  );
+}
+
+/** Spinner shown inside a field while its availability check is in flight. */
+function FieldSpinner() {
+  const theme = useTheme();
+  return (
+    <View className="absolute right-0 top-0 bottom-0 w-11 items-center justify-center">
+      <ActivityIndicator size="small" color={`${theme.textSecondary}${MUTED_SUFFIX}`} />
+    </View>
+  );
+}
 
 export default function LoginScreen() {
   const { t } = useTranslation('auth');
@@ -47,6 +128,10 @@ export default function LoginScreen() {
   const login = useAuthStore((s) => s.login);
   const signup = useAuthStore((s) => s.signup);
   const theme = useTheme();
+  const { fieldProps, overlaidFieldProps } = useFieldProps();
+  const isTablet = useIsTablet();
+  const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
+    useTabletContentStyle();
 
   const [mode, setMode] = useState<Mode>('login');
   const [username, setUsername] = useState('');
@@ -96,24 +181,30 @@ export default function LoginScreen() {
     chevronRotation.value = withTiming(next ? 90 : 0, { duration: FADE_DURATION });
   }
 
+  const resolvedBaseUrl = (baseUrl.trim() || DEFAULT_BASE_URL).replace(/\/+$/, '');
+
   function handlePrivacyPolicy() {
-    const resolvedBaseUrl = (baseUrl.trim() || DEFAULT_BASE_URL).replace(/\/+$/, '');
     openBrowserAsync(`${resolvedBaseUrl}/privacy`);
   }
 
   function handleForgotPassword() {
-    const resolvedBaseUrl = (baseUrl.trim() || DEFAULT_BASE_URL).replace(/\/+$/, '');
     openBrowserAsync(`${resolvedBaseUrl}/reset-password`);
+  }
+
+  // Clearing the signup-only fields has to wait for the fade-out: doing it up front
+  // blanks them while they are still at full opacity, which reads as a glitch.
+  function applyMode(next: Mode) {
+    setMode(next);
+    setName('');
+    setConfirmPassword('');
   }
 
   function switchMode(next: Mode) {
     setError(null);
-    setName('');
-    setConfirmPassword('');
     // eslint-disable-next-line react-hooks/immutability -- shared value mutation is the documented Reanimated API
     opacity.value = withTiming(0, { duration: FADE_DURATION }, (finished) => {
       if (!finished) return;
-      runOnJS(setMode)(next);
+      runOnJS(applyMode)(next);
       opacity.value = withTiming(1, { duration: FADE_DURATION });
     });
   }
@@ -145,27 +236,31 @@ export default function LoginScreen() {
     if (!isSignup || !trimmedUsername) return;
     const handle = setTimeout(async () => {
       try {
-        const res = await api.users.checkUsername(trimmedUsername);
+        const res = await api.users.checkUsername(trimmedUsername, resolvedBaseUrl);
         setUsernameCheck({ text: trimmedUsername, taken: !res.data.available });
       } catch {
-        setUsernameCheck(null);
+        // The check is an early warning, not a gate. If it can't reach the server
+        // (offline, or a self-hosted URL that isn't up yet) record it as "not taken"
+        // so submission stays possible and the register call gets the final word —
+        // leaving it unresolved would disable the button with nothing explaining why.
+        setUsernameCheck({ text: trimmedUsername, taken: false });
       }
     }, 400);
     return () => clearTimeout(handle);
-  }, [isSignup, trimmedUsername]);
+  }, [isSignup, trimmedUsername, resolvedBaseUrl]);
 
   useEffect(() => {
     if (!isSignup || !isValidEmailFormat) return;
     const handle = setTimeout(async () => {
       try {
-        const res = await api.users.checkEmail(trimmedEmail);
+        const res = await api.users.checkEmail(trimmedEmail, resolvedBaseUrl);
         setEmailCheck({ text: trimmedEmail, taken: !res.data.available });
       } catch {
-        setEmailCheck(null);
+        setEmailCheck({ text: trimmedEmail, taken: false });
       }
     }, 400);
     return () => clearTimeout(handle);
-  }, [isSignup, trimmedEmail, isValidEmailFormat]);
+  }, [isSignup, trimmedEmail, isValidEmailFormat, resolvedBaseUrl]);
 
   async function handleSubmit() {
     if (!canSubmit) {
@@ -197,16 +292,21 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       className="flex-1 bg-background"
-      behavior="padding"
-      // behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      // Android already resizes the window for the keyboard (adjustResize); padding on
+      // top of that shrinks the form twice over.
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView
+        onLayout={onTabletLayout}
         contentContainerStyle={{
           flexGrow: 1,
           justifyContent: 'center',
           padding: 24,
           paddingBottom: insets.bottom + 24,
-          paddingTop: insets.top + 24
+          paddingTop: insets.top + 24,
+          // Only the tablet half of the hook applies here: its phone default is a
+          // 16 gutter, and this screen deliberately sits at 24.
+          ...(isTablet ? tabletContentStyle : null)
         }}
         keyboardShouldPersistTaps="handled"
         alwaysBounceVertical={false}
@@ -225,76 +325,81 @@ export default function LoginScreen() {
           layout={LinearTransition.duration(FADE_DURATION)}
           className="gap-3"
         >
-          <TextInput
-            className={FIELD_CLASS}
-            {...fieldProps}
-            placeholder={t('usernamePlaceholder')}
-            value={username}
-            onChangeText={setUsername}
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="next"
-          />
+          <SegmentedList>
+            <SegmentedRow>
+              <View className="w-full">
+                <TextInput
+                  {...(isSignup ? overlaidFieldProps : fieldProps)}
+                  placeholder={t('usernamePlaceholder')}
+                  value={username}
+                  onChangeText={setUsername}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  returnKeyType="next"
+                />
+                {isCheckingUsername && <FieldSpinner />}
+              </View>
+            </SegmentedRow>
+          </SegmentedList>
           {isSignup && usernameTaken && (
-            <Text className="text-red-500 text-sm">{t('usernameTaken')}</Text>
+            <Text className="text-red-500 text-sm -mt-1 text-center">{t('usernameTaken')}</Text>
           )}
           {isSignup && (
-            <TextInput
-              className={FIELD_CLASS}
-              {...fieldProps}
-              placeholder={t('namePlaceholder')}
-              value={name}
-              onChangeText={setName}
-              autoCapitalize="words"
-              returnKeyType="next"
-            />
+            <SegmentedList>
+              <SegmentedRow>
+                <TextInput
+                  {...fieldProps}
+                  placeholder={t('namePlaceholder')}
+                  value={name}
+                  onChangeText={setName}
+                  autoCapitalize="words"
+                  returnKeyType="next"
+                />
+              </SegmentedRow>
+            </SegmentedList>
           )}
           {isSignup && (
-            <TextInput
-              className={FIELD_CLASS}
-              {...fieldProps}
-              placeholder={t('emailPlaceholder')}
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-              returnKeyType="next"
-            />
+            <SegmentedList>
+              <SegmentedRow>
+                <View className="w-full">
+                  <TextInput
+                    {...overlaidFieldProps}
+                    placeholder={t('emailPlaceholder')}
+                    value={email}
+                    onChangeText={setEmail}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    keyboardType="email-address"
+                    returnKeyType="next"
+                  />
+                  {isCheckingEmail && <FieldSpinner />}
+                </View>
+              </SegmentedRow>
+            </SegmentedList>
           )}
           {isSignup && emailTaken && (
-            <Text className="text-red-500 text-sm">{t('emailTaken')}</Text>
+            <Text className="text-red-500 text-sm text-center -mt-2">{t('emailTaken')}</Text>
           )}
-          <View>
-            <TextInput
-              className={`${FIELD_CLASS} pr-11`}
-              {...fieldProps}
-              placeholder={t('passwordPlaceholder')}
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry={!showPassword}
-              returnKeyType={isSignup || showServerUrl ? 'next' : 'go'}
-              onSubmitEditing={isSignup || showServerUrl ? undefined : handleSubmit}
-            />
-            <Pressable
-              onPress={() => setShowPassword((v) => !v)}
-              hitSlop={8}
-              className="absolute right-0 top-0 bottom-0 items-center justify-center px-3.5"
-            >
-              <SymbolView
-                name={{ ios: showPassword ? 'eye.slash' : 'eye', android: 'visibility' }}
-                size={18}
-                tintColor="#999"
-                style={{ opacity: 0.7 }}
-              />
-            </Pressable>
-          </View>
+          <SegmentedList>
+            <SegmentedRow>
+              <View className="w-full">
+                <TextInput
+                  {...overlaidFieldProps}
+                  placeholder={t('passwordPlaceholder')}
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry={!showPassword}
+                  returnKeyType={isSignup || showServerUrl ? 'next' : 'go'}
+                  onSubmitEditing={isSignup || showServerUrl ? undefined : handleSubmit}
+                />
+                <PasswordEye shown={showPassword} onToggle={() => setShowPassword((v) => !v)} />
+              </View>
+            </SegmentedRow>
 
-          {isSignup && (
-            <View>
+          {isSignup && <SegmentedRow>
+            <View className="w-full">
               <TextInput
-                className={`${FIELD_CLASS} pr-11`}
-                {...fieldProps}
+                {...overlaidFieldProps}
                 placeholder={t('confirmPasswordPlaceholder')}
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
@@ -302,24 +407,13 @@ export default function LoginScreen() {
                 returnKeyType={showServerUrl ? 'next' : 'go'}
                 onSubmitEditing={showServerUrl ? undefined : handleSubmit}
               />
-              <Pressable
-                onPress={() => setShowPassword((v) => !v)}
-                hitSlop={8}
-                className="absolute right-0 top-0 bottom-0 items-center justify-center px-3.5"
-              >
-                <SymbolView
-                  name={{ ios: showPassword ? 'eye.slash' : 'eye', android: 'visibility' }}
-                  size={18}
-                  tintColor="#999"
-                  style={{ opacity: 0.7 }}
-                />
-              </Pressable>
+              <PasswordEye shown={showPassword} onToggle={() => setShowPassword((v) => !v)} />
             </View>
-          )}
+          </SegmentedRow>}
+          </SegmentedList>
 
           {isSignup && confirmPassword.trim().length > 0 && !passwordsMatch && (
-            <Text className="text-red-500 text-sm">{t('passwordsDontMatch')}</Text>
-          )}
+            <Text className="text-red-500 text-sm text-center -mt-2">{t('passwordsDontMatch')}</Text>)}
 
           <Pressable
             onPress={toggleServerUrl}
@@ -332,18 +426,21 @@ export default function LoginScreen() {
           </Pressable>
 
           {showServerUrl && (
-            <TextInput
-              className={FIELD_CLASS}
-              {...fieldProps}
-              placeholder={t('serverUrlPlaceholder')}
-              value={baseUrl}
-              onChangeText={setBaseUrl}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="url"
-              returnKeyType="go"
-              onSubmitEditing={handleSubmit}
-            />
+            <SegmentedList>
+              <SegmentedRow>
+                <TextInput
+                  {...fieldProps}
+                  placeholder={t('serverUrlPlaceholder')}
+                  value={baseUrl}
+                  onChangeText={setBaseUrl}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="url"
+                  returnKeyType="go"
+                  onSubmitEditing={handleSubmit}
+                />
+              </SegmentedRow>
+            </SegmentedList>
           )}
         </Animated.View>
 
@@ -352,13 +449,13 @@ export default function LoginScreen() {
             <Text className="text-red-500 text-sm text-center mt-3">{error}</Text>
           )}
 
-          <Animated.View style={shakeStyle}>
+          <Animated.View style={[fadeStyle, shakeStyle]}>
             <RNPressable
               onPress={handleSubmit}
               style={({ pressed }) => ({
                 backgroundColor: pressed ? theme.accentDark : theme.accent,
                 marginTop: 12,
-                borderRadius: 12,
+                borderRadius: 20,
                 paddingVertical: 16,
                 alignItems: 'center',
                 justifyContent: 'center',
