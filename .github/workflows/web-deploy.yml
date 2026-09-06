@@ -1,7 +1,7 @@
 name: Web deploy
 
 # Exports the Expo web build and publishes it as Cloudflare Workers static
-# assets at web.echoes.zelda.sh (see wrangler.jsonc).
+# assets at echoes-web.zelda.sh (see wrangler.jsonc).
 on:
   push:
     branches: [main]
