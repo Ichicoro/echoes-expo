@@ -61,6 +61,10 @@
         {
           "ios": {
             "deploymentTarget": "26.0"
+          },
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "extraProguardRules": "# React Native, Reanimated/Worklets, SVG and Sentry all ship their own\n# consumer ProGuard rules, so they need nothing here. These are the extras\n# for libraries in this app that do not.\n\n# expo-notifications resolves its Firebase messaging service by name from the\n# merged manifest.\n-keep class expo.modules.notifications.** { *; }\n\n# Skia (and victory-native on top of it) is reached over JNI.\n-keep class com.shopify.reactnative.skia.** { *; }\n\n# Lottie parses animation JSON into model classes reflectively.\n-keep class com.airbnb.lottie.** { *; }\n-dontwarn com.airbnb.lottie.**\n"
           }
         }
       ],
