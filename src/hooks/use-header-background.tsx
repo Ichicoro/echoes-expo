@@ -4,7 +4,7 @@ import { useTheme } from './use-theme';
 
 /**
  * Screens/layouts set `headerTransparent: true` for iOS's blur-effect header.
- * There's no Android equivalent, so this forces it back off there — otherwise
+ * There's no Android or web equivalent, so this forces it back off there — otherwise
  * the header renders with no backing at all and overlaps content.
  */
 export function useHeaderGlobalStyle(): NativeStackNavigationOptions {
@@ -23,7 +23,7 @@ export function useHeaderGlobalStyle(): NativeStackNavigationOptions {
     //   } : undefined,
     // },
     headerBackButtonMenuEnabled: false,
-    ...(Platform.OS === 'android' ? {
+    ...(Platform.OS !== 'ios' ? {
       headerTransparent: false, 
       headerStyle: { backgroundColor: theme.background },
       headerShadowVisible: false,

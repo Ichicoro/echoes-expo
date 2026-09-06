@@ -33,7 +33,9 @@ export async function registerForPushNotifications({
   allowPrompt = true,
 } = {}): Promise<PushRegistrationResult> {
   try {
-    if (!Device.isDevice) return 'not-a-device';
+    // No web push: there's no service worker or VAPID setup, so treat the browser
+    // the way a simulator is treated.
+    if (Platform.OS === 'web' || !Device.isDevice) return 'not-a-device';
 
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {

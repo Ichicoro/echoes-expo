@@ -1,4 +1,5 @@
 import { ExternalLink } from '@/components/external-link';
+import { Alert } from '@/lib/alert';
 import { AccentColorSwatches, DYNAMIC_ACCENT, type AccentChoice } from '@/components/ui/AccentColorSwatches';
 import { ConnectionIndicator } from '@/components/ui/ConnectionIndicator';
 import { NativeSwitch } from '@/components/ui/NativeSwitch';
@@ -19,15 +20,16 @@ import { BACKGROUND_TINTS, useSettingsStore, type BackgroundTint } from '@/store
 import { useUserStore } from '@/store/user';
 import { ScrollView, Text, View } from '@/tw';
 import { userName } from '@/types';
-import { MenuView } from '@expo/ui/community/menu';
+import { MenuView } from '@/components/ui/MenuView';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import { Asset } from 'expo-asset';
 import Constants from "expo-constants";
 import { router, Stack } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Image, Platform, Pressable } from 'react-native';
+import { ActivityIndicator, Platform, Pressable } from 'react-native';
 import { SvgFromUri } from 'react-native-svg';
 
 type ThemeMode = 'system' | 'light' | 'dark';
@@ -310,7 +312,8 @@ export default function SettingsScreen() {
               />
             }
           />
-          <SegmentedRow
+          {/* Registering needs a device push token, which a browser can't produce. */}
+          {Platform.OS !== 'web' && <SegmentedRow
             leading={
               <View className="flex-1 pr-3">
                 <Text className="text-foreground">{t('useThisDevice')}</Text>
@@ -328,7 +331,7 @@ export default function SettingsScreen() {
             }
             disabled={registeringDevice || !(currentUser?.push_notifications_enabled ?? true)}
             onPress={handleRegisterThisDevice}
-          />
+          />}
         </SegmentedList>
 
         <SectionTitle>{t('sync')}</SectionTitle>
@@ -379,7 +382,7 @@ export default function SettingsScreen() {
               <View className="flex-row items-center gap-0.5">
                 <Text className="text-foreground">{t('donateOn')}&nbsp;</Text>
                 <SvgFromUri
-                  uri={Image.resolveAssetSource(require('@/assets/kofi_logo.svg')).uri}
+                  uri={Asset.fromModule(require('@/assets/kofi_logo.svg')).uri}
                   width={48}
                   height={20}
                   color={`${theme.text}${parseInt("16", 16)}`}
@@ -393,7 +396,7 @@ export default function SettingsScreen() {
 
         <View className="items-center py-6">
           <SvgFromUri
-            uri={Image.resolveAssetSource(require('@/assets/echoes/echoes.svg')).uri}
+            uri={Asset.fromModule(require('@/assets/echoes/echoes.svg')).uri}
             width={72}
             height={72}
             color={`${theme.text}${parseInt("16", 16)}`}

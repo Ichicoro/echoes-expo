@@ -17,6 +17,11 @@ export function ThemeVariablesProvider({ children }: PropsWithChildren) {
       '--color-background': theme.background,
       '--color-background-element': theme.backgroundElement,
       '--color-background-selected': theme.backgroundSelected,
+      // Foreground too: on web the :root values only follow prefers-color-scheme,
+      // so an explicit light/dark choice in settings would otherwise leave the
+      // text on the system's scheme.
+      '--color-foreground': theme.text,
+      '--color-foreground-secondary': theme.textSecondary,
     }),
     [theme]
   );

@@ -1,4 +1,5 @@
 import { CreateCategorySheet } from '@/components/CreateCategorySheet';
+import { Alert } from '@/lib/alert';
 import { EditFieldSheet } from '@/components/EditFieldSheet';
 import { useToast } from '@/components/Toast';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
@@ -15,13 +16,13 @@ import { useBoardStore } from '@/store/board';
 import { useUserStore } from '@/store/user';
 import { Pressable, ScrollView, Text, View } from '@/tw';
 import { ExpenseCategory, userName, type User } from '@/types';
-import { Icon } from '@expo/ui';
+import { Icon } from '@/components/ui/Icon';
 import * as Clipboard from 'expo-clipboard';
 import { router, Stack } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 

@@ -7,10 +7,10 @@ import { useBoardStore } from '@/store/board';
 import { useBoardPickerStore } from '@/store/boardPicker';
 import { Text, View } from '@/tw';
 import { Redirect, Stack } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator, Platform } from 'react-native';
 
 export default function MainLayout() {
   const { t } = useTranslation('common');
@@ -99,7 +99,7 @@ export default function MainLayout() {
     <>
       <Stack
         screenOptions={{
-          headerTransparent: true,
+          headerTransparent: Platform.OS === 'ios',
           headerShadowVisible: false,
           headerBackButtonDisplayMode: 'minimal',
           headerBackVisible: true,

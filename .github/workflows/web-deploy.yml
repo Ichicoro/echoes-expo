@@ -1,0 +1,56 @@
+name: Web deploy
+
+# Exports the Expo web build and publishes it as Cloudflare Workers static
+# assets at web.echoes.zelda.sh (see wrangler.jsonc).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "assets/**"
+      - "public/**"
+      - "app.json"
+      - "app.config.ts"
+      - "package.json"
+      - "bun.lock"
+      - "metro.config.js"
+      - "babel.config.js"
+      - "postcss.config.mjs"
+      - ".env.production"
+      - "wrangler.jsonc"
+      - ".github/workflows/web-deploy.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: web-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Lets the Sentry Metro plugin upload source maps for the web bundle;
+      # the export still succeeds without it.
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Export web build
+        run: bun run web:build
+
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

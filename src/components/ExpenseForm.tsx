@@ -1,4 +1,5 @@
 import { useToast } from '@/components/Toast';
+import { Alert } from '@/lib/alert';
 import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
@@ -21,13 +22,13 @@ import {
 } from '@/tw';
 import type { Board, Expense, ExpenseCategory, SplitTypeEnum, User } from '@/types';
 import { userName } from '@/types';
-import DateTimePicker from '@expo/ui/community/datetime-picker';
+import DateTimePicker from '@/components/ui/DateTimePicker';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Stack, useNavigation, useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, InputAccessoryView, Keyboard, Platform } from 'react-native';
+import { ActivityIndicator, InputAccessoryView, Keyboard, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { UserAvatar } from './ui/UserAvatar';
 
@@ -605,8 +606,8 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
           )}
         </ScrollView>
 
-        {/* Date picker sheet (iOS only — Android uses its native dialog above) */}
-        {Platform.OS === 'ios' && (
+        {/* Date picker sheet (iOS and web — Android uses its native dialog above) */}
+        {Platform.OS !== 'android' && (
           <BottomSheet
             index={showDatePicker ? 0 : -1}
             onClose={() => setShowDatePicker(false)}

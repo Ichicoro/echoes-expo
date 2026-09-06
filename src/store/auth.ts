@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as SecureStore from 'expo-secure-store';
+import { secureStorage } from '@/lib/secure-storage';
 import { router } from 'expo-router';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
@@ -46,7 +46,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     init: async () => {
       try {
         const [token, baseUrl] = await Promise.all([
-          SecureStore.getItemAsync(TOKEN_KEY),
+          secureStorage.getItem(TOKEN_KEY),
           AsyncStorage.getItem(BASE_URL_KEY),
         ]);
         const resolvedUrl = baseUrl ?? DEFAULT_BASE_URL;
@@ -83,7 +83,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       // apiClient is the source of truth for the base URL here - setApiBaseUrl
       // above has already applied any override passed to this call.
       connectRealtime(data.token, apiClient.defaults.baseURL ?? DEFAULT_BASE_URL);
-      await SecureStore.setItemAsync(TOKEN_KEY, data.token);
+      await secureStorage.setItem(TOKEN_KEY, data.token);
       set((s) => {
         s.token = data.token;
         s.initError = null;
@@ -106,7 +106,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       );
       setApiToken(data.token);
       connectRealtime(data.token, apiClient.defaults.baseURL ?? DEFAULT_BASE_URL);
-      await SecureStore.setItemAsync(TOKEN_KEY, data.token);
+      await secureStorage.setItem(TOKEN_KEY, data.token);
       set((s) => {
         s.token = data.token;
         s.initError = null;
@@ -120,7 +120,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       // Also covers the 401 interceptor below, which routes through here - so a
       // token the server has invalidated tears down its socket with it.
       disconnectRealtime();
-      await SecureStore.deleteItemAsync(TOKEN_KEY);
+      await secureStorage.deleteItem(TOKEN_KEY);
       set((s) => { s.token = null; });
       useBoardStore.getState().reset();
     },

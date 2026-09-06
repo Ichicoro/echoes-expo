@@ -23,6 +23,15 @@ import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-c
 
 SplashScreen.preventAutoHideAsync();
 
+// Only iOS gets the blur-effect header; Android and web draw an opaque bar in
+// the theme background instead, because a transparent header on them has
+// nothing behind it and just overlaps the content.
+const HEADER_TRANSPARENT = Platform.OS === 'ios';
+
+// Web has no push registration; the consent screen and the response listeners
+// only make sense where a device token exists.
+const PUSH_SUPPORTED = Platform.OS !== 'web';
+
 // Synchronous so the first render already has strings. The stored override (if
 // any) is applied by the settings store once AsyncStorage resolves, while the
 // splash screen is still up.
@@ -58,7 +67,14 @@ function RootLayout() {
   const systemScheme = useColorScheme();
 
   useEffect(() => {
-    Promise.all([init(), loadSettings()]).finally(() => {
+    // The web font loader requires the font files, so it's only pulled in on
+    // web — Metro drops the dead branch (and its assets) from native bundles.
+    const fonts: Promise<void> | null =
+      Platform.OS === 'web'
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        ? (require('@/lib/web-fonts') as typeof import('@/lib/web-fonts')).loadWebFonts()
+        : null;
+    Promise.all([init(), loadSettings(), fonts]).finally(() => {
       SplashScreen.hideAsync();
     });
   }, []);
@@ -72,12 +88,13 @@ function RootLayout() {
   useEffect(() => {
     // Wait for the crash-reporting prompt to be answered first so the two
     // consent screens don't stack on a fresh install.
-    if (settingsLoaded && crashReportingPromptSeen && authToken && !pushNotificationsPromptSeen) {
+    if (PUSH_SUPPORTED && settingsLoaded && crashReportingPromptSeen && authToken && !pushNotificationsPromptSeen) {
       router.push('/push-notifications-consent');
     }
   }, [settingsLoaded, crashReportingPromptSeen, authToken, pushNotificationsPromptSeen]);
 
   useEffect(() => {
+    if (!PUSH_SUPPORTED) return;
     function handleResponse(response: Notifications.NotificationResponse) {
       const { token } = useAuthStore.getState();
       const data = response.notification.request.content.data as {
@@ -115,6 +132,10 @@ function RootLayout() {
     themeMode === 'system' ? systemScheme : themeMode === 'dark' ? 'dark' : 'light';
 
   useEffect(() => {
+    // react-native-web's Appearance has no setter (and react-native-css's
+    // colorScheme.set calls it); on web the theme reaches the page through
+    // ThemeVariablesProvider's CSS variables instead.
+    if (Platform.OS === 'web') return;
     colorScheme.set(effectiveScheme ?? 'light');
     Appearance.setColorScheme(themeMode === 'system' ? 'unspecified' : effectiveScheme);
   }, [effectiveScheme, themeMode, systemScheme]);
@@ -141,7 +162,7 @@ function RootLayout() {
                 options={{
                   presentation: sheetPresentation,
                   headerShown: true,
-                  headerTransparent: true,
+                  headerTransparent: HEADER_TRANSPARENT,
                   headerBlurEffect: undefined,
                   headerShadowVisible: true,
                   headerBackVisible: true,
@@ -152,7 +173,7 @@ function RootLayout() {
                 options={{
                   presentation: sheetPresentation,
                   headerShown: true,
-                  headerTransparent: true,
+                  headerTransparent: HEADER_TRANSPARENT,
                   headerBlurEffect: undefined,
                   headerShadowVisible: true,
                   headerBackVisible: true,
@@ -163,7 +184,7 @@ function RootLayout() {
                 options={{
                   presentation: sheetPresentation,
                   headerShown: true,
-                  headerTransparent: true,
+                  headerTransparent: HEADER_TRANSPARENT,
                   headerBlurEffect: undefined,
                   headerShadowVisible: true,
                   headerBackVisible: true,
@@ -174,7 +195,7 @@ function RootLayout() {
                 options={{
                   presentation: sheetPresentation,
                   headerShown: true,
-                  headerTransparent: true,
+                  headerTransparent: HEADER_TRANSPARENT,
                   headerBlurEffect: undefined,
                   headerShadowVisible: true,
                   headerBackVisible: true,
@@ -187,7 +208,7 @@ function RootLayout() {
                   ...(Platform.OS === 'ios'
                     ? {
                         presentation: 'card',
-                        headerTransparent: true,
+                        headerTransparent: HEADER_TRANSPARENT,
                         headerBlurEffect: undefined,
                         headerShadowVisible: true,
                         headerBackVisible: true,
@@ -200,7 +221,7 @@ function RootLayout() {
                 options={{
                   presentation: 'modal',
                   headerShown: true,
-                  headerTransparent: true,
+                  headerTransparent: HEADER_TRANSPARENT,
                   headerBlurEffect: undefined,
                   headerShadowVisible: true,
                   headerBackVisible: true,
@@ -230,7 +251,7 @@ function RootLayout() {
                 options={{
                   presentation: 'modal',
                   headerShown: false,
-                  headerTransparent: true,
+                  headerTransparent: HEADER_TRANSPARENT,
                   headerBlurEffect: undefined,
                   headerShadowVisible: true,
                   headerBackVisible: false,
@@ -242,7 +263,7 @@ function RootLayout() {
                 options={{
                   presentation: 'modal',
                   headerShown: false,
-                  headerTransparent: true,
+                  headerTransparent: HEADER_TRANSPARENT,
                   headerBlurEffect: undefined,
                   headerShadowVisible: true,
                   headerBackVisible: false,

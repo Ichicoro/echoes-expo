@@ -2,7 +2,7 @@ import { useIsTablet } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { useBoardStore } from '@/store/board';
 import { Text, View } from '@/tw';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 
 interface BoardPickerHeaderProps {
   title: string;

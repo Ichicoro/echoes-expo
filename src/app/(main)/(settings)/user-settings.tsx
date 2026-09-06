@@ -1,4 +1,5 @@
 import { EditFieldSheet } from '@/components/EditFieldSheet';
+import { Alert } from '@/lib/alert';
 import { useToast } from '@/components/Toast';
 import { Chevron, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
@@ -16,7 +17,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, ScrollView } from 'react-native';
+import { ActivityIndicator, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type EditingSheet = 'username' | 'name' | null;

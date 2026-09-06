@@ -7,7 +7,7 @@ import { useSettingsStore } from '@/store/settings';
 import { useUserStore } from '@/store/user';
 import { ScrollView, Text, View } from '@/tw';
 import { router, useNavigation } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler } from 'react-native';

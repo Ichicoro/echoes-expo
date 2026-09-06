@@ -1,5 +1,5 @@
 import { Pressable, View } from '@/tw';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { SymbolView, type SymbolViewProps } from '@/components/ui/SymbolView';
 
 /** Curated palette; the first entry (`null`) resets to the theme's default accent. */
 const PRESETS: (string | null)[] = [

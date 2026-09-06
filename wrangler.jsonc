@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "echoes-web",
+  "compatibility_date": "2026-09-01",
+  // Static site only — no Worker script. `bun run web:build` exports into dist/.
+  "assets": {
+    "directory": "./dist",
+    // Expo Router web is exported as a single index.html (see app.json "web.output"),
+    // so every route has to fall back to it.
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [{ "pattern": "web.echoes.zelda.sh", "custom_domain": true }],
+  "observability": { "enabled": true }
+}

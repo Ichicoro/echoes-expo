@@ -1,4 +1,5 @@
 import { useToast } from '@/components/Toast';
+import { Alert } from '@/lib/alert';
 import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { APP_NAME, DEFAULT_BASE_URL, SHOW_QR_CODE_LOGO } from '@/constants/app';
@@ -12,7 +13,7 @@ import { ScrollView, Text, View } from '@/tw';
 import { router, useNavigation } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Share } from 'react-native';
+import { ActivityIndicator, Share } from 'react-native';
 import QRCode from 'react-native-qrcode-styled';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 

@@ -7,7 +7,7 @@ import { useAuthStore } from '@/store/auth';
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from '@/tw';
 import { Animated } from '@/tw/animated';
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { openBrowserAsync } from 'expo-web-browser';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

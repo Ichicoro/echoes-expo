@@ -5,7 +5,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useSettingsStore } from '@/store/settings';
 import { ScrollView, Text, View } from '@/tw';
 import { router, useNavigation } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { BackHandler } from 'react-native';

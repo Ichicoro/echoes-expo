@@ -76,7 +76,8 @@
     "eslint-config-expo": "~57.0.1",
     "prettier-plugin-tailwindcss": "^0.5.11",
     "tailwindcss": "^4",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "wrangler": "^4.129.0"
   },
   "resolutions": {
     "lightningcss": "1.30.1"
@@ -97,6 +98,8 @@
     "credentials:prod": "cross-env APP_VARIANT=production eas credentials --platform ios",
     "build-and-submit:android": "bun scripts/build-and-submit-android.ts",
     "web": "expo start --web",
+    "web:build": "expo export --platform web",
+    "web:deploy": "bun run web:build && wrangler deploy",
     "lint": "expo lint"
   },
   "private": true,

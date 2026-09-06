@@ -1,6 +1,6 @@
 import { useTheme } from '@/hooks/use-theme';
 import { Pressable, Text, View } from '@/tw';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView } from '@/components/ui/SymbolView';
 import React, { Children, isValidElement } from 'react';
 import { Platform, type ViewStyle } from 'react-native';
 
@@ -17,6 +17,10 @@ const ANDROID_ROW_GAP = 3;
 
 const GROUP_RADIUS = 20;
 
+// Web follows the Material layout too: it has no native iOS list to match, and the gapped
+// cards hold up better across arbitrary viewport widths than the single clipped block.
+const MATERIAL_LIST = Platform.OS !== 'ios';
+
 /**
  * Corners and spacing for one row of a grouped list, given where it sits in its group.
  * Android rounds and gaps every row into its own card; iOS rounds only the group's ends
@@ -26,7 +30,7 @@ const GROUP_RADIUS = 20;
  * so the shape has to be derivable from position alone.
  */
 export function groupedRowStyle(isFirst: boolean, isLast: boolean): ViewStyle {
-  if (Platform.OS === 'android') {
+  if (MATERIAL_LIST) {
     return {
       overflow: 'hidden',
       marginTop: isFirst ? 0 : ANDROID_ROW_GAP,
@@ -47,7 +51,7 @@ export function groupedRowStyle(isFirst: boolean, isLast: boolean): ViewStyle {
 }
 
 /** Whether a divider belongs above a row — Android's gap already separates its cards. */
-export const showsRowDivider = Platform.OS !== 'android';
+export const showsRowDivider = !MATERIAL_LIST;
 
 /**
  * Collects a group's rows, descending into fragments.
@@ -71,7 +75,7 @@ export function SegmentedList({ children, className }: SegmentedListProps) {
 
   // Android groups its rows as gapped cards, so there is nothing to clip at the group
   // level and no divider to bridge — each row rounds and clips itself.
-  if (Platform.OS === 'android') {
+  if (MATERIAL_LIST) {
     return (
       <View className={className}>
         {items.map((child, i) => (
@@ -147,7 +151,7 @@ export function SegmentedRow({
 
   // A row holding a native Switch is 32dp of switch plus the padding; every other Android
   // row matches that so the list keeps one rhythm.
-  const metrics = Platform.OS === 'android' ? 'px-4 py-3 min-h-[56px]' : 'px-4 py-3 min-h-[44px]';
+  const metrics = MATERIAL_LIST ? 'px-4 py-3 min-h-[56px]' : 'px-4 py-3 min-h-[44px]';
 
   const inner = (
     <View
@@ -191,7 +195,7 @@ export function SegmentedRow({
         // sits above the Pressable's, which is where a background ripple would land. Its
         // color follows the text so it stays visible on a dark surface.
         android_ripple={{ color: `${theme.text}1f`, foreground: true }}
-        style={({ pressed }) => [{ opacity: pressed && Platform.OS === 'ios' ? 0.6 : 1 }]}
+        style={({ pressed }) => [{ opacity: pressed && Platform.OS !== 'android' ? 0.6 : 1 }]}
       >
         {inner}
       </Pressable>
@@ -204,7 +208,7 @@ export function Chevron({ color }: { color?: string }) {
   return (
     <SymbolView
       name={{ ios: "chevron.right", android: "chevron_forward" }}
-      size={Platform.select({ ios: 14, android: 18 })}
+      size={Platform.select({ ios: 14, default: 18 })}
       tintColor={color ?? '#999'}
       style={{ opacity: 0.5 }}
     />
