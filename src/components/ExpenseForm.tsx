@@ -1,11 +1,13 @@
 import { useToast } from '@/components/Toast';
-import { Alert } from '@/lib/alert';
 import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
+import DateTimePicker from '@/components/ui/DateTimePicker';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { CURRENCY_SYMBOL } from '@/constants/app';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
+import { Alert } from '@/lib/alert';
 import { parseDjangoError } from '@/lib/api';
 import { formatDateForApi, formatDateTime, formatExpenseDate } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
@@ -22,11 +24,9 @@ import {
 } from '@/tw';
 import type { Board, Expense, ExpenseCategory, SplitTypeEnum, User } from '@/types';
 import { userName } from '@/types';
-import DateTimePicker from '@/components/ui/DateTimePicker';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Stack, useNavigation, useRouter } from 'expo-router';
-import { SymbolView } from '@/components/ui/SymbolView';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, InputAccessoryView, Keyboard, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -294,6 +294,10 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     );
     return new Map(active.map((p, i) => [p.user.id, shares[i]]));
   }, [splitType, splitError, displayParticipants, amount, selectedPayer?.id]);
+
+  useEffect(() => {
+    Keyboard.dismiss();
+  }, [showDatePicker, showCategoryPicker, showPayerPicker]);
 
   const isValid =
     description.trim().length > 0 &&
