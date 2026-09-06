@@ -1,4 +1,4 @@
-import { useToast } from '@/components/Toast';
+import { useToast } from '@/components/ToastProvider';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTabletContentStyle } from '@/hooks/use-tablet';

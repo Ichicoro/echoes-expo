@@ -16,10 +16,13 @@ import {
 } from '@expo/ui/swift-ui';
 import { buttonStyle, font, frame, glassEffect, padding } from '@expo/ui/swift-ui/modifiers';
 import { Stack } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SFSymbol } from 'sf-symbols-typescript';
+
+import { useToastClearance } from '@/components/ToastProvider';
 
 import type { ExpenseRowAction, ExpensesChromeActions } from './ExpensesChrome.types';
 
@@ -293,9 +296,17 @@ export function ExpensesBottomBar({ onOpenBoards, onAdd }: { onOpenBoards: () =>
   const { t } = useTranslation('expense');
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  // The bar's height is intrinsic on iOS (only Android pins it), so it gets measured rather than
+  // assumed, and handed to the toast stack so toasts on this screen clear it. Screens without
+  // this bar register nothing and keep their toasts at the plain safe-area edge.
+  const [barHeight, setBarHeight] = useState(0);
+  useToastClearance(barHeight);
 
   return (
-    <View style={{ position: 'absolute', bottom: insets.bottom, left: 0, right: 0, height: Platform.OS === "android" ? 52 : undefined, alignItems: 'center' }}>
+    <View
+      onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)}
+      style={{ position: 'absolute', bottom: insets.bottom, left: 0, right: 0, height: Platform.OS === "android" ? 52 : undefined, alignItems: 'center' }}
+    >
       <Host matchContents style={Platform.OS === "android" ? { alignSelf: 'center' } : undefined} seedColor={Platform.OS === "android" ? theme.accentDark : undefined}>
         <GlassBar>
         <Row spacing={10}>

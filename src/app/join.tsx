@@ -1,4 +1,4 @@
-import { useToast } from '@/components/Toast';
+import { useToast } from '@/components/ToastProvider';
 import { Button } from '@/components/ui/Button';
 import { HeaderButton } from '@/components/ui/HeaderButton';
 import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';

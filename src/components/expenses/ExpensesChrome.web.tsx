@@ -3,9 +3,12 @@ import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { darken, darkenForWhiteText, lighten } from '@/lib/color';
 import { Pressable, Text, View } from '@/tw';
 import { Stack } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useToastClearance } from '@/components/ToastProvider';
 
 import type { ExpenseRowAction, ExpensesChromeActions } from './ExpensesChrome.types';
 
@@ -139,10 +142,14 @@ function BarButton({
 export function ExpensesBottomBar({ onOpenBoards, onAdd }: { onOpenBoards: () => void; onAdd: () => void }) {
   const { t } = useTranslation('expense');
   const insets = useSafeAreaInsets();
+  // Mirrors the native bar: measure, and let the toast stack clear it on this screen only.
+  const [barHeight, setBarHeight] = useState(0);
+  useToastClearance(barHeight ? barHeight + 16 : 0);
 
   return (
     <View
       pointerEvents="box-none"
+      onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)}
       style={{ position: 'absolute', bottom: insets.bottom + 16, left: 0, right: 0, alignItems: 'center' }}
     >
       <View className="flex-row gap-2.5">

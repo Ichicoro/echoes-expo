@@ -1,7 +1,7 @@
 import { CreateCategorySheet } from '@/components/CreateCategorySheet';
 import { Alert } from '@/lib/alert';
 import { EditFieldSheet } from '@/components/EditFieldSheet';
-import { useToast } from '@/components/Toast';
+import { useToast } from '@/components/ToastProvider';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { NativeSwitch } from '@/components/ui/NativeSwitch';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';

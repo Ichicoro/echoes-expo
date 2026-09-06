@@ -1,6 +1,6 @@
 import { EditFieldSheet } from '@/components/EditFieldSheet';
 import { Alert } from '@/lib/alert';
-import { useToast } from '@/components/Toast';
+import { useToast } from '@/components/ToastProvider';
 import { Chevron, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useGenderContext } from '@/hooks/use-gender-context';

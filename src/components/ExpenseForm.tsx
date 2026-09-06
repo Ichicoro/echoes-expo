@@ -1,4 +1,4 @@
-import { useToast } from '@/components/Toast';
+import { useToast } from '@/components/ToastProvider';
 import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import DateTimePicker from '@/components/ui/DateTimePicker';
@@ -647,11 +647,11 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
           onClose={() => setShowCategoryPicker(false)}
           enablePanDownToClose
           backgroundStyle={{ backgroundColor: theme.background }}
-          handleComponent={null}
+          handleComponent={Platform.OS === 'ios' ? null : undefined}
         >
           <BottomSheetView>
             <ScrollView
-              className={Platform.select({ ios: 'px-4 pt-5', android: 'px-4 pb-10' })}
+              className={Platform.select({ ios: 'px-4 pt-5', android: 'px-4' })}
               showsVerticalScrollIndicator={false}
             >
               <SectionTitle first>{t('category')}</SectionTitle>
@@ -678,7 +678,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                   </SegmentedRow>
                 ))}
               </SegmentedList>
-              <SegmentedList className='mt-3'>
+              <SegmentedList className='mt-3 mb-10'>
                 <SegmentedRow
                   onPress={() => {
                     setShowCategoryPicker(false);

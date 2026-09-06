@@ -1,4 +1,4 @@
-import { useToast } from '@/components/Toast';
+import { useToast } from '@/components/ToastProvider';
 import { Alert } from '@/lib/alert';
 import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';

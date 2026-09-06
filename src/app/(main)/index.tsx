@@ -1,6 +1,6 @@
 import { BoardPickerHeader } from '@/components/BoardPickerHeader';
 import { ExpenseRowMenu, ExpensesBottomBar, ExpensesHeaderActions, type ExpenseRowAction } from '@/components/expenses/ExpensesChrome';
-import { useToast } from '@/components/Toast';
+import { useToast } from '@/components/ToastProvider';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { MoneyText } from '@/components/ui/MoneyText';
 import { PullRefreshIndicator } from '@/components/ui/PullRefreshIndicator';

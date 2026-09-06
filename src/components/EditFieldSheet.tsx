@@ -1,4 +1,4 @@
-import { useToast } from '@/components/Toast';
+import { useToast } from '@/components/ToastProvider';
 import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useTheme } from '@/hooks/use-theme';

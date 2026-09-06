@@ -26,7 +26,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 
-import { useToast } from '@/components/Toast';
+import { useToast } from '@/components/ToastProvider';
 import { Receipt } from '@/components/ui/Receipt';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { api } from '@/lib/api';

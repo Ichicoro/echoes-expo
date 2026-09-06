@@ -1,7 +1,7 @@
 import '@/global.css';
 
 import { ThemeVariablesProvider } from '@/components/theme-variables-provider';
-import { ToastProvider } from '@/components/Toast';
+import { ToastProvider } from '@/components/ToastProvider';
 import { SENTRY_DSN } from '@/constants/app';
 import { KeyboardHeightProvider } from '@/hooks/use-keyboard-height';
 import { SheetHostProvider } from '@/hooks/use-sheet-host';
