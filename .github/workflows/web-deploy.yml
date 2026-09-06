@@ -30,6 +30,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
+      # .env.production is gitignored (it carries a Sentry auth token), so it
+      # never reaches CI. Without this the export falls back to the dev-machine
+      # URL in src/constants/app.ts and the hosted app can't reach the API.
+      # EXPO_PUBLIC_* is compiled into the client bundle, so it isn't a secret.
+      EXPO_PUBLIC_API_URL: https://echoes.zelda.sh
       # Lets the Sentry Metro plugin upload source maps for the web bundle;
       # the export still succeeds without it.
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
