@@ -17,7 +17,7 @@
     "ios": {
       "icon": "./assets/app-icon.icon",
       "bundleIdentifier": "sh.zelda.echoes",
-      "buildNumber": "40",
+      "buildNumber": "41",
       "appleTeamId": "ZK989FQ3CP",
       "associatedDomains": [
         "applinks:echoes.zelda.sh"
@@ -35,7 +35,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "sh.zelda.echoes",
-      "versionCode": 40,
+      "versionCode": 41,
       "intentFilters": [
         {
           "action": "VIEW",

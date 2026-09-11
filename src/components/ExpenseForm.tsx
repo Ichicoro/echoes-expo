@@ -441,7 +441,10 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 <View className="flex items-center mt-0.5">
                   <TextInput
                     className="text-foreground min-w-50 max-w-[80%] text-right"
-                    style={{ includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
+                    // Vertical padding rather than hitSlop alone: it grows the input's real
+            // bounds, which Android needs — it won't dispatch a touch that lands
+            // outside the parent row's box, so slop past the row's edge is dead.
+            style={{ includeFontPadding: false, paddingVertical: 10, textAlignVertical: 'center' }}
                     placeholder={t('descriptionPlaceholder')}
                     placeholderTextColor="#999"
                     value={description}
@@ -449,7 +452,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                     minimumFontSize={Platform.OS === 'ios' ? 17 : undefined}
                     returnKeyType="next"
                     autoCorrect={false}
-                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    hitSlop={{ top: 4, bottom: 4, left: 12, right: 12 }}
                   />
                 </View>
               }
@@ -476,7 +479,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                     onChangeText={(t) => setAmountText(sanitizeNumericInput(t))}
                     keyboardType="decimal-pad"
                     inputAccessoryViewID={Platform.OS === 'ios' ? 'hide-keyboard-amount' : undefined}
-                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    hitSlop={{ top: 4, bottom: 4, left: 12, right: 12 }}
                   />
                   <HideKeyboardAccessory nativeID="hide-keyboard-amount" />
                 </View>
@@ -833,11 +836,13 @@ function ParticipantRow({
   }
 
   const theme = useTheme();
+  const isEditable = splitType !== 'equal' && participant.isActive;
 
   return (
     <SegmentedRow
+      onPress={onToggle}
       leading={
-        <Pressable onPress={onToggle} className="flex-1">
+        <View className="flex-1">
           <View className="flex-row items-center gap-3">
             <View
               className={`transition-colors w-5 h-5 rounded-full border-2 items-center justify-center ${
@@ -850,7 +855,7 @@ function ParticipantRow({
               }
             >
               {participant.isActive && (
-                <SymbolView name={{ ios: "checkmark", android: "check" }} size={12} tintColor={"white"} />
+                <SymbolView name={{ ios: "checkmark", android: "check" }} size={Platform.OS === "ios" ? 12 : 20} tintColor={"white"} style={Platform.OS !== "ios" ? { transform: [{ translateX: 2 }, { translateY: 2 }] } : undefined} />
               )}
             </View>
             <Text
@@ -863,7 +868,7 @@ function ParticipantRow({
               {displayName}
             </Text>
           </View>
-        </Pressable>
+        </View>
       }
       trailing={
         <View className="flex-row items-center gap-1 font-basteleur-bold">
@@ -878,18 +883,25 @@ function ParticipantRow({
           {<Text className="text-sm text-gray-500 dark:text-gray-500 font-basteleur-bold">{splitType !== "percentage" ? CURRENCY_SYMBOL : "%"}</Text>}
           <TextInput
             className={clsx("text-foreground-secondary font-basteleur-bold text-right min-w-15", {
-              "text-foreground!": splitType !== 'equal' && participant.isActive
+              "text-foreground!": isEditable
             })}
-            style={{ includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
+            // Vertical padding rather than hitSlop alone: it grows the input's real
+            // bounds, which Android needs — it won't dispatch a touch that lands
+            // outside the parent row's box, so slop past the row's edge is dead.
+            style={{ includeFontPadding: false, paddingVertical: 10, textAlignVertical: 'center' }}
             value={localText}
             onChangeText={handleChangeText}
             numberOfLines={1}
-            minimumFontSize={17}
+            minimumFontSize={18}
             keyboardType="decimal-pad"
             inputAccessoryViewID={Platform.OS === 'ios' ? `hide-keyboard-${participant.user.id}` : undefined}
-            editable={splitType !== 'equal' && participant.isActive}
+            editable={isEditable}
             selectTextOnFocus
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            hitSlop={64}
+            // The whole row toggles the participant; an editable input claims the
+            // touch itself so tapping the amount focuses it instead of toggling.
+            // A read-only one lets the touch through to the row's press handler.
+            pointerEvents={isEditable ? 'auto' : 'none'}
           />
           <HideKeyboardAccessory nativeID={`hide-keyboard-${participant.user.id}`} />
         </View>
