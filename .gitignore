@@ -22,6 +22,7 @@ expo-env.d.ts
 *.p12
 *.key
 *.mobileprovision
+modules/**/build/**
 
 # Metro
 .metro-health-check*
@@ -56,3 +57,5 @@ google-services.json
 
 # Wrangler local state
 .wrangler/
+
+.gitignore
