@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.m3refresh'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.m3refresh"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // LoadingIndicator — the Material 3 Expressive spinner — landed in 1.13.0.
+  implementation 'com.google.android.material:material:1.13.0'
+}

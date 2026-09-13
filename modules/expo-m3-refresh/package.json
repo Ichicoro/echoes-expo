@@ -1,0 +1,7 @@
+{
+  "name": "expo-m3-refresh",
+  "version": "1.0.0",
+  "description": "Pull-to-refresh with Material 3 Expressive's loading indicator, floated over a still list.",
+  "main": "index.tsx",
+  "private": true
+}

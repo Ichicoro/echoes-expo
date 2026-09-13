@@ -14,6 +14,9 @@
       ],
       "expo-system-accent": [
         "./modules/expo-system-accent"
+      ],
+      "expo-m3-refresh": [
+        "./modules/expo-m3-refresh"
       ]
     }
   },

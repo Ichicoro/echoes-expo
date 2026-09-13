@@ -408,7 +408,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         ...headerStyle,
         title: expense ? t('editTitle') : t('newTitle'),
         headerBackButtonDisplayMode: "minimal",
-        headerLeft: expense ? () => <HeaderCloseButton onPress={onCancel} /> : undefined,
+        headerLeft: expense && Platform.OS === "ios" ? () => <HeaderCloseButton onPress={onCancel} /> : undefined,
         headerRight: () =>
           isLoading ? (
             <ActivityIndicator size="small" />
