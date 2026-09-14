@@ -83,6 +83,12 @@
       "expo-ios-scene-lifecycle-plugin",
       "expo-sharing",
       [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false
+        }
+      ],
+      [
         "@sentry/react-native/expo",
         {
           "organization": "zeldas-lair",

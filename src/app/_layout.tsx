@@ -1,5 +1,6 @@
 import '@/global.css';
 
+import { NavigationBarFade } from '@/components/NavigationBarFade';
 import { ThemeVariablesProvider } from '@/components/theme-variables-provider';
 import { ToastProvider } from '@/components/ToastProvider';
 import { SENTRY_DSN } from '@/constants/app';
@@ -283,6 +284,7 @@ function RootLayout() {
               />
             </Stack>
             <StatusBar style="auto" />
+            <NavigationBarFade />
           </ToastProvider>
         </ThemeProvider>
       </SafeAreaProvider>

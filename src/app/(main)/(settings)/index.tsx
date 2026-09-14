@@ -30,6 +30,7 @@ import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser'
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SvgFromUri } from 'react-native-svg';
 
 type ThemeMode = 'system' | 'light' | 'dark';
@@ -71,6 +72,8 @@ export default function SettingsScreen() {
   const systemAccent = useSystemAccentPalette();
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
     useTabletContentStyle();
+
+  const insets = useSafeAreaInsets();
 
   // The two settings are one choice in the UI: picking a fixed color has to release the
   // system palette, or the swatch would appear selected while the accent ignored it.
@@ -161,7 +164,7 @@ export default function SettingsScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 16,
-          paddingBottom: 16,
+          paddingBottom: 16 + insets.bottom,
           ...tabletContentStyle,
         }}
         showsVerticalScrollIndicator={false}
