@@ -62,6 +62,7 @@ function sortExpenses(data: Expense[]): Expense[] {
 // earlier one must not be allowed to clobber state for the board that's
 // current by the time it resolves.
 let expensesRequestId = 0;
+let switchRequestId = 0;
 
 // What a realtime nudge says changed. Only ever a hint for picking the
 // cheapest refetch - the socket never carries the data itself.
@@ -102,7 +103,9 @@ export const useBoardStore = create<BoardState & BoardActions>()(
             boards = data;
             set((s) => { s.boards = data; });
           }
-          let currentBoard = state.currentBoard;
+          // Re-read after the await: a switchBoard (e.g. from a notification
+          // tap) may have picked a board meanwhile, and must not be overwritten.
+          let currentBoard = get().currentBoard;
           if (!currentBoard && boards.length > 0) {
             const lastBoardId = await AsyncStorage.getItem(LAST_BOARD_KEY);
             currentBoard = boards.find((b) => b.id === lastBoardId) ?? boards[0];
@@ -213,10 +216,14 @@ export const useBoardStore = create<BoardState & BoardActions>()(
     },
 
     switchBoard: async (boardId) => {
-      const requestId = ++expensesRequestId;
+      // Only a later switch may supersede this one. Other expense fetches
+      // (e.g. fetchData's initial load) bump expensesRequestId too, and must
+      // not cancel an explicit switch.
+      const switchId = ++switchRequestId;
       const { data: boards } = await api.boards.list();
       const board = boards.find((b) => b.id === boardId);
-      if (!board || requestId !== expensesRequestId) return;
+      if (!board || switchId !== switchRequestId) return;
+      const requestId = ++expensesRequestId;
       set((s) => {
         s.boards = boards;
         s.currentBoard = board;

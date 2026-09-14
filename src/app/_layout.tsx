@@ -65,7 +65,6 @@ function RootLayout() {
   const pushNotificationsPromptSeen = useSettingsStore((s) => s.pushNotificationsPromptSeen);
   const authToken = useAuthStore((s) => s.token);
   const systemScheme = useColorScheme();
-
   useEffect(() => {
     // The web font loader requires the font files, so it's only pulled in on
     // web — Metro drops the dead branch (and its assets) from native bundles.
@@ -96,13 +95,25 @@ function RootLayout() {
   useEffect(() => {
     if (!PUSH_SUPPORTED) return;
     function handleResponse(response: Notifications.NotificationResponse) {
-      const { token } = useAuthStore.getState();
       const data = response.notification.request.content.data as {
         boardId?: string;
         expenseId?: string;
       };
-      if (!token || !data?.expenseId) return;
+      if (!data?.expenseId) return;
       (async () => {
+        // A tap that cold-starts the app arrives before the stored session has
+        // been read, so wait for auth init rather than dropping the tap.
+        if (!useAuthStore.getState().initialized) {
+          await new Promise<void>((resolve) => {
+            const unsubscribe = useAuthStore.subscribe((s) => {
+              if (s.initialized) {
+                unsubscribe();
+                resolve();
+              }
+            });
+          });
+        }
+        if (!useAuthStore.getState().token) return;
         if (data.boardId) {
           try {
             await useBoardStore.getState().switchBoard(data.boardId);

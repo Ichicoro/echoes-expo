@@ -1,13 +1,13 @@
 import { BoardPicker } from '@/components/BoardPicker';
 import { NoBoardsScreen } from '@/components/NoBoardsScreen';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
 import { useBoardPickerStore } from '@/store/boardPicker';
 import { Text, View } from '@/tw';
 import { Redirect, Stack } from 'expo-router';
-import { SymbolView } from '@/components/ui/SymbolView';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform } from 'react-native';
@@ -55,7 +55,7 @@ export default function MainLayout() {
           ios: "wifi.slash",
           android: "network_wifi_3_bar"
         }} size={72} tintColor={theme.text} />
-        <Text className="text-4xl font-basteleur-bold">{t('edrror')}</Text>
+        <Text className="text-4xl font-basteleur-bold">{t('error')}</Text>
         <Text className="text-foreground text-center mt-3 mb-3">
           {t('boardsLoadFailed', { error: boardsError })}
         </Text>
@@ -106,7 +106,11 @@ export default function MainLayout() {
         }}
       >
         {/* Expenses is the app — everything else covers it. */}
-        <Stack.Screen name="index" options={{ title: "Echoes" }} />
+        {/* It's also the bottom of the app, so it never has a back button. On
+            Android release builds the startup redirect (index → (main)) briefly
+            leaves the root index screen underneath, and the native header shows
+            a back arrow for it that isn't cleared once the redirect finishes. */}
+        <Stack.Screen name="index" options={{ title: "Echoes", headerBackVisible: false }} />
         {/* Statistics and settings are flat inside this stack rather than nested
             ones: a nested Stack draws its own header underneath this one, and the
             only way to hide the duplicate is to drop this stack's header — which
