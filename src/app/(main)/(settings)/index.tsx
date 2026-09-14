@@ -415,11 +415,18 @@ export default function SettingsScreen() {
             {t('craftedBy', { author: 'Zelda' })}
           </Text>
           <View className="flex-row items-center justify-center gap-3 mt-3">
-            <ExternalLink href="https://zelda.sh" style={{ justifyContent: "flex-end", height: 20, transform: [{ translateY: 1.5}] }} asChild>
-              <Pressable>{({pressed}) => (
-                <SymbolView style={{ justifyContent: "flex-end", height: 22, opacity: pressed ? 0.75 : 1.0 }} name={{ ios: "safari", android: "public" }} size={20} tintColor={iconColor} />
-              )}</Pressable>
-            </ExternalLink>
+            {Platform.OS === 'ios' ?
+              <ExternalLink href="https://zelda.sh" style={{ justifyContent: "flex-end", height: 20, transform: [{ translateY: 1.5 }] }} asChild>
+                <Pressable>{({ pressed }) => (
+                  <SymbolView style={{ justifyContent: "flex-end", height: 22, opacity: pressed ? 0.75 : 1.0 }} name={{ ios: "safari", android: "public" }} size={20} tintColor={iconColor} />
+                )}</Pressable>
+                </ExternalLink>
+              : <ExternalLink href="https://zelda.sh" style={{ justifyContent: "flex-end" }} asChild>
+                <Pressable>{({ pressed }) => (
+                  <FontAwesome6 name="globe" size={17} color={iconColor} />
+                )}</Pressable>
+              </ExternalLink>
+            }
             <ExternalLink href="https://bsky.app/profile/zelda.sh">
               <FontAwesome6 name="bluesky" size={20} color={iconColor} />
             </ExternalLink>
