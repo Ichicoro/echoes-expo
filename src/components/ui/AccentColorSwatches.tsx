@@ -1,5 +1,6 @@
-import { Pressable, View } from '@/tw';
 import { SymbolView, type SymbolViewProps } from '@/components/ui/SymbolView';
+import { Pressable, View } from '@/tw';
+import { Platform } from 'react-native';
 
 /** Curated palette; the first entry (`null`) resets to the theme's default accent. */
 const PRESETS: (string | null)[] = [
@@ -80,8 +81,9 @@ function Swatch({ color, selected, onPress, accessibilityLabel, icon }: SwatchPr
         {(selected || icon) && (
           <SymbolView
             name={selected ? { ios: 'checkmark', android: 'check' } : icon!}
-            size={16}
+            size={24}
             tintColor="white"
+            style={Platform.OS === "android" ? { transform: [{ translateX: 2 }, { translateY: 2 }]} : undefined}
           />
         )}
       </View>
