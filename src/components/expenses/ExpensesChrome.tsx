@@ -70,6 +70,7 @@ function GlassBarButton({
   const theme = useTheme();
   const mode = useResolvedThemeMode();
   const backgroundTint = useSettingsStore((s) => s.backgroundTint);
+  const useSystemFont = useSettingsStore((s) => s.useSystemFont);
 
   // Material derives filled/tonal colors from a generated scheme; we only have the raw
   // accent, so the two container/content pairs are mixed from it the same way a scheme
@@ -104,17 +105,17 @@ function GlassBarButton({
       />
       <UIText
         textStyle={{
-          fontFamily: 'Figtree',
+          fontFamily: useSystemFont ? undefined : 'Figtree',
           // Material's label-large metrics on Android; iOS matches the glass bar's own.
           fontWeight: Platform.OS === 'android' ? '500' : '800',
           fontSize: Platform.OS === 'android' ? 14 : 18,
           // Matches the tracking the tw Text layer applies to Figtree elsewhere.
-          letterSpacing: 0.5,
+          letterSpacing: useSystemFont ? undefined : 0.5,
           color: contentColor,
         }}
         modifiers={
           Platform.OS === 'ios'
-            ? [font({ family: 'Figtree', textStyle: 'body', weight: 'heavy' })]
+            ? [font({ family: useSystemFont ? undefined : 'Figtree', textStyle: 'body', weight: 'heavy' })]
             : []
         }
       >

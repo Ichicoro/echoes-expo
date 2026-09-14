@@ -236,6 +236,7 @@
     },
     "notifications": "Notifiche",
     "pushNotifications": "Notifiche push",
+    "useSystemFont": "Usa il font di sistema",
     "useThisDevice": "Usa questo dispositivo per le notifiche",
     "useThisDeviceHint": "Registra di nuovo questo dispositivo e sposta il suo token push sul tuo account.",
     "push": {

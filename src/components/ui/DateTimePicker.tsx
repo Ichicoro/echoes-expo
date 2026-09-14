@@ -1,4 +1,5 @@
 import { useTheme } from '@/hooks/use-theme';
+import { useSettingsStore } from '@/store/settings';
 import NativeDateTimePicker, { type DateTimePickerProps } from '@expo/ui/community/datetime-picker';
 import { createElement } from 'react';
 import { Platform } from 'react-native';
@@ -43,6 +44,7 @@ function fromInputValue(value: string, previous: Date, mode: DateTimePickerProps
 
 function WebDateTimeInput({ value, mode = 'date', onValueChange, accentColor, style }: DateTimePickerProps) {
   const theme = useTheme();
+  const useSystemFont = useSettingsStore((s) => s.useSystemFont);
 
   // A raw DOM element: react-native-web is React DOM underneath, so plain
   // camelCase CSS goes straight through.
@@ -59,7 +61,7 @@ function WebDateTimeInput({ value, mode = 'date', onValueChange, accentColor, st
       }
     },
     style: {
-      fontFamily: 'Figtree',
+      fontFamily: useSystemFont ? undefined : 'Figtree',
       fontSize: 16,
       color: theme.text,
       backgroundColor: theme.backgroundElement,

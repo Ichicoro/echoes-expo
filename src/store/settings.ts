@@ -1,7 +1,7 @@
 import { deviceLanguage, isSupportedLanguage, setLanguage, type Language } from '@/i18n';
 import { isGrammaticalGenderSetting, type GrammaticalGenderSetting } from '@/i18n/gender';
-import { setPreferredGrammaticalGender } from 'expo-grammatical-gender';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setPreferredGrammaticalGender } from 'expo-grammatical-gender';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 
@@ -33,6 +33,7 @@ interface SettingsState {
   crashReportingPromptSeen: boolean;
   pushNotificationsPromptSeen: boolean;
   loaded: boolean;
+  useSystemFont: boolean;
 }
 
 interface SettingsActions {
@@ -46,6 +47,7 @@ interface SettingsActions {
   setDynamicAccent: (enabled: boolean) => Promise<void>;
   setBackgroundTint: (tint: BackgroundTint) => Promise<void>;
   setCrashReportingEnabled: (enabled: boolean) => Promise<void>;
+  setUseSystemFont: (enabled: boolean) => Promise<void>;
   answerCrashReportingPrompt: (enabled: boolean) => Promise<void>;
   resetCrashReportingPrompt: () => Promise<void>;
   markPushNotificationsPromptSeen: () => Promise<void>;
@@ -56,6 +58,7 @@ const LANGUAGE_KEY = 'settings_language';
 const GRAMMATICAL_GENDER_KEY = 'settings_grammatical_gender';
 const OLED_KEY = 'settings_oled_dark_mode';
 const ACCENT_COLOR_KEY = 'settings_accent_color';
+const USE_SYSTEM_FONT_KEY = 'settings_use_system_font';
 const DYNAMIC_ACCENT_KEY = 'settings_dynamic_accent';
 const BACKGROUND_TINT_KEY = 'settings_background_tint';
 const CRASH_REPORTING_ENABLED_KEY = 'settings_crash_reporting_enabled';
@@ -75,6 +78,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
     crashReportingPromptSeen: false,
     pushNotificationsPromptSeen: false,
     loaded: false,
+    useSystemFont: false,
 
     load: async () => {
       const [
@@ -88,6 +92,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         crashReportingEnabled,
         crashReportingPromptSeen,
         pushNotificationsPromptSeen,
+        useSystemFont,
       ] = await Promise.all([
         AsyncStorage.getItem(THEME_KEY),
         AsyncStorage.getItem(LANGUAGE_KEY),
@@ -99,6 +104,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         AsyncStorage.getItem(CRASH_REPORTING_ENABLED_KEY),
         AsyncStorage.getItem(CRASH_REPORTING_PROMPT_SEEN_KEY),
         AsyncStorage.getItem(PUSH_NOTIFICATIONS_PROMPT_SEEN_KEY),
+        AsyncStorage.getItem(USE_SYSTEM_FONT_KEY)
       ]);
       // i18n is initialized synchronously at startup from the device locale, so
       // this only has to correct it when the user has picked something else.
@@ -118,6 +124,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         s.crashReportingPromptSeen = crashReportingPromptSeen === 'true';
         s.pushNotificationsPromptSeen = pushNotificationsPromptSeen === 'true';
         s.loaded = true;
+        s.useSystemFont = useSystemFont === 'true';
       });
     },
 
@@ -171,6 +178,11 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
     setCrashReportingEnabled: async (enabled) => {
       set((s) => { s.crashReportingEnabled = enabled; });
       await AsyncStorage.setItem(CRASH_REPORTING_ENABLED_KEY, String(enabled));
+    },
+
+    setUseSystemFont: async (enabled) => {
+      set((s) => { s.useSystemFont = enabled; });
+      await AsyncStorage.setItem(USE_SYSTEM_FONT_KEY, String(enabled));
     },
 
     answerCrashReportingPrompt: async (enabled) => {

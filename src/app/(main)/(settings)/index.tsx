@@ -1,9 +1,10 @@
 import { ExternalLink } from '@/components/external-link';
-import { Alert } from '@/lib/alert';
 import { AccentColorSwatches, DYNAMIC_ACCENT, type AccentChoice } from '@/components/ui/AccentColorSwatches';
 import { ConnectionIndicator } from '@/components/ui/ConnectionIndicator';
+import { MenuView } from '@/components/ui/MenuView';
 import { NativeSwitch } from '@/components/ui/NativeSwitch';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
+import { SymbolView } from '@/components/ui/SymbolView';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { APP_NAME } from '@/constants/app';
 import { Colors } from '@/constants/theme';
@@ -13,6 +14,7 @@ import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES, type Language } from '@/i18n';
 import { GRAMMATICAL_GENDERS, type GrammaticalGenderSetting } from '@/i18n/gender';
+import { Alert } from '@/lib/alert';
 import { haptics } from '@/lib/haptics';
 import { registerForPushNotifications } from '@/lib/push-notifications';
 import { useAuthStore } from '@/store/auth';
@@ -20,12 +22,10 @@ import { BACKGROUND_TINTS, useSettingsStore, type BackgroundTint } from '@/store
 import { useUserStore } from '@/store/user';
 import { ScrollView, Text, View } from '@/tw';
 import { userName } from '@/types';
-import { MenuView } from '@/components/ui/MenuView';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { Asset } from 'expo-asset';
 import Constants from "expo-constants";
 import { router, Stack } from 'expo-router';
-import { SymbolView } from '@/components/ui/SymbolView';
 import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -58,6 +58,8 @@ export default function SettingsScreen() {
   const setAccentColor = useSettingsStore((s) => s.setAccentColor);
   const setDynamicAccent = useSettingsStore((s) => s.setDynamicAccent);
   const setBackgroundTint = useSettingsStore((s) => s.setBackgroundTint);
+  const useSystemFont = useSettingsStore((s) => s.useSystemFont);
+  const setUseSystemFont = useSettingsStore((s) => s.setUseSystemFont);
   const setCrashReportingEnabled = useSettingsStore((s) => s.setCrashReportingEnabled);
   const setPushNotificationsEnabled = useUserStore((s) => s.setPushNotificationsEnabled);
   const theme = useTheme();
@@ -294,6 +296,17 @@ export default function SettingsScreen() {
                   <SymbolView name={{ios: "chevron.down", android: "arrow_downward" }} size={14} tintColor={theme.textSecondary} />
                 </View>
               </MenuView>
+            }
+          />
+          <SegmentedRow
+            leading={<Text className="text-foreground">{t('useSystemFont')}</Text>}
+            trailing={
+              <NativeSwitch
+                value={useSystemFont}
+                onValueChange={async (value) => {
+                  await setUseSystemFont(value);
+                }}
+              />
             }
           />
         </SegmentedList>

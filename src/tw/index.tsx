@@ -15,6 +15,7 @@ import { useCssElement } from 'react-native-css';
 
 import { Fonts, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useSettingsStore } from '@/store/settings';
 
 export type ViewProps = React.ComponentProps<typeof RNView> & { className?: string };
 
@@ -28,10 +29,12 @@ View.displayName = 'CSS(View)';
 const FONT_FAMILY_CLASS_RE =
   /\bfont-(?!thin\b|extralight\b|light\b|normal\b|medium\b|semibold\b|bold\b|extrabold\b|black\b|italic\b|not-italic\b)\S+/;
 
-// Defaults text-bearing elements to Figtree unless the caller already picked a font family.
-const withDefaultFontFamily = (className?: string) => {
+// Defaults text-bearing elements to Figtree unless the caller already picked a font family, or
+// the user opted into the system font — then no family is set and the OS default renders.
+const withDefaultFontFamily = (className: string | undefined, useSystemFont: boolean) => {
   const hasFontFamilyClass = className ? FONT_FAMILY_CLASS_RE.test(className) : false;
-  return hasFontFamilyClass ? className : ['font-figtree', className].filter(Boolean).join(' ');
+  if (hasFontFamilyClass || useSystemFont) return className;
+  return ['font-figtree', className].filter(Boolean).join(' ');
 };
 
 export type TextType =
@@ -65,7 +68,8 @@ export const Text = (props: TextProps) => {
     ...rest
   } = props;
   const theme = useTheme();
-  const mergedClassName = withDefaultFontFamily(className);
+  const useSystemFont = useSettingsStore((s) => s.useSystemFont);
+  const mergedClassName = withDefaultFontFamily(className, useSystemFont);
 
   // react-native-css treats a changing `style` reference as new input on every render — the
   // original infinite-render-loop bug here was building a new style array with no memoization at
@@ -76,16 +80,16 @@ export const Text = (props: TextProps) => {
   // to us here anyway, so minimumFontSize wins.
   const mergedStyle = useMemo(() => {
     const base = [
-      textBase,
+      !useSystemFont && textBase,
       themeColor && { color: theme[themeColor] },
-      type && textTypeStyles[type],
+      type && (useSystemFont ? systemTextTypeStyles : textTypeStyles)[type],
       style,
     ];
     if (minimumFontSize == null) return base;
     const flatFontSize = (StyleSheet.flatten(base) as TextStyle | undefined)?.fontSize;
     const floored = typeof flatFontSize === 'number' ? Math.max(flatFontSize, minimumFontSize) : minimumFontSize;
     return [base, { fontSize: floored, fontWeight: 700 }];
-  }, [themeColor, type, style, theme, minimumFontSize]);
+  }, [themeColor, type, style, theme, minimumFontSize, useSystemFont]);
 
   return useCssElement(
     RNText,
@@ -103,7 +107,7 @@ Text.displayName = 'CSS(Text)';
 // Figtree reads lighter and tighter than Space Grotesk did at the same nominal weight, so every
 // text type carries a little tracking, and iOS — which renders Figtree from the variable font's
 // named instances (300-900) — steps each weight up. Android ships static Figtree cuts, which are
-// already sturdy enough at their nominal weight.
+// already sturdy enough at their nominal weight. None of this applies to the system font.
 const LETTER_SPACING = 0.5;
 
 type FontWeight = 400 | 500 | 600 | 700 | 800 | 900;
@@ -124,36 +128,41 @@ const IOS_WEIGHT_STEP: Record<FontWeight, FontWeight> = {
 /** Baseline tracking, applied under every Text and TextInput so untyped callers get it too. */
 const textBase = { letterSpacing: LETTER_SPACING };
 
-const textType = ({
-  fontSize,
-  lineHeight,
-  fontWeight = 400,
-}: {
-  fontSize: number;
-  lineHeight: number;
-  fontWeight?: FontWeight;
-}): TextStyle => ({
-  fontSize,
-  lineHeight,
-  fontWeight: Platform.OS === 'ios' ? IOS_WEIGHT_STEP[fontWeight] : fontWeight,
-});
+const createTextTypeStyles = (figtree: boolean) => {
+  const textType = ({
+    fontSize,
+    lineHeight,
+    fontWeight = 400,
+  }: {
+    fontSize: number;
+    lineHeight: number;
+    fontWeight?: FontWeight;
+  }): TextStyle => ({
+    fontSize,
+    lineHeight,
+    fontWeight: figtree && Platform.OS === 'ios' ? IOS_WEIGHT_STEP[fontWeight] : fontWeight,
+  });
 
-const textTypeStyles = StyleSheet.create({
-  small: textType({ fontSize: 14, lineHeight: 20, fontWeight: 500 }),
-  smallBold: textType({ fontSize: 14, lineHeight: 20, fontWeight: 700 }),
-  default: textType({ fontSize: 16, lineHeight: 24, fontWeight: 500 }),
-  title: textType({ fontSize: 48, lineHeight: 52, fontWeight: 600 }),
-  subtitle: textType({ fontSize: 32, lineHeight: 44, fontWeight: 600 }),
-  link: textType({ fontSize: 14, lineHeight: 30 }),
-  linkPrimary: { ...textType({ fontSize: 14, lineHeight: 30 }), color: '#3c87f7' },
-  code: {
-    fontFamily: Fonts.mono,
-    fontWeight: Platform.select({ android: 700 }) ?? 500,
-    fontSize: 12,
-    // Opts out of textBase: the mono face is already evenly spaced by design.
-    letterSpacing: 0,
-  },
-});
+  return StyleSheet.create({
+    small: textType({ fontSize: 14, lineHeight: 20, fontWeight: 500 }),
+    smallBold: textType({ fontSize: 14, lineHeight: 20, fontWeight: 700 }),
+    default: textType({ fontSize: 16, lineHeight: 24, fontWeight: 500 }),
+    title: textType({ fontSize: 48, lineHeight: 52, fontWeight: 600 }),
+    subtitle: textType({ fontSize: 32, lineHeight: 44, fontWeight: 600 }),
+    link: textType({ fontSize: 14, lineHeight: 30 }),
+    linkPrimary: { ...textType({ fontSize: 14, lineHeight: 30 }), color: '#3c87f7' },
+    code: {
+      fontFamily: Fonts.mono,
+      fontWeight: Platform.select({ android: 700 }) ?? 500,
+      fontSize: 12,
+      // Opts out of textBase: the mono face is already evenly spaced by design.
+      letterSpacing: 0,
+    },
+  });
+};
+
+const textTypeStyles = createTextTypeStyles(true);
+const systemTextTypeStyles = createTextTypeStyles(false);
 
 export const ScrollView = forwardRef<
   RNScrollView,
@@ -188,22 +197,24 @@ export const TextInput = forwardRef<
 >((props, ref) => {
   const { className, minimumFontSize = 19, style, cursorColor, selectionColor, ...rest } = props;
   const theme = useTheme();
+  const useSystemFont = useSettingsStore((s) => s.useSystemFont);
   // Same fix as Text's mergedStyle above: the useMemo (not the presence or
   // absence of an override) is what keeps the style reference stable across
   // renders, so it's safe to always fold minimumFontSize in as a floor. With
   // no explicit style.fontSize, the underlying size is invisible to us here,
   // so minimumFontSize wins rather than being treated as a no-op.
   const mergedStyle = useMemo(() => {
-    if (minimumFontSize == null || Platform.OS === "android") return [textBase, style];
+    const base = useSystemFont ? undefined : textBase;
+    if (minimumFontSize == null || Platform.OS === "android") return [base, style];
     const flatFontSize = (StyleSheet.flatten(style) as TextStyle | undefined)?.fontSize;
     const floored = typeof flatFontSize === 'number' ? Math.max(flatFontSize, minimumFontSize) : minimumFontSize;
-    return [textBase, style, { fontSize: floored }];
-  }, [style, minimumFontSize]);
+    return [base, style, { fontSize: floored }];
+  }, [style, minimumFontSize, useSystemFont]);
   return (useCssElement as (...args: unknown[]) => React.ReactElement)(
     RNTextInput,
     {
       ...rest, ref,
-      className: withDefaultFontFamily(className),
+      className: withDefaultFontFamily(className, useSystemFont),
       minimumFontSize,
       cursorColor: cursorColor ?? theme.accent,
       selectionColor: selectionColor ?? theme.accent,

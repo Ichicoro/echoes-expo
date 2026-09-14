@@ -10,6 +10,7 @@ import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
+import { useSettingsStore } from '@/store/settings';
 import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from '@/tw';
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
@@ -41,6 +42,7 @@ export default function JoinBoardScreen() {
   const headerStyle = useHeaderGlobalStyle();
   const { show: showToast } = useToast();
   const joinBoard = useBoardStore((s) => s.joinBoard);
+  const useSystemFont = useSettingsStore((s) => s.useSystemFont);
   const theme = useTheme();
   const { code: deepLinkCode } = useLocalSearchParams<{ code?: string }>();
   const token = useAuthStore((s) => s.token);
@@ -249,10 +251,10 @@ export default function JoinBoardScreen() {
                     color: '#FF6467',
                     fontSize: 16,
                     fontWeight: Platform.OS === 'ios' ? '600' : '500',
-                    letterSpacing: 0.5,
+                    letterSpacing: useSystemFont ? undefined : 0.5,
                     textAlign: 'center',
                     marginTop: 4,
-                    fontFamily: 'Figtree',
+                    fontFamily: useSystemFont ? undefined : 'Figtree',
                   },
                   messageStyle,
                 ]}
