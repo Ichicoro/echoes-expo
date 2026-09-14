@@ -501,20 +501,20 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
               }
             >
               <Text className="text-foreground">{t('date')}</Text>
+              {showDatePicker && Platform.OS === 'android' && (
+                <DateTimePicker
+                  value={selectedDate}
+                  mode="date"
+                  display="default"
+                  presentation="dialog"
+                  onValueChange={(_, date) => {
+                    setShowDatePicker(false);
+                    setSelectedDate(date);
+                  }}
+                  onDismiss={() => setShowDatePicker(false)}
+                />
+              )}
             </SegmentedRow>
-            {showDatePicker && Platform.OS === 'android' && (
-              <DateTimePicker
-                value={selectedDate}
-                mode="date"
-                display="default"
-                presentation="dialog"
-                onValueChange={(_, date) => {
-                  setShowDatePicker(false);
-                  setSelectedDate(date);
-                }}
-                onDismiss={() => setShowDatePicker(false)}
-              />
-            )}
 
             {/* Category */}
             <SegmentedRow
