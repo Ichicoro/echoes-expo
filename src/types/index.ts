@@ -11,6 +11,8 @@ export interface User {
   profile_picture?: string | null;
   push_notifications_enabled?: boolean;
   email_verified?: boolean;
+  // Only present on the current user's own record.
+  is_staff?: boolean;
 }
 
 export interface PushToken {

@@ -368,7 +368,7 @@ export default function SettingsScreen() {
           />
         </SegmentedList>
 
-        {__DEV__ && (
+        {(__DEV__ || currentUser?.is_staff) && (
           <View>
             <SectionTitle>{t('developer')}</SectionTitle>
             <SegmentedList>
