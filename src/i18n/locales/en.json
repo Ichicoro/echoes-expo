@@ -305,7 +305,12 @@
     "throwTestError": "Throw Test Error (crashes app)",
     "resetPrompt": "Reset Crash/Diagnostics Prompt",
     "promptReset": "Crash reporting prompt reset.",
-    "messageSent": "Sent a test message to Sentry."
+    "messageSent": "Sent a test message to Sentry.",
+    "sendTestNotification": "Send Test Notification to This Device",
+    "notificationSent": "Test notification sent.",
+    "notificationNotADevice": "Push notifications need a physical device.",
+    "notificationPermissionDenied": "Notification permission hasn't been granted.",
+    "notificationFailed": "Couldn't send the test notification."
   },
   "receipt": {
     "title": "Receipt",

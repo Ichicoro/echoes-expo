@@ -3,11 +3,13 @@ import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { haptics } from '@/lib/haptics';
+import { sendTestPushNotification } from '@/lib/push-notifications';
 import { useSettingsStore } from '@/store/settings';
 import { Text, View } from '@/tw';
 import * as Sentry from '@sentry/react-native';
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,6 +21,7 @@ export default function DeveloperOptionsScreen() {
   const resetCrashReportingPrompt = useSettingsStore((s) => s.resetCrashReportingPrompt);
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
     useTabletContentStyle();
+  const [sendingPush, setSendingPush] = useState(false);
 
   function handleResetCrashReportingPrompt() {
     resetCrashReportingPrompt();
@@ -30,6 +33,25 @@ export default function DeveloperOptionsScreen() {
     Sentry.captureMessage('Sentry test message (mobile, developer options)');
     haptics.success();
     showToast(t('messageSent'), 'success');
+  }
+
+  async function handleSendTestNotification() {
+    if (sendingPush) return;
+    setSendingPush(true);
+    const result = await sendTestPushNotification();
+    setSendingPush(false);
+    if (result === 'sent') {
+      haptics.success();
+      showToast(t('notificationSent'), 'success');
+    } else {
+      haptics.error();
+      const message = {
+        'not-a-device': t('notificationNotADevice'),
+        'permission-denied': t('notificationPermissionDenied'),
+        error: t('notificationFailed'),
+      }[result];
+      showToast(message, 'error');
+    }
   }
 
   function handleThrowError() {
@@ -70,6 +92,11 @@ export default function DeveloperOptionsScreen() {
           </SegmentedRow>
           <SegmentedRow onPress={handleResetCrashReportingPrompt}>
             <Text className="text-foreground">{t('resetPrompt')}</Text>
+          </SegmentedRow>
+        </SegmentedList>
+        <SegmentedList className="mt-6">
+          <SegmentedRow onPress={handleSendTestNotification} disabled={sendingPush}>
+            <Text className="text-foreground">{t('sendTestNotification')}</Text>
           </SegmentedRow>
         </SegmentedList>
       </ScrollView>
