@@ -1,7 +1,8 @@
 import { BoardPicker } from '@/components/BoardPicker';
 import { NoBoardsScreen } from '@/components/NoBoardsScreen';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
-import { SymbolView } from '@/components/ui/SymbolView';
+import { Icon } from '@/components/ui/Icon';
+import { Host } from '@expo/ui';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
@@ -51,11 +52,13 @@ export default function MainLayout() {
   if (boardsError && boards.length === 0) {
     return (
       <View className="flex-1 items-center justify-center bg-background px-6 gap-3">
-        <SymbolView name={{
-          ios: "wifi.slash",
-          android: "network_wifi_3_bar"
-        }} size={72} tintColor={theme.text} />
-        <Text className="text-4xl font-basteleur-bold">{t('error')}</Text>
+        <Host style={{ width: 72, height: 72 }}>
+          <Icon name={Icon.select({
+            ios: "wifi.slash",
+            android: require("@/assets/wifi_off_rounded_fill.xml"),
+          })} size={72} color={theme.text} />
+        </Host>
+        <Text className="text-4xl font-basteleur-bold text-foreground">{t('error')}</Text>
         <Text className="text-foreground text-center mt-3 mb-3">
           {t('boardsLoadFailed', { error: boardsError })}
         </Text>
@@ -64,7 +67,7 @@ export default function MainLayout() {
             setCheckedBoards(false);
             load({ force: true });
           }}>
-            <Text className="font-semibold">{t('retry')}</Text>
+            <Text className="font-semibold text-foreground">{t('retry')}</Text>
           </SegmentedRow>
           <SegmentedRow destructive centerContent onPress={() => logout()}>
             <Text className="text-red-600 font-semibold">{t('logout')}</Text>
