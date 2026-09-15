@@ -24,6 +24,12 @@ import type { SFSymbol } from 'sf-symbols-typescript';
 
 import { useToastClearance } from '@/components/ToastProvider';
 
+import {
+  bottomFadeGradient,
+  BUTTON_NAV_MIN_INSET,
+  FADE_OVERHANG,
+  useSuppressNavigationBarFade,
+} from '@/components/NavigationBarFade';
 import type { ExpenseRowAction, ExpensesChromeActions } from './ExpensesChrome.types';
 
 export type { ExpenseRowAction } from './ExpensesChrome.types';
@@ -108,7 +114,7 @@ function GlassBarButton({
           fontFamily: useSystemFont ? undefined : 'Figtree',
           // Material's label-large metrics on Android; iOS matches the glass bar's own.
           fontWeight: Platform.OS === 'android' ? '500' : '800',
-          fontSize: Platform.OS === 'android' ? 14 : 18,
+          fontSize: Platform.OS === 'android' ? 18 : 18,
           // Matches the tracking the tw Text layer applies to Figtree elsewhere.
           letterSpacing: useSystemFont ? undefined : 0.5,
           color: contentColor,
@@ -261,7 +267,7 @@ export function ExpensesHeaderActions({ onStats, onBoardSettings, onSettings }: 
                     shape: 'capsule',
                   }),
                 ]
-                : [paddingAll(6), clip({ type: 'roundedCorner', radius: 100 })]
+                : [paddingAll(0), clip({ type: 'roundedCorner', radius: 100 })]
             }
           >
             <HeaderIconButton
@@ -302,11 +308,31 @@ export function ExpensesBottomBar({ onOpenBoards, onAdd }: { onOpenBoards: () =>
   // this bar register nothing and keep their toasts at the plain safe-area edge.
   const [barHeight, setBarHeight] = useState(0);
   useToastClearance(barHeight);
+  // Android has no glass, so the bar's background is a fade reaching from the screen's bottom
+  // edge up past the buttons. It covers the nav bar strip too, so the global fade stands down.
+  useSuppressNavigationBarFade();
 
   return (
     <View
+      pointerEvents="box-none"
+      style={
+        Platform.OS === 'android'
+          ? {
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            paddingTop: FADE_OVERHANG,
+            paddingBottom: insets.bottom,
+            experimental_backgroundImage: bottomFadeGradient(theme.background),
+          }
+          : { position: 'absolute', bottom: insets.bottom, left: 0, right: 0 }
+      }
+    >
+    <View
+      // Measured without the fade's padding: toast clearance is the bar's height above the inset.
       onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)}
-      style={{ position: 'absolute', bottom: insets.bottom, left: 0, right: 0, height: Platform.OS === "android" ? 52 : undefined, alignItems: 'center' }}
+      style={{ height: Platform.OS === "android" ? (insets.bottom >= BUTTON_NAV_MIN_INSET ? insets.bottom + 10 : 64) : undefined, alignItems: 'center' }}
     >
       <Host matchContents style={Platform.OS === "android" ? { alignSelf: 'center' } : undefined} seedColor={Platform.OS === "android" ? theme.accentDark : undefined}>
         <GlassBar>
@@ -335,6 +361,7 @@ export function ExpensesBottomBar({ onOpenBoards, onAdd }: { onOpenBoards: () =>
           </Row>
         </GlassBar>
       </Host>
+    </View>
     </View>
   );
 }

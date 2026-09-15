@@ -1,3 +1,4 @@
+import { useShareReceipt } from '@/components/ReceiptShareProvider';
 import { useToast } from '@/components/ToastProvider';
 import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
@@ -25,7 +26,7 @@ import {
 import type { Board, Expense, ExpenseCategory, SplitTypeEnum, User } from '@/types';
 import { userName } from '@/types';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { Stack, useNavigation, useRouter } from 'expo-router';
+import { Stack, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, InputAccessoryView, Keyboard, Platform } from 'react-native';
@@ -132,10 +133,10 @@ function buildParticipants(board: Board, expense?: Expense): Participant[] {
 export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) {
   const { t } = useTranslation('expense');
   const navigation = useNavigation();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
   const { show: showToast } = useToast();
+  const shareReceipt = useShareReceipt();
   const theme = useTheme();
   const currentBoard = useBoardStore((s) => s.currentBoard);
   const createExpense = useBoardStore((s) => s.createExpense);
@@ -601,8 +602,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 {t('createdAt', { date: formatDateTime(expense.created_at) })}
               </Text>
               <SegmentedList className="mt-3">
-                {/* Actually opens the expense printer modal */}
-                <SegmentedRow onPress={() => router.push(`/receipt/${expense.id}`)} destructive centerContent>
+                <SegmentedRow onPress={() => shareReceipt(expense)} destructive centerContent>
                   <Text className="font-semibold text-foreground">{t('shareExpense')}</Text>
                 </SegmentedRow>
                 <SegmentedRow onPress={handleDelete} destructive centerContent>

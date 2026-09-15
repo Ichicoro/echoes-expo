@@ -1,6 +1,7 @@
 import '@/global.css';
 
 import { NavigationBarFade } from '@/components/NavigationBarFade';
+import { ReceiptShareProvider } from '@/components/ReceiptShareProvider';
 import { ThemeVariablesProvider } from '@/components/theme-variables-provider';
 import { ToastProvider } from '@/components/ToastProvider';
 import { SENTRY_DSN } from '@/constants/app';
@@ -163,6 +164,7 @@ function RootLayout() {
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <ThemeProvider value={effectiveScheme === 'dark' ? DarkTheme : DefaultTheme}>
           <ToastProvider>
+          <ReceiptShareProvider>
             <Stack screenOptions={{ title: "Echoes", headerShown: false, headerTitleAlign: 'center', headerTitleStyle: {
               fontFamily: "Basteleur-Bold",
             }, headerBackButtonMenuEnabled: false, }}>
@@ -285,6 +287,7 @@ function RootLayout() {
             </Stack>
             <StatusBar style="auto" />
             <NavigationBarFade />
+          </ReceiptShareProvider>
           </ToastProvider>
         </ThemeProvider>
       </SafeAreaProvider>

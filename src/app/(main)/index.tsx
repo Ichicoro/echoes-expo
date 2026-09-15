@@ -1,5 +1,6 @@
 import { BoardPickerHeader } from '@/components/BoardPickerHeader';
 import { ExpenseRowMenu, ExpensesBottomBar, ExpensesHeaderActions, type ExpenseRowAction } from '@/components/expenses/ExpensesChrome';
+import { useShareReceipt } from '@/components/ReceiptShareProvider';
 import { useToast } from '@/components/ToastProvider';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { MoneyText } from '@/components/ui/MoneyText';
@@ -91,6 +92,7 @@ function ExpenseRow({
 }) {
   const { t } = useTranslation('expense');
   const theme = useTheme();
+  const shareReceipt = useShareReceipt();
   const swipeableRef = useRef<SwipeableMethods>(null);
   // The underlying Pressable's touch responder isn't reconciled with the
   // swipe pan gesture, so a drag that reveals the actions and then snaps
@@ -107,7 +109,7 @@ function ExpenseRow({
       {
         label: t('receipt:actions.print'),
         systemImage: 'printer.fill',
-        onPress: () => router.push(`/receipt/${expense.id}` as never),
+        onPress: () => shareReceipt(expense),
       },
       {
         label: t('common:edit'),
@@ -121,7 +123,7 @@ function ExpenseRow({
         onPress: () => onDelete(expense),
       },
     ],
-    [expense, onDelete, openExpense, t]
+    [expense, onDelete, openExpense, shareReceipt, t]
   );
 
   return (
@@ -153,7 +155,7 @@ function ExpenseRow({
           translation={translation}
           onPrint={() => {
             swipeable.close();
-            router.push(`/receipt/${expense.id}` as never);
+            shareReceipt(expense);
           }}
           onDelete={() => {
             swipeable.close();
@@ -264,15 +266,6 @@ export default function ExpensesScreen() {
   const handleRefresh = useCallback(async () => {
     await Promise.all([refreshExpenses(), refreshBoard()]);
   }, [refreshExpenses, refreshBoard]);
-
-  // Mock for now — the menu item is wired, the sharing itself isn't built yet.
-  const shareExpense = useCallback(
-    (expense: Expense) => {
-      haptics.light();
-      showToast(t('share.soon', { description: expense.description ?? '???' }), 'info');
-    },
-    [showToast, t]
-  );
 
   function confirmDeleteExpense(expense: Expense) {
     Alert.alert(t('delete.title'), t('delete.message', { context: genderContext }), [
