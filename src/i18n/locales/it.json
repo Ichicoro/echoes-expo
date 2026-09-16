@@ -166,6 +166,7 @@
     "name": "Nome",
     "descriptionPlaceholder": "Descrizione",
     "amount": "Importo",
+    "invalidAmount": "Inserisci un importo maggiore di 0",
     "date": "Data",
     "category": "Categoria",
     "paidByLabel": "Pagato da",

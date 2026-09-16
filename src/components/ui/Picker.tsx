@@ -73,7 +73,9 @@ export function Picker<T extends string>({
               modifiers={[weight(1)]}
             >
               <SegmentedButton.Label>
-                <Text color={index === selectedIndex ? 'white' : textColor}>{opt.label}</Text>
+                <Text color={index === selectedIndex ? 'white' : textColor} style={{ fontSize: 16 }}>
+                  {opt.label}
+                </Text>
               </SegmentedButton.Label>
             </SegmentedButton>
           ))}

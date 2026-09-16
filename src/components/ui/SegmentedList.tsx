@@ -1,6 +1,6 @@
+import { SymbolView } from '@/components/ui/SymbolView';
 import { useTheme } from '@/hooks/use-theme';
 import { Pressable, Text, View } from '@/tw';
-import { SymbolView } from '@/components/ui/SymbolView';
 import React, { Children, isValidElement } from 'react';
 import { Platform, type ViewStyle } from 'react-native';
 
@@ -208,9 +208,13 @@ export function Chevron({ color }: { color?: string }) {
   return (
     <SymbolView
       name={{ ios: "chevron.right", android: "chevron_forward" }}
-      size={Platform.select({ ios: 14, default: 18 })}
+      size={Platform.select({ ios: 14, android: 24, default: 18 })}
       tintColor={color ?? '#999'}
-      style={{ opacity: 0.5 }}
+      // Android's Material glyph sits above the centre of its box, so it reads high next to row text.
+      style={{
+        opacity: 0.5,
+        transform: Platform.OS === 'android' ? [{ translateY: 3 }] : undefined,
+      }}
     />
   );
 }

@@ -162,6 +162,7 @@
     "name": "Name",
     "descriptionPlaceholder": "Description",
     "amount": "Amount",
+    "invalidAmount": "Enter an amount greater than 0",
     "date": "Date",
     "category": "Category",
     "paidByLabel": "Paid by",

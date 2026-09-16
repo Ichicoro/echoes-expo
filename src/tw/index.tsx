@@ -195,7 +195,17 @@ export const TextInput = forwardRef<
   RNTextInput,
   React.ComponentProps<typeof RNTextInput> & { className?: string; minimumFontSize?: number }
 >((props, ref) => {
-  const { className, minimumFontSize = 19, style, cursorColor, selectionColor, ...rest } = props;
+  const {
+    className,
+    minimumFontSize = 19,
+    style,
+    cursorColor,
+    selectionColor,
+    // Same rule as Text: only let the OS scale text up, never down, so inputs
+    // stay the same size as the labels next to them.
+    allowFontScaling = PixelRatio.getFontScale() >= 1,
+    ...rest
+  } = props;
   const theme = useTheme();
   const useSystemFont = useSettingsStore((s) => s.useSystemFont);
   // Same fix as Text's mergedStyle above: the useMemo (not the presence or
@@ -214,6 +224,7 @@ export const TextInput = forwardRef<
     RNTextInput,
     {
       ...rest, ref,
+      allowFontScaling,
       className: withDefaultFontFamily(className, useSystemFont),
       minimumFontSize,
       cursorColor: cursorColor ?? theme.accent,

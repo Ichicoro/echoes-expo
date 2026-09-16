@@ -5,9 +5,9 @@ import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
 import { Pressable, ScrollView, Text, TextInput, View } from '@/tw';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { KeyboardTypeOptions } from 'react-native';
+import type { KeyboardTypeOptions, StyleProp, TextStyle } from 'react-native';
 import { ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 
 const VALIDATE_DEBOUNCE_MS = 400;
@@ -23,6 +23,17 @@ interface EditFieldSheetProps {
   autoCorrect?: boolean;
   keyboardType?: KeyboardTypeOptions;
   maxLength?: number;
+  /**
+   * Rendered before/after the input (single-line only), e.g. a currency
+   * symbol or unit. Strings get the default secondary text style.
+   */
+  prefix?: ReactNode;
+  /** Extra className/style for the input text, merged over the defaults. */
+  textClassName?: string;
+  textStyle?: StyleProp<TextStyle>;
+  suffix?: ReactNode;
+  /** Blocks saving while the trimmed value is empty. */
+  required?: boolean;
   onSave: (value: string) => Promise<void> | void;
   /**
    * Defaults to a generic "Saved!" from the common namespace. Pass null to
@@ -56,6 +67,11 @@ export function EditFieldSheet({
   autoCorrect,
   keyboardType,
   maxLength,
+  prefix,
+  suffix,
+  textClassName,
+  textStyle,
+  required,
   onSave,
   successMessage,
   onValidate,
@@ -80,8 +96,8 @@ export function EditFieldSheet({
     if (visible) setText(value);
   }
 
-  const hasChanges = text.trim() !== (value ?? '').trim();
   const trimmedText = text.trim();
+  const hasChanges = trimmedText !== (value ?? '').trim() && !(required && !trimmedText);
   const shouldValidate = !!onValidate && hasChanges && !!trimmedText;
 
   // isValidating/validationError are derived from lastChecked rather than
@@ -186,8 +202,8 @@ export function EditFieldSheet({
                 <TextInput
                   key={inputKey}
                   autoFocus={visible}
-                  className="text-foreground min-h-24"
-                  style={{ textAlignVertical: 'top' }}
+                  className={`text-foreground min-h-24 ${textClassName ?? ''}`}
+                  style={[{ textAlignVertical: 'top' }, textStyle]}
                   placeholder={placeholder}
                   placeholderTextColor="#999"
                   value={text}
@@ -202,20 +218,25 @@ export function EditFieldSheet({
             ) : (
               <SegmentedList>
                 <SegmentedRow>
-                  <TextInput
-                    key={inputKey}
-                    autoFocus={visible}
-                    className="text-foreground"
-                    placeholder={placeholder}
-                    placeholderTextColor="#999"
-                    value={text}
-                    onChangeText={setText}
-                    autoCapitalize={autoCapitalize}
-                    autoCorrect={autoCorrect ?? false}
-                    keyboardType={keyboardType}
-                    maxLength={maxLength}
-                    editable={!isSaving}
-                  />
+                  <View className="flex-row items-center gap-1">
+                    {renderAffix(prefix)}
+                    <TextInput
+                      key={inputKey}
+                      autoFocus={visible}
+                      className={`text-foreground flex-1 ${textClassName ?? ''}`}
+                      style={textStyle}
+                      placeholder={placeholder}
+                      placeholderTextColor="#999"
+                      value={text}
+                      onChangeText={setText}
+                      autoCapitalize={autoCapitalize}
+                      autoCorrect={autoCorrect ?? false}
+                      keyboardType={keyboardType}
+                      maxLength={maxLength}
+                      editable={!isSaving}
+                    />
+                    {renderAffix(suffix)}
+                  </View>
                 </SegmentedRow>
               </SegmentedList>
             )}
@@ -228,4 +249,12 @@ export function EditFieldSheet({
       </BottomSheetView>
     </BottomSheet>
   );
+}
+
+function renderAffix(affix: ReactNode) {
+  if (affix == null || affix === false) return null;
+  if (typeof affix === 'string' || typeof affix === 'number') {
+    return <Text className="text-foreground-secondary">{affix}</Text>;
+  }
+  return affix;
 }

@@ -1,3 +1,4 @@
+import { EditFieldSheet } from '@/components/EditFieldSheet';
 import { useShareReceipt } from '@/components/ReceiptShareProvider';
 import { useToast } from '@/components/ToastProvider';
 import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
@@ -169,6 +170,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     expense?.payer ?? currentUser ?? null,
   );
   const [showPayerPicker, setShowPayerPicker] = useState(false);
+  const [editingField, setEditingField] = useState<'name' | 'amount' | null>(null);
 
   // currentUser may still be loading when this form mounts (e.g. cold start
   // straight into add-expense); adjust state during render as soon as it
@@ -299,6 +301,11 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   useEffect(() => {
     Keyboard.dismiss();
   }, [showDatePicker, showCategoryPicker, showPayerPicker]);
+
+  const validateAmount = useCallback(
+    async (v: string) => (parseFloat(sanitizeNumericInput(v)) > 0 ? null : t('invalidAmount')),
+    [t],
+  );
 
   const isValid =
     description.trim().length > 0 &&
@@ -437,57 +444,88 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         >
           {/* Description + Amount */}
           <SegmentedList className="mb-3">
-            <SegmentedRow
-              trailing={
-                <View className="flex items-center mt-0.5">
-                  <TextInput
-                    className="text-foreground min-w-50 max-w-[80%] text-right"
-                    // Vertical padding rather than hitSlop alone: it grows the input's real
-            // bounds, which Android needs — it won't dispatch a touch that lands
-            // outside the parent row's box, so slop past the row's edge is dead.
-            style={{ includeFontPadding: false, paddingVertical: 10, textAlignVertical: 'center' }}
-                    placeholder={t('descriptionPlaceholder')}
-                    placeholderTextColor="#999"
-                    value={description}
-                    onChangeText={setDescription}
-                    minimumFontSize={Platform.OS === 'ios' ? 17 : undefined}
-                    returnKeyType="next"
-                    autoCorrect={false}
-                    hitSlop={{ top: 4, bottom: 4, left: 12, right: 12 }}
-                  />
-                </View>
-              }
-            >
-              <Text className="text-foreground min-w-fit">{t('name')}</Text>
-            </SegmentedRow>
+            {expense ? (
+              <>
+                <SegmentedRow
+                  onPress={() => setEditingField('name')}
+                  leading={<Text className="text-foreground">{t('name')}</Text>}
+                  trailing={
+                    <View className="flex-row items-center gap-2 shrink">
+                      <Text className="text-foreground-secondary max-w-50" numberOfLines={1}>
+                        {description}
+                      </Text>
+                      <Chevron />
+                    </View>
+                  }
+                />
+                <SegmentedRow
+                  onPress={() => setEditingField('amount')}
+                  leading={<Text className="text-foreground">{t('amount')}</Text>}
+                  trailing={
+                    <View className="flex-row items-center gap-2">
+                      <Text className="text-foreground-secondary font-basteleur-bold">
+                        {CURRENCY_SYMBOL}{amountText}
+                      </Text>
+                      <Chevron />
+                    </View>
+                  }
+                />
+              </>
+            ) : (
+              <>
+                <SegmentedRow
+                  trailing={
+                    <View className="flex items-center mt-0.5">
+                      <TextInput
+                        className="text-foreground min-w-50 max-w-[80%] text-right"
+                        // Vertical padding rather than hitSlop alone: it grows the input's real
+                // bounds, which Android needs — it won't dispatch a touch that lands
+                // outside the parent row's box, so slop past the row's edge is dead.
+                style={{ includeFontPadding: false, paddingVertical: 10, textAlignVertical: 'center' }}
+                        placeholder={t('descriptionPlaceholder')}
+                        placeholderTextColor="#999"
+                        value={description}
+                        onChangeText={setDescription}
+                        minimumFontSize={Platform.OS === 'ios' ? 17 : undefined}
+                        returnKeyType="next"
+                        autoCorrect={false}
+                        hitSlop={{ top: 4, bottom: 4, left: 12, right: 12 }}
+                      />
+                    </View>
+                  }
+                >
+                  <Text className="text-foreground min-w-fit">{t('name')}</Text>
+                </SegmentedRow>
 
-            <SegmentedRow
-              trailing={
-                <View className="flex-row items-center gap-1 font-basteleur-bold">
-                  <Text
-                    className={`text-sm font-basteleur-bold ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-gray-500 dark:text-gray-500'}`}
-                  >
-                    {CURRENCY_SYMBOL}
-                  </Text>
-                  <TextInput
-                    className={`text-right font-basteleur-bold ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-foreground'}`}
-                    style={{ minWidth: 50, includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
-                    placeholder="0.00"
-                    placeholderTextColor="#999"
-                    value={amountText}
-                    numberOfLines={1}
-                    minimumFontSize={17}
-                    onChangeText={(t) => setAmountText(sanitizeNumericInput(t))}
-                    keyboardType="decimal-pad"
-                    inputAccessoryViewID={Platform.OS === 'ios' ? 'hide-keyboard-amount' : undefined}
-                    hitSlop={{ top: 4, bottom: 4, left: 12, right: 12 }}
-                  />
-                  <HideKeyboardAccessory nativeID="hide-keyboard-amount" />
-                </View>
-              }
-            >
-              <Text className="text-foreground">{t('amount')}</Text>
-            </SegmentedRow>
+                <SegmentedRow
+                  trailing={
+                    <View className="flex-row items-center gap-1 font-basteleur-bold">
+                      <Text
+                        className={`font-basteleur-bold top-0.25 ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-gray-500 dark:text-gray-500'}`}
+                      >
+                        {CURRENCY_SYMBOL}
+                      </Text>
+                      <TextInput
+                        className={`text-right font-basteleur-bold top-1 ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-foreground'}`}
+                        style={{ minWidth: 50, includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
+                        placeholder="0.00"
+                        placeholderTextColor="#999"
+                        value={amountText}
+                        numberOfLines={1}
+                        minimumFontSize={17}
+                        onChangeText={(t) => setAmountText(sanitizeNumericInput(t))}
+                        keyboardType="decimal-pad"
+                        inputAccessoryViewID={Platform.OS === 'ios' ? 'hide-keyboard-amount' : undefined}
+                        hitSlop={{ top: 4, bottom: 4, left: 12, right: 12 }}
+                      />
+                      <HideKeyboardAccessory nativeID="hide-keyboard-amount" />
+                    </View>
+                  }
+                >
+                  <Text className="text-foreground">{t('amount')}</Text>
+                </SegmentedRow>
+              </>
+            )}
 
             {/* Date */}
             <SegmentedRow
@@ -612,6 +650,50 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
             </>
           )}
         </ScrollView>
+
+        {expense && (
+          <>
+            <EditFieldSheet
+              visible={editingField === 'name'}
+              onClose={() => setEditingField(null)}
+              title={t('name')}
+              value={description}
+              placeholder={t('descriptionPlaceholder')}
+              required
+              successMessage={null}
+              onSave={setDescription}
+            />
+            <EditFieldSheet
+              visible={editingField === 'amount'}
+              onClose={() => setEditingField(null)}
+              title={t('amount')}
+              value={amountText}
+              placeholder="0.00"
+              keyboardType="decimal-pad"
+              // Font size via style, not text-xl: that also sets a line height, which
+              // TextInput and Text lay out differently. `top` nudges both down without
+              // resizing the row: Basteleur's digits have no descenders, so its reserved
+              // descent leaves them sitting visibly above centre.
+              prefix={
+                <Text className="text-foreground-secondary font-basteleur-bold" style={{ fontSize: 16, includeFontPadding: false, top: 3 }}>
+                  {CURRENCY_SYMBOL}
+                </Text>
+              }
+              textClassName="font-basteleur-bold"
+              textStyle={{
+                fontSize: 16,
+                top: 3,
+                includeFontPadding: false,
+                paddingVertical: 0,
+                textAlignVertical: 'center',
+              }}
+              required
+              successMessage={null}
+              onValidate={validateAmount}
+              onSave={(v) => setAmountText(parseFloat(sanitizeNumericInput(v)).toFixed(2))}
+            />
+          </>
+        )}
 
         {/* Date picker sheet (iOS and web — Android uses its native dialog above) */}
         {Platform.OS !== 'android' && (
