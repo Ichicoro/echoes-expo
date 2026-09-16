@@ -25,7 +25,7 @@ import { Pressable, Text, View } from '@/tw';
 import { userName, type Expense } from '@/types';
 import { router, Stack } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/build/react-navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, SectionList, type ViewStyle } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';

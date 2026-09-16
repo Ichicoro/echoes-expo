@@ -1,4 +1,5 @@
 import { DoughnutChart } from '@/components/ui/DoughnutChart';
+import { Icon } from '@/components/ui/Icon';
 import { MoneyText } from '@/components/ui/MoneyText';
 import { SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
@@ -12,7 +13,6 @@ import { useStatsStore } from '@/store/stats';
 import { useUserStore } from '@/store/user';
 import { Text, View } from '@/tw';
 import { userName, type BoardStats } from '@/types';
-import { Icon } from '@/components/ui/Icon';
 import { Host } from '@expo/ui';
 import { Stack, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -175,6 +175,7 @@ export default function StatisticsScreen() {
         options={{
           headerTitle: t('title'),
           ...headerStyle,
+          headerTitleAlign: "center",
           // RNS only calls configureWithTransparentBackground when the header's
           // backgroundColor has alpha 0 — otherwise the bar is opaque (black in
           // dark mode). Relying on headerTransparent alone isn't enough here.
