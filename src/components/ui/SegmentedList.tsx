@@ -213,7 +213,7 @@ export function Chevron({ color }: { color?: string }) {
       // Android's Material glyph sits above the centre of its box, so it reads high next to row text.
       style={{
         opacity: 0.5,
-        transform: Platform.OS === 'android' ? [{ translateY: 3 }] : undefined,
+        transform: Platform.OS === 'android' ? [{translateX: 5}, { translateY: 3 }] : undefined,
       }}
     />
   );
