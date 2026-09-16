@@ -412,7 +412,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         headerLeft: expense && Platform.OS === "ios" ? () => <HeaderCloseButton onPress={onCancel} /> : undefined,
         headerRight: () =>
           isLoading ? (
-            <ActivityIndicator size="small" />
+            <ActivityIndicator size="small" color={theme.accent} />
           ) : (
             <HeaderButton onPress={handleSubmit} disabled={!isValid} tone="emphasized">
               {t('common:save')}

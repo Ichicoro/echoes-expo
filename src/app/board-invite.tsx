@@ -138,7 +138,7 @@ export default function BoardInviteScreen() {
         </SegmentedRow>
         <SegmentedRow onPress={handleReset} destructive centerContent>
           {isResetting ? (
-            <ActivityIndicator size="small" />
+            <ActivityIndicator size="small" color={theme.accent} />
           ) : (
             <Text className="text-red-500 font-medium">{t('invite.reset')}</Text>
           )}

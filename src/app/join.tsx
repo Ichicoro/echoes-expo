@@ -151,7 +151,7 @@ export default function JoinBoardScreen() {
       headerLeft: () => <HeaderCloseButton onPress={() => router.back()} />,
       headerRight: () =>
         isLoading ? (
-          <ActivityIndicator size="small" />
+          <ActivityIndicator size="small" color={theme.accent} />
         ) : (
           <HeaderButton onPress={handleSubmit} disabled={!isValid} tone="emphasized">
             {t('join.submit')}
@@ -159,12 +159,12 @@ export default function JoinBoardScreen() {
         ),
       ...headerStyle,
     });
-  }, [navigation, isValid, isLoading, code, headerStyle, handleSubmit, t]);
+  }, [navigation, isValid, isLoading, code, headerStyle, handleSubmit, t, theme.accent]);
 
   if (!authInitialized || !token) {
     return (
       <View className="flex-1 items-center justify-center bg-background">
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={theme.accent} />
       </View>
     );
   }

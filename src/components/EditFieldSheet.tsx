@@ -164,7 +164,7 @@ export function EditFieldSheet({
                 className="flex items-end"
               >
                 {isSaving || isValidating ? (
-                  <ActivityIndicator size="small" />
+                  <ActivityIndicator size="small" color={theme.accent} />
                 ) : (
                   <Text
                     className={`text-[17px] font-semibold ${

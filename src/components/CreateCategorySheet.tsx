@@ -160,7 +160,7 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
                   className="flex items-end"
                 >
                   {isSaving ? (
-                    <ActivityIndicator size="small" />
+                    <ActivityIndicator size="small" color={theme.accent} />
                   ) : (
                     <Text
                       className={`text-[17px] font-semibold ${

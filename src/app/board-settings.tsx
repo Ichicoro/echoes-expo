@@ -461,7 +461,7 @@ export default function BoardSettingsScreen() {
             {currentBoard.users.length > 1 && (
                 <SegmentedRow onPress={handleLeave} destructive centerContent disabled={isLeaving}>
                   {isLeaving ? (
-                    <ActivityIndicator size="small" />
+                    <ActivityIndicator size="small" color={theme.accent} />
                   ) : (
                     <Text className="text-red-500 font-medium">{t('settings.leaveBoard')}</Text>
                   )}
@@ -469,7 +469,7 @@ export default function BoardSettingsScreen() {
             )}
               <SegmentedRow onPress={handleDelete} destructive centerContent disabled={isDeleting}>
                 {isDeleting ? (
-                  <ActivityIndicator size="small" />
+                  <ActivityIndicator size="small" color={theme.accent} />
                 ) : (
                   <Text className="text-red-500 font-medium">{t('settings.deleteBoard')}</Text>
                 )}

@@ -4,6 +4,7 @@ import { HeaderButton } from '@/components/ui/HeaderButton';
 import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useTheme } from '@/hooks/use-theme';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
@@ -22,6 +23,7 @@ export default function CreateBoardScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
+  const theme = useTheme();
   const { show: showToast } = useToast();
   const createBoard = useBoardStore((s) => s.createBoard);
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
@@ -60,7 +62,7 @@ export default function CreateBoardScreen() {
       headerLeft: () => <HeaderCloseButton onPress={() => router.back()} />,
       headerRight: () =>
         isLoading ? (
-          <ActivityIndicator size="small" />
+          <ActivityIndicator size="small" color={theme.accent} />
         ) : (
           <HeaderButton onPress={handleSubmit} disabled={!isValid} tone="emphasized">
             {t('common:save')}

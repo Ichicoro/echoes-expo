@@ -42,7 +42,7 @@ export default function MainLayout() {
   if (!checkedBoards) {
     return (
       <View className="flex-1 items-center justify-center bg-background">
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={theme.accent} />
       </View>
     );
   }
