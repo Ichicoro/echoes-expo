@@ -35,6 +35,11 @@ jobs:
       # URL in src/constants/app.ts and the hosted app can't reach the API.
       # EXPO_PUBLIC_* is compiled into the client bundle, so it isn't a secret.
       EXPO_PUBLIC_API_URL: https://echoes.zelda.sh
+      # The DSN has no hardcoded fallback (see src/constants/app.ts), so without
+      # this the deployed web build initialises Sentry with no transport and
+      # reports nothing. Kept as a secret rather than inlined so the public repo
+      # doesn't hand out a DSN anyone can post events to.
+      EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.EXPO_PUBLIC_SENTRY_DSN }}
       # Lets the Sentry Metro plugin upload source maps for the web bundle;
       # the export still succeeds without it.
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
