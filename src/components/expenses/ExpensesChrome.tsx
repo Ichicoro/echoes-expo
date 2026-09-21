@@ -6,6 +6,7 @@ import {
   Button as ComposeButton,
   FilledTonalButton as ComposeFilledTonalButton,
   IconButton as ComposeIconButton,
+  Surface as ComposeSurface,
 } from '@expo/ui/jetpack-compose';
 import { clip, size as composeSize, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
 import {
@@ -206,6 +207,23 @@ function glassTint(
   return { tint: withAlpha(accent, levels[backgroundTint]) };
 }
 
+// Material's IconButton is a bare Box, not a Surface, so its ripple reads
+// `LocalContentColor` from *outside* the button — the `colors` prop only reaches the
+// icon, never the state layer. Nothing above provides that local here (the Host sets up
+// a theme, not a Surface), so it falls back to Material's default of solid black, which
+// is invisible on a dark header. A transparent Surface exists purely to publish the
+// content color the ripple should use; on iOS the glass capsule handles its own
+// highlight and this renders nothing.
+function HeaderRippleColor({ children }: { children: React.ReactNode }) {
+  const theme = useTheme();
+  if (Platform.OS !== 'android') return <>{children}</>;
+  return (
+    <ComposeSurface color="#00000000" contentColor={theme.text}>
+      {children}
+    </ComposeSurface>
+  );
+}
+
 function HeaderIconButton({ icon, onPress }: { icon: React.ComponentProps<typeof Icon>['name']; onPress: () => void }) {
   const theme = useTheme();
 
@@ -251,47 +269,49 @@ export function ExpensesHeaderActions({ onStats, onBoardSettings, onSettings }: 
     <Stack.Toolbar placement='right'>
       <Stack.Toolbar.View hidesSharedBackground>
         <Host matchContents seedColor={Platform.OS === 'android' ? theme.accent : undefined}>
-          <Row
-            spacing={HEADER_BUTTON_SPACING}
-            alignment="center"
-            modifiers={
-              Platform.OS === 'ios'
-                ? [
-                  padding({ horizontal: 6, vertical: 6 }),
-                  glassEffect({
-                    glass: {
-                      variant: 'regular',
-                      interactive: true,
-                      ...glassTint(theme.accent, backgroundTint, mode, HEADER_GLASS_TINT),
-                    },
-                    shape: 'capsule',
-                  }),
-                ]
-                : [paddingAll(0), clip({ type: 'roundedCorner', radius: 100 })]
-            }
-          >
-            <HeaderIconButton
-              icon={Icon.select({
-                android: require("@/assets/bar_chart_rounded_fill.xml"),
-                ios: 'chart.bar.fill'
-              })}
-              onPress={onStats}
-            />
-            <HeaderIconButton
-              icon={Icon.select({
-                android: require("@/assets/dashboard_2_gear_rounded_fill.xml"),
-                ios: 'rectangle.3.offgrid.fill'
-              })}
-              onPress={onBoardSettings}
-            />
-            <HeaderIconButton
-              icon={Icon.select({
-                android: require("@/assets/settings_rounded_fill.xml"),
-                ios: 'gearshape.fill'
-              })}
-              onPress={onSettings}
-            />
-          </Row>
+          <HeaderRippleColor>
+            <Row
+              spacing={HEADER_BUTTON_SPACING}
+              alignment="center"
+              modifiers={
+                Platform.OS === 'ios'
+                  ? [
+                    padding({ horizontal: 6, vertical: 6 }),
+                    glassEffect({
+                      glass: {
+                        variant: 'regular',
+                        interactive: true,
+                        ...glassTint(theme.accent, backgroundTint, mode, HEADER_GLASS_TINT),
+                      },
+                      shape: 'capsule',
+                    }),
+                  ]
+                  : [paddingAll(0), clip({ type: 'roundedCorner', radius: 100 })]
+              }
+            >
+              <HeaderIconButton
+                icon={Icon.select({
+                  android: require("@/assets/bar_chart_rounded_fill.xml"),
+                  ios: 'chart.bar.fill'
+                })}
+                onPress={onStats}
+              />
+              <HeaderIconButton
+                icon={Icon.select({
+                  android: require("@/assets/dashboard_2_gear_rounded_fill.xml"),
+                  ios: 'rectangle.3.offgrid.fill'
+                })}
+                onPress={onBoardSettings}
+              />
+              <HeaderIconButton
+                icon={Icon.select({
+                  android: require("@/assets/settings_rounded_fill.xml"),
+                  ios: 'gearshape.fill'
+                })}
+                onPress={onSettings}
+              />
+            </Row>
+          </HeaderRippleColor>
         </Host>
       </Stack.Toolbar.View>
     </Stack.Toolbar>
