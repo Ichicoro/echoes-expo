@@ -1,5 +1,6 @@
 import '@/global.css';
 
+import { AlertHost } from '@/components/AlertHost';
 import { NavigationBarFade } from '@/components/NavigationBarFade';
 import { ReceiptShareProvider } from '@/components/ReceiptShareProvider';
 import { ThemeVariablesProvider } from '@/components/theme-variables-provider';
@@ -287,6 +288,8 @@ function RootLayout() {
             </Stack>
             <StatusBar style="auto" />
             <NavigationBarFade />
+            {/* Renders `Alert.alert` in-app on Android; a no-op on iOS and web. */}
+            <AlertHost />
           </ReceiptShareProvider>
           </ToastProvider>
         </ThemeProvider>
