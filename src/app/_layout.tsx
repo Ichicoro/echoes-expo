@@ -24,6 +24,7 @@ import { useEffect } from 'react';
 import { Appearance, Platform, useColorScheme } from 'react-native';
 import { colorScheme } from 'react-native-css';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 SplashScreen.preventAutoHideAsync();
@@ -159,6 +160,7 @@ function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      <KeyboardProvider>
       {/* Above SheetHostProvider: the host renders sheets as its own siblings, so anything
           below it would leave sheet content outside the accent-tinted CSS variables and
           falling back to the neutral ones in global.css. */}
@@ -300,6 +302,7 @@ function RootLayout() {
       </KeyboardHeightProvider>
       </SheetHostProvider>
       </ThemeVariablesProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

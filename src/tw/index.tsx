@@ -12,6 +12,7 @@ import {
   type TextStyle,
 } from 'react-native';
 import { useCssElement } from 'react-native-css';
+import { KeyboardAwareScrollView as RNKeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { Fonts, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -181,6 +182,24 @@ export const ScrollView = forwardRef<
   );
 });
 ScrollView.displayName = 'CSS(ScrollView)';
+
+export const KeyboardAwareScrollView = forwardRef<
+  RNScrollView,
+  React.ComponentProps<typeof RNKeyboardAwareScrollView> & {
+    className?: string;
+    contentContainerClassName?: string;
+  }
+>((props, ref) => {
+  return (useCssElement as (...args: unknown[]) => React.ReactElement)(
+    RNKeyboardAwareScrollView,
+    { ...props, ref },
+    {
+      className: 'style',
+      contentContainerClassName: 'contentContainerStyle',
+    }
+  );
+});
+KeyboardAwareScrollView.displayName = 'CSS(KeyboardAwareScrollView)';
 
 export const Pressable = (
   props: React.ComponentProps<typeof RNPressable> & { className?: string }
