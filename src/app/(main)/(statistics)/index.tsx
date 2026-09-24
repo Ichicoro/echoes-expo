@@ -3,7 +3,7 @@ import { Icon } from '@/components/ui/Icon';
 import { MoneyText } from '@/components/ui/MoneyText';
 import { SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
-import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { formatPercent } from '@/lib/number';
@@ -131,6 +131,7 @@ export default function StatisticsScreen() {
   const theme = useTheme();
   const themeMode = useResolvedThemeMode();
   const headerStyle = useHeaderGlobalStyle();
+  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
   const router = useRouter();
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
     useTabletContentStyle();
@@ -175,6 +176,7 @@ export default function StatisticsScreen() {
         options={{
           headerTitle: t('title'),
           ...headerStyle,
+          ...scrollHeaderOptions,
           headerTitleAlign: "center",
           // RNS only calls configureWithTransparentBackground when the header's
           // backgroundColor has alpha 0 — otherwise the bar is opaque (black in
@@ -206,6 +208,7 @@ export default function StatisticsScreen() {
           </View>
         ) : (
           <ScrollView
+            ref={scrollRef}
             onLayout={onTabletLayout}
             contentInsetAdjustmentBehavior="automatic"
             contentContainerStyle={{ 

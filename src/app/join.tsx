@@ -4,7 +4,7 @@ import { HeaderButton } from '@/components/ui/HeaderButton';
 import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { SectionTitle } from '@/components/ui/SegmentedList';
 import { useGenderContext } from '@/hooks/use-gender-context';
-import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
@@ -40,6 +40,7 @@ export default function JoinBoardScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
+  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const joinBoard = useBoardStore((s) => s.joinBoard);
   const useSystemFont = useSettingsStore((s) => s.useSystemFont);
@@ -158,8 +159,9 @@ export default function JoinBoardScreen() {
           </HeaderButton>
         ),
       ...headerStyle,
+      ...scrollHeaderOptions,
     });
-  }, [navigation, isValid, isLoading, code, headerStyle, handleSubmit, t, theme.accent]);
+  }, [navigation, isValid, isLoading, code, headerStyle, scrollHeaderOptions, handleSubmit, t, theme.accent]);
 
   if (!authInitialized || !token) {
     return (
@@ -176,6 +178,7 @@ export default function JoinBoardScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
+          ref={scrollRef}
           className="flex-1 bg-background"
           contentContainerStyle={{
             padding: 16,

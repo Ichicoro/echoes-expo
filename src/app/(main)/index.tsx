@@ -10,7 +10,7 @@ import { groupedRowStyle, showsRowDivider } from '@/components/ui/SegmentedList'
 import { SymbolView } from '@/components/ui/SymbolView';
 import { APP_NAME } from '@/constants/app';
 import { useGenderContext } from '@/hooks/use-gender-context';
-import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { Alert } from '@/lib/alert';
@@ -238,6 +238,7 @@ export default function ExpensesScreen() {
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
     useTabletContentStyle();
   const headerStyle = useHeaderGlobalStyle();
+  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader<SectionList<Expense, { title: string }>>();
   const headerHeight = useHeaderHeight();
   const { show: showToast } = useToast();
 
@@ -293,6 +294,7 @@ export default function ExpensesScreen() {
         options={{
           headerTitle: () => <BoardPickerHeader title={APP_NAME} />,
           ...headerStyle,
+          ...scrollHeaderOptions,
         }}
       />
 
@@ -322,6 +324,7 @@ export default function ExpensesScreen() {
           )}
         >
         <SectionList
+          ref={scrollRef}
           onLayout={onTabletLayout}
           sections={sections}
           keyExtractor={(e) => e.id}

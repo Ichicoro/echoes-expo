@@ -6,9 +6,11 @@ import { ReceiptShareProvider } from '@/components/ReceiptShareProvider';
 import { ThemeVariablesProvider } from '@/components/theme-variables-provider';
 import { ToastProvider } from '@/components/ToastProvider';
 import { SENTRY_DSN } from '@/constants/app';
+import { headerBackgroundOptions } from '@/hooks/use-header-background';
 import { KeyboardHeightProvider } from '@/hooks/use-keyboard-height';
 import { SheetHostProvider } from '@/hooks/use-sheet-host';
 import { useIsTablet } from '@/hooks/use-tablet';
+import { useTheme } from '@/hooks/use-theme';
 import { initI18n } from '@/i18n';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
@@ -60,6 +62,7 @@ Sentry.init({
 });
 
 function RootLayout() {
+  const theme = useTheme();
   const init = useAuthStore((s) => s.init);
   const loadSettings = useSettingsStore((s) => s.load);
   const themeMode = useSettingsStore((s) => s.themeMode);
@@ -168,7 +171,7 @@ function RootLayout() {
           <ReceiptShareProvider>
             <Stack screenOptions={{ title: "Echoes", headerShown: false, headerTitleAlign: 'center', headerTitleStyle: {
               fontFamily: "Basteleur-Bold",
-            }, headerBackButtonMenuEnabled: false, }}>
+            }, headerBackButtonMenuEnabled: false, ...headerBackgroundOptions(theme) }}>
               <Stack.Screen name="index" options={{ animation: 'none' }} />
               <Stack.Screen name="login" options={{ animation: 'none' }} />
               <Stack.Screen name="(main)" options={{ animation: 'none' }} />

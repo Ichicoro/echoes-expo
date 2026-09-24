@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/Button';
 import { APP_NAME } from '@/constants/app';
-import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { registerForPushNotifications } from '@/lib/push-notifications';
 import { useSettingsStore } from '@/store/settings';
@@ -16,6 +16,7 @@ export default function PushNotificationsConsentScreen() {
   const { t } = useTranslation('consent');
   const navigation = useNavigation();
   const headerStyle = useHeaderGlobalStyle();
+  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
   const theme = useTheme();
   const markPushNotificationsPromptSeen = useSettingsStore((s) => s.markPushNotificationsPromptSeen);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -27,8 +28,9 @@ export default function PushNotificationsConsentScreen() {
       headerBackVisible: false,
       gestureEnabled: false,
       ...headerStyle,
+      ...scrollHeaderOptions,
     });
-  }, [navigation, headerStyle, t]);
+  }, [navigation, headerStyle, scrollHeaderOptions, t]);
 
   // Block the Android hardware back button — this screen isn't dismissable until answered.
   useEffect(() => {
@@ -59,6 +61,7 @@ export default function PushNotificationsConsentScreen() {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView
+        ref={scrollRef}
         className="bg-background"
         contentContainerStyle={{
           paddingHorizontal: 16,

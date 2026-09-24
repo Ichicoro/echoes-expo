@@ -8,7 +8,7 @@ import { SymbolView } from '@/components/ui/SymbolView';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { APP_NAME } from '@/constants/app';
 import { Colors } from '@/constants/theme';
-import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useSystemAccentPalette } from '@/hooks/use-system-accent';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
@@ -67,6 +67,7 @@ export default function SettingsScreen() {
   const resolvedScheme = useResolvedThemeMode();
   // const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
+  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
   const [registeringDevice, setRegisteringDevice] = useState(false);
   // Null wherever Material You doesn't exist, which is what hides the swatch for it.
   const systemAccent = useSystemAccentPalette();
@@ -144,6 +145,7 @@ export default function SettingsScreen() {
           headerTitleAlign: 'center',
           title: t('title'),
           ...headerStyle,
+          ...scrollHeaderOptions,
         }}
       />
       {/* Presented as a fullScreenModal, which has no swipe-to-dismiss — the
@@ -159,6 +161,7 @@ export default function SettingsScreen() {
         />
       </Stack.Toolbar> */}
       <ScrollView
+        ref={scrollRef}
         onLayout={onTabletLayout}
         className="flex-1 bg-background"
         contentInsetAdjustmentBehavior="automatic"

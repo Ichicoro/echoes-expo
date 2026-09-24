@@ -7,7 +7,7 @@ import DateTimePicker from '@/components/ui/DateTimePicker';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { SymbolView } from '@/components/ui/SymbolView';
 import { CURRENCY_SYMBOL } from '@/constants/app';
-import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { Alert } from '@/lib/alert';
 import { parseDjangoError } from '@/lib/api';
@@ -136,6 +136,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
+  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const shareReceipt = useShareReceipt();
   const theme = useTheme();
@@ -414,6 +415,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     <View className="flex-1">
       <Stack.Screen options={{
         ...headerStyle,
+        ...scrollHeaderOptions,
         title: expense ? t('editTitle') : t('newTitle'),
         headerBackButtonDisplayMode: "minimal",
         headerLeft: expense && Platform.OS === "ios" ? () => <HeaderCloseButton onPress={onCancel} /> : undefined,
@@ -431,6 +433,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
+          ref={scrollRef}
           onLayout={onTabletLayout}
           className="flex-1 bg-background"
           contentContainerStyle={{

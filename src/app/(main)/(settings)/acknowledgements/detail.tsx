@@ -1,5 +1,5 @@
 import { fontAcknowledgements, packageAcknowledgements } from '@/data/acknowledgements';
-import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { Text, View } from '@/tw';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -12,6 +12,7 @@ export default function AcknowledgementDetailScreen() {
   const { name, source } = useLocalSearchParams<{ name: string; source?: string }>();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
+  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
     useTabletContentStyle();
 
@@ -27,9 +28,11 @@ export default function AcknowledgementDetailScreen() {
           headerTitleAlign: 'center',
           title: item?.name ?? t('license'),
           ...headerStyle,
+          ...scrollHeaderOptions,
         }}
       />
       <ScrollView
+        ref={scrollRef}
         onLayout={onTabletLayout}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{

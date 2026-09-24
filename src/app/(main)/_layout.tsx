@@ -3,6 +3,7 @@ import { NoBoardsScreen } from '@/components/NoBoardsScreen';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { Icon } from '@/components/ui/Icon';
 import { Host } from '@expo/ui';
+import { headerBackgroundOptions } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
@@ -106,6 +107,7 @@ export default function MainLayout() {
           headerShadowVisible: false,
           headerBackButtonDisplayMode: 'minimal',
           headerBackVisible: true,
+          ...headerBackgroundOptions(theme),
         }}
       >
         {/* Expenses is the app — everything else covers it. */}

@@ -7,7 +7,7 @@ import { NativeSwitch } from '@/components/ui/NativeSwitch';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useGenderContext } from '@/hooks/use-gender-context';
-import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
@@ -213,6 +213,7 @@ export default function BoardSettingsScreen() {
   const currentUser = useUserStore((s) => s.currentUser);
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
+  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const [isLeaving, setIsLeaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -341,6 +342,7 @@ export default function BoardSettingsScreen() {
           headerBackButtonDisplayMode: 'minimal',
           title: t('settings.title'),
           ...headerStyle,
+          ...scrollHeaderOptions,
         }}
       />
       {SHOW_SHARE_BUTTON_HEADER && (
@@ -352,6 +354,7 @@ export default function BoardSettingsScreen() {
         </Stack.Toolbar>
       )}
       <ScrollView
+        ref={scrollRef}
         onLayout={onTabletLayout}
         className="flex-1 bg-background"
         contentInsetAdjustmentBehavior="automatic"

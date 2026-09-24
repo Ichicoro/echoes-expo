@@ -4,7 +4,7 @@ import { useToast } from '@/components/ToastProvider';
 import { Chevron, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useGenderContext } from '@/hooks/use-gender-context';
-import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { api, parseDjangoError } from '@/lib/api';
@@ -27,6 +27,7 @@ export default function UserSettingsScreen() {
   const genderContext = useGenderContext();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
+  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const currentUser = useUserStore((s) => s.currentUser);
   const uploadProfilePicture = useUserStore((s) => s.uploadProfilePicture);
@@ -152,9 +153,11 @@ export default function UserSettingsScreen() {
           headerTitleAlign: 'center',
           title: t('title'),
           ...headerStyle,
+          ...scrollHeaderOptions,
         }}
       />
       <ScrollView
+        ref={scrollRef}
         onLayout={onTabletLayout}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{

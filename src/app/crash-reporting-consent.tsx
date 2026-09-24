@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/Button';
 import { APP_NAME } from '@/constants/app';
-import { useHeaderGlobalStyle } from '@/hooks/use-header-background';
+import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { useSettingsStore } from '@/store/settings';
 import { ScrollView, Text, View } from '@/tw';
@@ -14,6 +14,7 @@ export default function CrashReportingConsentScreen() {
   const { t } = useTranslation('consent');
   const navigation = useNavigation();
   const headerStyle = useHeaderGlobalStyle();
+  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
   const theme = useTheme();
   const answerCrashReportingPrompt = useSettingsStore((s) => s.answerCrashReportingPrompt);
 
@@ -24,8 +25,9 @@ export default function CrashReportingConsentScreen() {
       headerBackVisible: false,
       gestureEnabled: false,
       ...headerStyle,
+      ...scrollHeaderOptions,
     });
-  }, [navigation, headerStyle, t]);
+  }, [navigation, headerStyle, scrollHeaderOptions, t]);
 
   // Block the Android hardware back button — this screen isn't dismissable until answered.
   useEffect(() => {
@@ -41,6 +43,7 @@ export default function CrashReportingConsentScreen() {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView
+        ref={scrollRef}
         className="bg-background"
         contentContainerStyle={{
           paddingHorizontal: 16,
