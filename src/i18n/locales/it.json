@@ -238,6 +238,10 @@
     "notifications": "Notifiche",
     "pushNotifications": "Notifiche push",
     "useSystemFont": "Usa il font di sistema",
+    "leftHanded": {
+      "label": "Modalità mancini",
+      "hint": "Sposta i pulsanti Board e Aggiungi spesa sul lato sinistro."
+    },
     "useThisDevice": "Usa questo dispositivo per le notifiche",
     "useThisDeviceHint": "Registra di nuovo questo dispositivo e sposta il suo token push sul tuo account.",
     "push": {

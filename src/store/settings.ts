@@ -34,6 +34,8 @@ interface SettingsState {
   pushNotificationsPromptSeen: boolean;
   loaded: boolean;
   useSystemFont: boolean;
+  /** Android only: puts the expenses FABs in the bottom-left corner instead of the right. */
+  leftHanded: boolean;
 }
 
 interface SettingsActions {
@@ -48,6 +50,7 @@ interface SettingsActions {
   setBackgroundTint: (tint: BackgroundTint) => Promise<void>;
   setCrashReportingEnabled: (enabled: boolean) => Promise<void>;
   setUseSystemFont: (enabled: boolean) => Promise<void>;
+  setLeftHanded: (enabled: boolean) => Promise<void>;
   answerCrashReportingPrompt: (enabled: boolean) => Promise<void>;
   resetCrashReportingPrompt: () => Promise<void>;
   markPushNotificationsPromptSeen: () => Promise<void>;
@@ -59,6 +62,7 @@ const GRAMMATICAL_GENDER_KEY = 'settings_grammatical_gender';
 const OLED_KEY = 'settings_oled_dark_mode';
 const ACCENT_COLOR_KEY = 'settings_accent_color';
 const USE_SYSTEM_FONT_KEY = 'settings_use_system_font';
+const LEFT_HANDED_KEY = 'settings_left_handed';
 const DYNAMIC_ACCENT_KEY = 'settings_dynamic_accent';
 const BACKGROUND_TINT_KEY = 'settings_background_tint';
 const CRASH_REPORTING_ENABLED_KEY = 'settings_crash_reporting_enabled';
@@ -79,6 +83,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
     pushNotificationsPromptSeen: false,
     loaded: false,
     useSystemFont: false,
+    leftHanded: false,
 
     load: async () => {
       const [
@@ -93,6 +98,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         crashReportingPromptSeen,
         pushNotificationsPromptSeen,
         useSystemFont,
+        leftHanded,
       ] = await Promise.all([
         AsyncStorage.getItem(THEME_KEY),
         AsyncStorage.getItem(LANGUAGE_KEY),
@@ -104,7 +110,8 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         AsyncStorage.getItem(CRASH_REPORTING_ENABLED_KEY),
         AsyncStorage.getItem(CRASH_REPORTING_PROMPT_SEEN_KEY),
         AsyncStorage.getItem(PUSH_NOTIFICATIONS_PROMPT_SEEN_KEY),
-        AsyncStorage.getItem(USE_SYSTEM_FONT_KEY)
+        AsyncStorage.getItem(USE_SYSTEM_FONT_KEY),
+        AsyncStorage.getItem(LEFT_HANDED_KEY),
       ]);
       // i18n is initialized synchronously at startup from the device locale, so
       // this only has to correct it when the user has picked something else.
@@ -125,6 +132,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         s.pushNotificationsPromptSeen = pushNotificationsPromptSeen === 'true';
         s.loaded = true;
         s.useSystemFont = useSystemFont === 'true';
+        s.leftHanded = leftHanded === 'true';
       });
     },
 
@@ -183,6 +191,11 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
     setUseSystemFont: async (enabled) => {
       set((s) => { s.useSystemFont = enabled; });
       await AsyncStorage.setItem(USE_SYSTEM_FONT_KEY, String(enabled));
+    },
+
+    setLeftHanded: async (enabled) => {
+      set((s) => { s.leftHanded = enabled; });
+      await AsyncStorage.setItem(LEFT_HANDED_KEY, String(enabled));
     },
 
     answerCrashReportingPrompt: async (enabled) => {

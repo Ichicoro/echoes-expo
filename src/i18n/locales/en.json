@@ -232,6 +232,10 @@
     "notifications": "Notifications",
     "pushNotifications": "Push Notifications",
     "useSystemFont": "Use System Font",
+    "leftHanded": {
+      "label": "Left-Handed Mode",
+      "hint": "Moves the Boards and Add expense buttons to the left edge."
+    },
     "useThisDevice": "Use This Device for Notifications",
     "useThisDeviceHint": "Re-registers this device and moves its push token to your account.",
     "push": {

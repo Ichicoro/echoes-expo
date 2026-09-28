@@ -61,6 +61,8 @@ export default function SettingsScreen() {
   const setBackgroundTint = useSettingsStore((s) => s.setBackgroundTint);
   const useSystemFont = useSettingsStore((s) => s.useSystemFont);
   const setUseSystemFont = useSettingsStore((s) => s.setUseSystemFont);
+  const leftHanded = useSettingsStore((s) => s.leftHanded);
+  const setLeftHanded = useSettingsStore((s) => s.setLeftHanded);
   const setCrashReportingEnabled = useSettingsStore((s) => s.setCrashReportingEnabled);
   const setPushNotificationsEnabled = useUserStore((s) => s.setPushNotificationsEnabled);
   const theme = useTheme();
@@ -315,6 +317,25 @@ export default function SettingsScreen() {
               />
             }
           />
+          {/* Only Android puts the expenses actions in a corner; iOS centers its glass bar. */}
+          {Platform.OS === 'android' && <SegmentedRow
+            leading={
+              <View className="flex-1 pr-3">
+                <Text className="text-foreground">{t('leftHanded.label')}</Text>
+                <Text className="text-foreground-secondary text-xs mt-0.5">
+                  {t('leftHanded.hint')}
+                </Text>
+              </View>
+            }
+            trailing={
+              <NativeSwitch
+                value={leftHanded}
+                onValueChange={async (value) => {
+                  await setLeftHanded(value);
+                }}
+              />
+            }
+          />}
         </SegmentedList>
 
         <SectionTitle>{t('notifications')}</SectionTitle>

@@ -1,12 +1,13 @@
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
-import { darken, darkenForWhiteText, lighten, withAlpha } from '@/lib/color';
+import { withAlpha } from '@/lib/color';
 import { useSettingsStore, type BackgroundTint } from '@/store/settings';
-import { Button, Host, Icon, Row, Text as UIText } from '@expo/ui';
+import { Button, Column, Host, Icon, Row, Text as UIText } from '@expo/ui';
 import {
-  Button as ComposeButton,
-  FilledTonalButton as ComposeFilledTonalButton,
+  ExtendedFloatingActionButton as ComposeExtendedFloatingActionButton,
+  FloatingActionButton as ComposeFloatingActionButton,
   IconButton as ComposeIconButton,
   Surface as ComposeSurface,
+  useMaterialColors
 } from '@expo/ui/jetpack-compose';
 import { clip, size as composeSize, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
 import {
@@ -25,12 +26,6 @@ import type { SFSymbol } from 'sf-symbols-typescript';
 
 import { useToastClearance } from '@/components/ToastProvider';
 
-import {
-  bottomFadeGradient,
-  BUTTON_NAV_MIN_INSET,
-  FADE_OVERHANG,
-  useSuppressNavigationBarFade,
-} from '@/components/NavigationBarFade';
 import type { ExpenseRowAction, ExpensesChromeActions } from './ExpensesChrome.types';
 
 export type { ExpenseRowAction } from './ExpensesChrome.types';
@@ -40,26 +35,15 @@ export type { ExpenseRowAction } from './ExpensesChrome.types';
 // @expo/ui, which has no web side — ExpensesChrome.web.tsx is the plain
 // react-native-web rendering of the same three pieces.
 
-// iOS only: `buttonStyle('plain')` contributes no padding of its own, unlike the glass
-// button styles, so the height has to be pinned explicitly. 44 is the standard height a
-// regular-size control resolves to. Android is left on Material's own button metrics.
+// `buttonStyle('plain')` contributes no padding of its own, unlike the glass button
+// styles, so the iOS bar button's height has to be pinned explicitly. 44 is the standard
+// height a regular-size control resolves to.
 const GLASS_BUTTON_HEIGHT = 44;
 
-// Liquid Glass elements only blend with each other inside a GlassEffectContainer, and
-// the container's `spacing` is the blend radius — it has to exceed the gap between the
-// buttons for their glass to interact. No Compose equivalent, so Android renders bare.
-function GlassBar({ children, spacing = 10 }: { children: React.ReactNode; spacing?: number }) {
-  if (Platform.OS !== 'ios') return <>{children}</>;
-  return <GlassEffectContainer spacing={spacing}>{children}</GlassEffectContainer>;
-}
-
-// One button for both platforms. iOS gets a Liquid Glass capsule; Android gets the
-// stock Material filled / filled-tonal pair, recolored to the accent and otherwise
-// left on Material's own metrics — the height, content padding, corner radius and
-// drop shadow we used to pin by hand were all fighting them. The universal `Button`
-// can't express "tonal", and its container color comes from the Host seedColor, so
-// Android still goes through the Compose components directly.
-function GlassBarButton({
+// iOS: a Liquid Glass capsule. Liquid Glass elements only blend with each other inside a
+// GlassEffectContainer, whose `spacing` is the blend radius — it has to exceed the gap
+// between the buttons for their glass to interact (see IosBottomBar).
+function IosBarButton({
   icon,
   iconSize,
   iconStyle,
@@ -78,67 +62,6 @@ function GlassBarButton({
   const mode = useResolvedThemeMode();
   const backgroundTint = useSettingsStore((s) => s.backgroundTint);
   const useSystemFont = useSettingsStore((s) => s.useSystemFont);
-
-  // Material derives filled/tonal colors from a generated scheme; we only have the raw
-  // accent, so the two container/content pairs are mixed from it the same way a scheme
-  // would — the tonal pair lands near-white on light and a muted accent on dark.
-  const androidColors = tinted
-    // Filled carries white label text, so a pastel accent gets darkened until that stays legible.
-    ? { containerColor: darkenForWhiteText(theme.accent), contentColor: '#ffffff' }
-    : mode === 'dark'
-      ? { containerColor: darken(theme.accent, 0.55), contentColor: lighten(theme.accent, 0.7) }
-      : { containerColor: lighten(theme.accent, 0.82), contentColor: darken(theme.accent, 0.45) };
-
-  const contentColor = Platform.OS === 'android' ? androidColors.contentColor : theme.text;
-
-  const content = (
-    <Row
-      spacing={6}
-      alignment="center"
-      modifiers={
-        Platform.OS === 'ios'
-          ? [padding({ horizontal: 16 }), frame({ height: GLASS_BUTTON_HEIGHT })]
-          : []
-      }
-    >
-      <Icon
-        name={icon}
-        // Material sizes button icons at 18dp; the iOS sizes are tuned per-glyph.
-        size={Platform.OS === 'android' ? 18 : iconSize}
-        color={contentColor}
-        // Compose rejects negative padding outright (it throws, killing the
-        // process), so the optical nudge stays iOS-only.
-        style={Platform.OS === 'ios' ? iconStyle : undefined}
-      />
-      <UIText
-        textStyle={{
-          fontFamily: useSystemFont ? undefined : 'Figtree',
-          // Material's label-large metrics on Android; iOS matches the glass bar's own.
-          fontWeight: Platform.OS === 'android' ? '500' : '800',
-          fontSize: Platform.OS === 'android' ? 18 : 18,
-          // Matches the tracking the tw Text layer applies to Figtree elsewhere.
-          letterSpacing: useSystemFont ? undefined : 0.5,
-          color: contentColor,
-        }}
-        modifiers={
-          Platform.OS === 'ios'
-            ? [font({ family: useSystemFont ? undefined : 'Figtree', textStyle: 'body', weight: 'heavy' })]
-            : []
-        }
-      >
-        {label}
-      </UIText>
-    </Row>
-  );
-
-  if (Platform.OS === 'android') {
-    const AndroidButton = tinted ? ComposeButton : ComposeFilledTonalButton;
-    return (
-      <AndroidButton onClick={onPress} colors={androidColors}>
-        {content}
-      </AndroidButton>
-    );
-  }
 
   return (
     <Button
@@ -162,8 +85,86 @@ function GlassBarButton({
         }),
       ]}
     >
-      {content}
+      <Row
+        spacing={6}
+        alignment="center"
+        modifiers={[padding({ horizontal: 16 }), frame({ height: GLASS_BUTTON_HEIGHT })]}
+      >
+        <Icon name={icon} size={iconSize} color={theme.text} style={iconStyle} />
+        <UIText
+          textStyle={{
+            fontFamily: useSystemFont ? undefined : 'Figtree',
+            fontWeight: '800',
+            fontSize: 18,
+            // Matches the tracking the tw Text layer applies to Figtree elsewhere.
+            letterSpacing: useSystemFont ? undefined : 0.5,
+            color: theme.text,
+          }}
+          modifiers={[font({ family: useSystemFont ? undefined : 'Figtree', textStyle: 'body', weight: 'heavy' })]}
+        >
+          {label}
+        </UIText>
+      </Row>
     </Button>
+  );
+}
+
+// Android: a Material extended FAB, recolored to the accent and otherwise left on
+// Material's own metrics. Compose rejects negative padding outright (it throws, killing
+// the process), so none of the iOS per-glyph optical nudges carry over.
+function AndroidBarButton({
+  icon,
+  label,
+  tinted = false,
+  onPress,
+}: {
+  icon: React.ComponentProps<typeof Icon>['name'];
+  label?: string;
+  tinted?: boolean;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  const mode = useResolvedThemeMode();
+  const useSystemFont = useSettingsStore((s) => s.useSystemFont);
+
+  // The same TonalSpot scheme the Host builds from the accent, so these are real Material You
+  // roles rather than hand-mixed approximations: the primary action gets the filled primary
+  // pair, the secondary one the tonal secondary-container pair.
+  const palette = useMaterialColors({ seedColor: theme.accent, colorScheme: mode });
+  const { containerColor, contentColor } = tinted
+    ? { containerColor: palette.primary, contentColor: palette.onPrimary }
+    : { containerColor: palette.secondaryContainer, contentColor: palette.onSecondaryContainer };
+
+  if (!label) {
+    return (
+      <ComposeFloatingActionButton onClick={onPress} containerColor={containerColor}>
+        <ComposeFloatingActionButton.Icon>
+          <Icon name={icon} color={contentColor} />
+        </ComposeFloatingActionButton.Icon>
+      </ComposeFloatingActionButton>
+    );
+  }
+
+  return (
+    <ComposeExtendedFloatingActionButton onClick={onPress} containerColor={containerColor}>
+      <ComposeExtendedFloatingActionButton.Icon>
+        <Icon name={icon} color={contentColor} />
+      </ComposeExtendedFloatingActionButton.Icon>
+      <ComposeExtendedFloatingActionButton.Text>
+        <UIText
+          textStyle={{
+            fontFamily: useSystemFont ? undefined : 'Figtree',
+            fontWeight: '500',
+            fontSize: 18,
+            // Matches the tracking the tw Text layer applies to Figtree elsewhere.
+            letterSpacing: useSystemFont ? undefined : 0.5,
+            color: contentColor,
+          }}
+        >
+          {label}
+        </UIText>
+      </ComposeExtendedFloatingActionButton.Text>
+    </ComposeExtendedFloatingActionButton>
   );
 }
 
@@ -318,70 +319,88 @@ export function ExpensesHeaderActions({ onStats, onBoardSettings, onSettings }: 
   );
 }
 
+const BOARDS_ICON = Icon.select({
+  android: require("@/assets/dashboard_2_rounded_fill.xml"),
+  ios: "square.stack.3d.up.fill"
+});
+const ADD_ICON = Icon.select({
+  android: require("@expo/material-symbols/add.xml"),
+  ios: "plus"
+});
+
+type BottomBarProps = { onOpenBoards: () => void; onAdd: () => void };
+
 /** The floating "Boards" / "Add" pair pinned above the home indicator. */
-export function ExpensesBottomBar({ onOpenBoards, onAdd }: { onOpenBoards: () => void; onAdd: () => void }) {
+export function ExpensesBottomBar(props: BottomBarProps) {
+  return Platform.OS === 'android' ? <AndroidBottomBar {...props} /> : <IosBottomBar {...props} />;
+}
+
+function IosBottomBar({ onOpenBoards, onAdd }: BottomBarProps) {
   const { t } = useTranslation('expense');
-  const theme = useTheme();
   const insets = useSafeAreaInsets();
-  // The bar's height is intrinsic on iOS (only Android pins it), so it gets measured rather than
-  // assumed, and handed to the toast stack so toasts on this screen clear it. Screens without
-  // this bar register nothing and keep their toasts at the plain safe-area edge.
+  // The bar's height is intrinsic, so it gets measured rather than assumed, and handed to the
+  // toast stack so toasts on this screen clear it. Screens without this bar register nothing
+  // and keep their toasts at the plain safe-area edge.
   const [barHeight, setBarHeight] = useState(0);
   useToastClearance(barHeight);
-  // Android has no glass, so the bar's background is a fade reaching from the screen's bottom
-  // edge up past the buttons. It covers the nav bar strip too, so the global fade stands down.
-  useSuppressNavigationBarFade();
 
   return (
     <View
       pointerEvents="box-none"
-      style={
-        Platform.OS === 'android'
-          ? {
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            paddingTop: FADE_OVERHANG,
-            paddingBottom: insets.bottom,
-            experimental_backgroundImage: bottomFadeGradient(theme.background),
-          }
-          : { position: 'absolute', bottom: insets.bottom, left: 0, right: 0 }
-      }
-    >
-    <View
-      // Measured without the fade's padding: toast clearance is the bar's height above the inset.
+      style={{ position: 'absolute', bottom: insets.bottom, left: 0, right: 0, alignItems: 'center' }}
       onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)}
-      style={{ height: Platform.OS === "android" ? (insets.bottom >= BUTTON_NAV_MIN_INSET ? insets.bottom + 10 : 64) : undefined, alignItems: 'center' }}
     >
-      <Host matchContents style={Platform.OS === "android" ? { alignSelf: 'center' } : undefined} seedColor={Platform.OS === "android" ? theme.accentDark : undefined}>
-        <GlassBar>
-        <Row spacing={10}>
-          <GlassBarButton
-            label={t('board:picker.title')}
-            icon={Icon.select({
-              android: require("@/assets/dashboard_2_gear_rounded_fill.xml"),
-              ios: "square.stack.3d.up.fill"
-            })}
-            iconSize={14}
-            iconStyle={{ paddingTop: -2 }}
-            onPress={onOpenBoards}
-          />
-
-          <GlassBarButton
-            label={t('add')}
-            tinted
-            icon={Icon.select({
-              android: require("@expo/material-symbols/add.xml"),
-              ios: "plus"
-            })}
-            iconSize={17}
-            onPress={onAdd}
-          />
+      <Host matchContents>
+        <GlassEffectContainer spacing={10}>
+          <Row spacing={10}>
+            <IosBarButton
+              label={t('board:picker.title')}
+              icon={BOARDS_ICON}
+              iconSize={14}
+              iconStyle={{ paddingTop: -2 }}
+              onPress={onOpenBoards}
+            />
+            <IosBarButton label={t('add')} tinted icon={ADD_ICON} iconSize={17} onPress={onAdd} />
           </Row>
-        </GlassBar>
+        </GlassEffectContainer>
       </Host>
     </View>
+  );
+}
+
+// Material's standard margin between a FAB and the screen edges.
+const FAB_MARGIN = 16;
+
+// Android stacks the pair as FABs in a bottom corner — the right one, or the left in left-handed
+// mode — with the primary one lowest where the thumb lands first. FABs carry their own elevation, so there's no fade behind them and the
+// global navigation bar fade stays on.
+function AndroidBottomBar({ onOpenBoards, onAdd }: BottomBarProps) {
+  const { t } = useTranslation('expense');
+  const theme = useTheme();
+  const mode = useResolvedThemeMode();
+  const insets = useSafeAreaInsets();
+  const leftHanded = useSettingsStore((s) => s.leftHanded);
+  const [stackHeight, setStackHeight] = useState(0);
+  // Toast clearance counts from the inset, so the margin below the stack is part of it.
+  useToastClearance(stackHeight ? stackHeight + FAB_MARGIN : 0);
+
+  return (
+    <View
+      pointerEvents="box-none"
+      onLayout={(e) => setStackHeight(e.nativeEvent.layout.height)}
+      style={{
+        position: 'absolute',
+        bottom: insets.bottom + FAB_MARGIN,
+        ...(leftHanded ? { left: FAB_MARGIN } : { right: FAB_MARGIN }),
+      }}
+    >
+      <Host matchContents seedColor={theme.accent} colorScheme={mode}>
+        {/* The stack aligns to the edge it hugs, so the narrower FAB doesn't float inward. */}
+        <Column spacing={FAB_MARGIN} alignment={leftHanded ? 'start' : 'end'}>
+          <AndroidBarButton /* label={t('board:picker.title')} */ icon={BOARDS_ICON} onPress={onOpenBoards} />
+          <AndroidBarButton label={t('add')} tinted icon={ADD_ICON} onPress={onAdd} />
+        </Column>
+      </Host>
     </View>
   );
 }
