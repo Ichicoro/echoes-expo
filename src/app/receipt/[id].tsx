@@ -308,7 +308,7 @@ function ReceiptButton({
     >
       <Text
         className="font-martian-mono text-center"
-        style={{ fontSize: 13, fontWeight: '700', color: tinted ? '#FFFFFF' : theme.text }}
+        style={{ fontSize: 13, fontWeight: '700', color: tinted ? theme.onAccent : theme.text }}
       >
         {label}
       </Text>

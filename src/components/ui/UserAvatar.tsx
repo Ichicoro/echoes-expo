@@ -34,7 +34,7 @@ export function UserAvatar({ user, size = 36, onPress }: UserAvatarProps) {
         />
       ) : (
         <Text
-          style={{ fontSize: size * 0.45, fontWeight: '600', color: '#fff' }}
+          style={{ fontSize: size * 0.45, fontWeight: '600', color: theme.onAccent }}
         >
           {initials}
         </Text>

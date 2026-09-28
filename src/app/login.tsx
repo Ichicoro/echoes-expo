@@ -453,7 +453,7 @@ export default function LoginScreen() {
             <RNPressable
               onPress={handleSubmit}
               style={({ pressed }) => ({
-                backgroundColor: pressed ? theme.accentDark : theme.accent,
+                backgroundColor: pressed ? theme.accentPressed : theme.accent,
                 marginTop: 12,
                 borderRadius: 20,
                 paddingVertical: 16,
@@ -465,14 +465,14 @@ export default function LoginScreen() {
                   its text-derived height on both platforms — swapping it out for the
                   spinner resizes the button and makes the parent layout transition jump. */}
               <Text
-                className="text-white font-semibold"
-                style={{ opacity: isLoading ? 0 : 1 }}
+                className="font-semibold"
+                style={{ color: theme.onAccent, opacity: isLoading ? 0 : 1 }}
               >
                 {isSignup ? t('signUp') : t('signIn')}
               </Text>
               {isLoading && (
                 <View className="absolute inset-0 items-center justify-center">
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color={theme.onAccent} />
                 </View>
               )}
             </RNPressable>

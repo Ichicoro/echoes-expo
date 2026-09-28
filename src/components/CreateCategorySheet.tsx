@@ -226,7 +226,7 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
                       icon: theme.textSecondary,
                     },
                     emoji: {
-                      selected: theme.accentLight,
+                      selected: theme.accentContainer,
                     },
                   }}
                 />

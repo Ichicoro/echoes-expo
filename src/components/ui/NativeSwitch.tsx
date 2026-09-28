@@ -20,7 +20,7 @@ export function NativeSwitch({ value, onValueChange }: NativeSwitchProps) {
     <Host
       matchContents
       colorScheme={resolvedScheme}
-      seedColor={theme.accent}
+      seedColor={theme.accentSeed}
       // Compose pads the 32dp switch out to a 48dp minimum touch target. Pull that padding
       // back out of the layout — the touch target itself stays — so the row sits at the
       // same height as every other one.

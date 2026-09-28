@@ -3,10 +3,11 @@
  * https://docs.expo.dev/guides/color-schemes/
  */
 
-import { Colors } from '@/constants/theme';
+import { Colors, DEFAULT_ACCENT } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSystemAccentPalette } from '@/hooks/use-system-accent';
-import { darken, lighten, tintSurface } from '@/lib/color';
+import { accentPalette } from '@/lib/accent-palette';
+import { tintSurface } from '@/lib/color';
 import { useSettingsStore, type BackgroundTint } from '@/store/settings';
 import { useMemo } from 'react';
 import { Platform } from 'react-native';
@@ -96,19 +97,21 @@ export function useTheme() {
   return useMemo(() => {
     // Material You wins over the swatch when it's both switched on and actually available, so a
     // build or device without dynamic color falls back to whatever the user picked by hand.
-    const override = (dynamicAccent ? systemAccent?.[mode] : null) ?? accentColor;
-    const accent = override ?? base.accent;
+    // The system's light-scheme primary is the seed there: it's the same hue as its dark
+    // counterpart but sits mid-ramp, where it can carry the palette's full chroma.
+    const accentSeed =
+      (dynamicAccent ? systemAccent?.light : null) ?? accentColor ?? DEFAULT_ACCENT;
+    const roles = accentPalette(accentSeed, mode);
+    const accent = roles.accent;
     const ladder = mode === 'dark' ? DARK_SURFACE_TINT : SURFACE_TINT;
     const level =
       backgroundTint === 'off' ? null : scaleTint(ladder[backgroundTint], backgroundTint);
 
     return {
       ...base,
-      ...(override && {
-        accent: override,
-        accentLight: lighten(override, 0.35),
-        accentDark: darken(override, 0.18),
-      }),
+      ...roles,
+      /** The color the accent roles were derived from, for APIs that build their own scheme. */
+      accentSeed,
       ...(level && {
         background: tintSurface(base.background, accent, level.background),
         backgroundElement: tintSurface(base.backgroundElement, accent, level.backgroundElement),

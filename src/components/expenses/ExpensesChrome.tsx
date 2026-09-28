@@ -130,7 +130,7 @@ function AndroidBarButton({
   // The same TonalSpot scheme the Host builds from the accent, so these are real Material You
   // roles rather than hand-mixed approximations: the primary action gets the filled primary
   // pair, the secondary one the tonal secondary-container pair.
-  const palette = useMaterialColors({ seedColor: theme.accent, colorScheme: mode });
+  const palette = useMaterialColors({ seedColor: theme.accentSeed, colorScheme: mode });
   const { containerColor, contentColor } = tinted
     ? { containerColor: palette.primary, contentColor: palette.onPrimary }
     : { containerColor: palette.secondaryContainer, contentColor: palette.onSecondaryContainer };
@@ -269,7 +269,7 @@ export function ExpensesHeaderActions({ onStats, onBoardSettings, onSettings }: 
   return (
     <Stack.Toolbar placement='right'>
       <Stack.Toolbar.View hidesSharedBackground>
-        <Host matchContents seedColor={Platform.OS === 'android' ? theme.accent : undefined}>
+        <Host matchContents seedColor={Platform.OS === 'android' ? theme.accentSeed : undefined}>
           <HeaderRippleColor>
             <Row
               spacing={HEADER_BUTTON_SPACING}
@@ -394,7 +394,7 @@ function AndroidBottomBar({ onOpenBoards, onAdd }: BottomBarProps) {
         ...(leftHanded ? { left: FAB_MARGIN } : { right: FAB_MARGIN }),
       }}
     >
-      <Host matchContents seedColor={theme.accent} colorScheme={mode}>
+      <Host matchContents seedColor={theme.accentSeed} colorScheme={mode}>
         {/* The stack aligns to the edge it hugs, so the narrower FAB doesn't float inward. */}
         <Column spacing={FAB_MARGIN} alignment={leftHanded ? 'start' : 'end'}>
           <AndroidBarButton /* label={t('board:picker.title')} */ icon={BOARDS_ICON} onPress={onOpenBoards} />

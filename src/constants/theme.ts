@@ -7,6 +7,12 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+/**
+ * Seed for the accent when the user hasn't picked one. The accent roles themselves (`accent`,
+ * `onAccent`, ...) are derived from the seed per scheme — see `accentPalette`.
+ */
+export const DEFAULT_ACCENT = '#553F5D';
+
 export const Colors = {
   light: {
     text: '#000000',
@@ -14,9 +20,6 @@ export const Colors = {
     backgroundElement: '#FFFFFF',
     backgroundSelected: '#E0E1E6',
     textSecondary: '#60646C',
-    accent: '#553F5D',
-    accentLight: '#918296',
-    accentDark: '#46344C',
   },
   dark: {
     text: '#f5f5f5',
@@ -29,9 +32,6 @@ export const Colors = {
     // Lifted alongside the element so the card -> selected step keeps its old size (1.22:1).
     backgroundSelected: '#333333',
     textSecondary: '#B0B4BA',
-    accent: '#553F5D',
-    accentLight: '#918296',
-    accentDark: '#46344C',
   },
 } as const;
 

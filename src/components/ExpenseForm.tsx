@@ -601,7 +601,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                       { label: t('split.percent'), value: 'percentage' as SplitTypeEnum },
                       { label: t('split.amount'), value: 'amount' as SplitTypeEnum },
                     ]}
-                    tintColor={theme.accentLight}
+                    tintColor={theme.accent}
                     textColor={theme.text}
                     value={splitType}
                     onChange={(v) => {
@@ -935,7 +935,7 @@ function ParticipantRow({
               }
             >
               {participant.isActive && (
-                <SymbolView name={{ ios: "checkmark", android: "check" }} size={Platform.OS === "ios" ? 12 : 20} tintColor={"white"} style={Platform.OS !== "ios" ? { transform: [{ translateX: 2 }, { translateY: 2 }] } : undefined} />
+                <SymbolView name={{ ios: "checkmark", android: "check" }} size={Platform.OS === "ios" ? 12 : 20} tintColor={theme.onAccent} style={Platform.OS !== "ios" ? { transform: [{ translateX: 2 }, { translateY: 2 }] } : undefined} />
               )}
             </View>
             <Text

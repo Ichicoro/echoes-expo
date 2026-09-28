@@ -7,7 +7,7 @@ import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components
 import { SymbolView } from '@/components/ui/SymbolView';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { APP_NAME } from '@/constants/app';
-import { Colors } from '@/constants/theme';
+import { DEFAULT_ACCENT } from '@/constants/theme';
 import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useSystemAccentPalette } from '@/hooks/use-system-accent';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
@@ -273,7 +273,7 @@ export default function SettingsScreen() {
               <AccentColorSwatches
                 value={dynamicAccent ? DYNAMIC_ACCENT : accentColor}
                 onChange={handleAccentChange}
-                defaultColor={Colors[resolvedScheme].accent}
+                defaultColor={DEFAULT_ACCENT}
                 dynamicColor={systemAccent?.[resolvedScheme]}
                 dynamicLabel={t('dynamicAccent.label')}
               />

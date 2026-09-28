@@ -33,10 +33,12 @@ export function NoBoardsScreen() {
             paddingVertical: 16,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: pressed ? theme.accentDark : theme.accent,
+            backgroundColor: pressed ? theme.accentPressed : theme.accent,
           })}
         >
-          <Text className="text-white font-semibold">{t('empty.create')}</Text>
+          <Text className="font-semibold" style={{ color: theme.onAccent }}>
+            {t('empty.create')}
+          </Text>
         </RNPressable>
         <Pressable
           onPress={() => router.push('/join')}
