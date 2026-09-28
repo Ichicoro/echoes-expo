@@ -95,7 +95,7 @@
     "picker": {
       "title": "Boards",
       "invitePeople": "Invite people to {{boardName}}",
-      "createNew": "+ Create new board",
+      "createNew": "Create new board",
       "joinWithCode": "Join board with code"
     },
     "empty": {

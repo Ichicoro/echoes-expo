@@ -1,8 +1,10 @@
 import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
+import { Icon } from '@/components/ui/Icon';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useTheme } from '@/hooks/use-theme';
 import { useBoardStore } from '@/store/board';
 import { ScrollView, Text, View } from '@/tw';
+import { Host } from '@expo/ui';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
@@ -74,13 +76,27 @@ export function BoardPicker({ visible, onClose }: BoardPickerProps) {
             onClose();
             requestAnimationFrame(() => router.push('/create-board' as never));
           }}>
-            <Text className="text-center font-medium" style={{ color: theme.accent }}>{t('picker.createNew')}</Text>
+            <View className="flex-row items-center justify-center gap-2">
+              {Platform.OS === "android" ? (
+                <Host style={{ width: 20, height: 20 }}>
+                  <Icon name={require("@/assets/dashboard_2_add_rounded_fill.xml")} size={20} color={theme.accent} />
+                </Host>
+              ) : null}
+              <Text className="text-center font-medium" style={{ color: theme.accent }}>{t('picker.createNew')}</Text>
+            </View>
           </SegmentedRow>
           <SegmentedRow onPress={() => {
             onClose();
             requestAnimationFrame(() => router.push('/join' as never));
           }}>
-            <Text className="text-center font-medium" style={{ color: theme.accent }}>{t('picker.joinWithCode')}</Text>
+            <View className="flex-row items-center justify-center gap-2">
+              {Platform.OS === "android" ? (
+                <Host style={{ width: 20, height: 20 }}>
+                  <Icon name={require("@/assets/add_link_rounded_fill.xml")} size={20} color={theme.accent} />
+                </Host>
+              ) : null}
+              <Text className="text-center font-medium" style={{ color: theme.accent }}>{t('picker.joinWithCode')}</Text>
+            </View>
           </SegmentedRow>
         </SegmentedList>
       </ScrollView>

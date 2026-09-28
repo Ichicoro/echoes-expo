@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 /** Curated palette; the first entry (`null`) resets to the theme's default accent. */
 const PRESETS: (string | null)[] = [
   null,
+  '#517A57',
   '#A195F5',
   '#6C5CE7',
   '#E74C3C',

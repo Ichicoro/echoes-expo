@@ -11,7 +11,7 @@
       "output": "single",
       "favicon": "./assets/echoes/echoes.png",
       "name": "Echoes",
-      "themeColor": "#517A57",
+      "themeColor": "#553F5D",
       "backgroundColor": "#F2F2F7"
     },
     "ios": {
