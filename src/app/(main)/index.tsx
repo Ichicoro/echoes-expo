@@ -1,4 +1,5 @@
 import { BoardPickerHeader } from '@/components/BoardPickerHeader';
+import { BlurTarget, BottomProgressiveBlur } from '@/components/BottomProgressiveBlur';
 import { ExpenseRowMenu, ExpensesBottomBar, ExpensesHeaderActions, type ExpenseRowAction } from '@/components/expenses/ExpensesChrome';
 import { useShareReceipt } from '@/components/ReceiptShareProvider';
 import { useToast } from '@/components/ToastProvider';
@@ -27,7 +28,7 @@ import { router, Stack } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/build/react-navigation';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, SectionList, type ViewStyle } from 'react-native';
+import { Platform, SectionList, type View as RNView, type ViewStyle } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -251,6 +252,7 @@ export default function ExpensesScreen() {
   const deleteExpense = useBoardStore((s) => s.deleteExpense);
   const fetchCurrentUser = useUserStore((s) => s.fetchCurrentUser);
   const openSwipeableRef = useRef<SwipeableMethods | null>(null);
+  const blurTargetRef = useRef<RNView>(null);
   const openBoardPicker = useBoardPickerStore((s) => s.open);
 
   // i18n.language is load-bearing: groupExpensesByDay keys sections on the
@@ -306,6 +308,7 @@ export default function ExpensesScreen() {
         refreshing={isRefreshing}
       />
 
+      <BlurTarget ref={blurTargetRef}>
       {isLoading && expenses.length === 0 ? (
         <View className="flex-1 items-center justify-center">
           <Text className="text-zinc-400">{t('common:loading')}</Text>
@@ -378,6 +381,8 @@ export default function ExpensesScreen() {
         />
         </RefreshContainer>
       )}
+      </BlurTarget>
+      <BottomProgressiveBlur target={blurTargetRef} />
       <ExpensesBottomBar onOpenBoards={openBoardPicker} onAdd={() => router.push('/add-expense' as never)} />
     </View>
   );
