@@ -7,7 +7,7 @@ import DateTimePicker from '@/components/ui/DateTimePicker';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { SymbolView } from '@/components/ui/SymbolView';
 import { CURRENCY_SYMBOL } from '@/constants/app';
-import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
+import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { Alert } from '@/lib/alert';
 import { parseDjangoError } from '@/lib/api';
@@ -136,7 +136,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const shareReceipt = useShareReceipt();
   const theme = useTheme();
@@ -428,12 +428,14 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
             </HeaderButton>
           ),
       }} />
+      <FrostedHeaderFrame>
       <KeyboardAwareScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}
         className="flex-1 bg-background"
         contentContainerStyle={{
           padding: 16,
+          paddingTop: contentInsetTop + 16,
           paddingBottom: insets.bottom + 32,
           ...tabletContentStyle
         }}
@@ -649,6 +651,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
           </>
         )}
       </KeyboardAwareScrollView>
+      </FrostedHeaderFrame>
 
       {expense && (
         <>

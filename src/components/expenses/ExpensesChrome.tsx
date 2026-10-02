@@ -372,7 +372,7 @@ function IosBottomBar({ onOpenBoards, onAdd }: BottomBarProps) {
 const FAB_MARGIN = 16;
 
 // Android stacks the pair as FABs in a bottom corner — the right one, or the left in left-handed
-// mode — with the primary one lowest where the thumb lands first. The list blurs out behind them (BottomProgressiveBlur, on the
+// mode — with the primary one lowest where the thumb lands first. The list blurs out behind them (ProgressiveBlur, on the
 // screen itself), which stands in for the global navigation bar fade.
 function AndroidBottomBar({ onOpenBoards, onAdd }: BottomBarProps) {
   const { t } = useTranslation('expense');

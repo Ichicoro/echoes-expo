@@ -1,5 +1,5 @@
 import { BoardPickerHeader } from '@/components/BoardPickerHeader';
-import { BlurTarget, BottomProgressiveBlur } from '@/components/BottomProgressiveBlur';
+import { BlurTarget, BottomProgressiveBlur, HeaderBlur } from '@/components/ProgressiveBlur';
 import { ExpenseRowMenu, ExpensesBottomBar, ExpensesHeaderActions, type ExpenseRowAction } from '@/components/expenses/ExpensesChrome';
 import { useShareReceipt } from '@/components/ReceiptShareProvider';
 import { useToast } from '@/components/ToastProvider';
@@ -239,7 +239,7 @@ export default function ExpensesScreen() {
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
     useTabletContentStyle();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader<SectionList<Expense, { title: string }>>();
+  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader<SectionList<Expense, { title: string }>>();
   const headerHeight = useHeaderHeight();
   const { show: showToast } = useToast();
 
@@ -310,7 +310,7 @@ export default function ExpensesScreen() {
 
       <BlurTarget ref={blurTargetRef}>
       {isLoading && expenses.length === 0 ? (
-        <View className="flex-1 items-center justify-center">
+        <View className="flex-1 items-center justify-center" style={{ paddingTop: contentInsetTop }}>
           <Text className="text-zinc-400">{t('common:loading')}</Text>
         </View>
       ) : (
@@ -335,7 +335,7 @@ export default function ExpensesScreen() {
           contentInsetAdjustmentBehavior="automatic"
           contentContainerStyle={{
             padding: 16,
-            paddingTop: 16,
+            paddingTop: contentInsetTop + 16,
             paddingBottom: insets.bottom + 100,
             flexGrow: 1,
             ...tabletContentStyle,
@@ -382,6 +382,8 @@ export default function ExpensesScreen() {
         </RefreshContainer>
       )}
       </BlurTarget>
+      {/* Not FrostedHeaderFrame: the bottom blur samples the same target. */}
+      <HeaderBlur target={blurTargetRef} headerHeight={headerHeight} />
       <BottomProgressiveBlur target={blurTargetRef} />
       <ExpensesBottomBar onOpenBoards={openBoardPicker} onAdd={() => router.push('/add-expense' as never)} />
     </View>

@@ -8,7 +8,7 @@ import { SymbolView } from '@/components/ui/SymbolView';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { APP_NAME } from '@/constants/app';
 import { DEFAULT_ACCENT } from '@/constants/theme';
-import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
+import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useSystemAccentPalette } from '@/hooks/use-system-accent';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
@@ -69,7 +69,7 @@ export default function SettingsScreen() {
   const resolvedScheme = useResolvedThemeMode();
   // const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
   const [registeringDevice, setRegisteringDevice] = useState(false);
   // Null wherever Material You doesn't exist, which is what hides the swatch for it.
   const systemAccent = useSystemAccentPalette();
@@ -162,6 +162,7 @@ export default function SettingsScreen() {
           onPress={() => router.back()}
         />
       </Stack.Toolbar> */}
+      <FrostedHeaderFrame>
       <ScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}
@@ -169,6 +170,7 @@ export default function SettingsScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 16,
+          paddingTop: contentInsetTop + 16,
           paddingBottom: 16 + insets.bottom,
           ...tabletContentStyle,
         }}
@@ -479,6 +481,7 @@ export default function SettingsScreen() {
           </View>
         </View>
       </ScrollView>
+      </FrostedHeaderFrame>
     </View>
   );
 }

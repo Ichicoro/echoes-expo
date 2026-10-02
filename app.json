@@ -33,7 +33,7 @@
         "foregroundImage": "./assets/android-app-icon/adaptive-icon.png",
         "monochromeImage": "./assets/android-app-icon/adaptive-icon-mono.png"
       },
-      "predictiveBackGestureEnabled": false,
+      "predictiveBackGestureEnabled": true,
       "package": "sh.zelda.echoes",
       "versionCode": 48,
       "intentFilters": [

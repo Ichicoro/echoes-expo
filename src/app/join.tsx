@@ -4,7 +4,7 @@ import { HeaderButton } from '@/components/ui/HeaderButton';
 import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { SectionTitle } from '@/components/ui/SegmentedList';
 import { useGenderContext } from '@/hooks/use-gender-context';
-import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
+import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
@@ -40,7 +40,7 @@ export default function JoinBoardScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const joinBoard = useBoardStore((s) => s.joinBoard);
   const useSystemFont = useSettingsStore((s) => s.useSystemFont);
@@ -177,12 +177,13 @@ export default function JoinBoardScreen() {
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
+        <FrostedHeaderFrame>
         <ScrollView
           ref={scrollRef}
           className="flex-1 bg-background"
           contentContainerStyle={{
             padding: 16,
-            paddingTop: 16,
+            paddingTop: contentInsetTop + 16,
             paddingBottom: insets.bottom + 32,
           }}
           contentInsetAdjustmentBehavior="automatic"
@@ -266,6 +267,7 @@ export default function JoinBoardScreen() {
               </Animated.Text>
             )}
         </ScrollView>
+        </FrostedHeaderFrame>
       </KeyboardAvoidingView>
     </View>
   );

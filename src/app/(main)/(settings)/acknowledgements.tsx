@@ -1,6 +1,6 @@
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { fontAcknowledgements, packageAcknowledgements } from '@/data/acknowledgements';
-import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
+import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { Text, View } from '@/tw';
@@ -13,7 +13,7 @@ export default function AcknowledgementsScreen() {
   const { t } = useTranslation('settings');
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
   const theme = useTheme();
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
     useTabletContentStyle();
@@ -30,6 +30,7 @@ export default function AcknowledgementsScreen() {
           ...scrollHeaderOptions,
         }}
       />
+      <FrostedHeaderFrame>
       <ScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}
@@ -37,6 +38,7 @@ export default function AcknowledgementsScreen() {
         style={{ flex: 1, backgroundColor: theme.background }}
         contentContainerStyle={{
           padding: 16,
+          paddingTop: contentInsetTop + 16,
           paddingBottom: insets.bottom + 32,
           ...tabletContentStyle
         }}
@@ -89,6 +91,7 @@ export default function AcknowledgementsScreen() {
           ))}
         </SegmentedList>
       </ScrollView>
+      </FrostedHeaderFrame>
     </View>
   );
 }

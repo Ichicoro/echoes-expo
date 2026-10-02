@@ -3,7 +3,7 @@ import { Alert } from '@/lib/alert';
 import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { APP_NAME, DEFAULT_BASE_URL, SHOW_QR_CODE_LOGO } from '@/constants/app';
-import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
+import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
@@ -22,7 +22,7 @@ export default function BoardInviteScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const theme = useTheme();
   const currentBoard = useBoardStore((s) => s.currentBoard);
@@ -85,13 +85,14 @@ export default function BoardInviteScreen() {
   if (!currentBoard) return null;
 
   return (
+    <FrostedHeaderFrame>
     <ScrollView
       ref={scrollRef}
       onLayout={onTabletLayout}
       className="flex-1 bg-background"
       contentContainerStyle={{
         padding: 16,
-        paddingTop: 16,
+        paddingTop: contentInsetTop + 16,
         paddingBottom: insets.bottom + 32,
         ...tabletContentStyle
       }}
@@ -151,5 +152,6 @@ export default function BoardInviteScreen() {
         {t('invite.resetHint')}
       </Text>
     </ScrollView>
+    </FrostedHeaderFrame>
   );
 }

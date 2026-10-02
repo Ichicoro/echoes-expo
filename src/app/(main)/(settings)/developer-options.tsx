@@ -1,6 +1,6 @@
 import { useToast } from '@/components/ToastProvider';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
-import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
+import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { haptics } from '@/lib/haptics';
 import { sendTestPushNotification } from '@/lib/push-notifications';
@@ -17,7 +17,7 @@ export default function DeveloperOptionsScreen() {
   const { t } = useTranslation('developer');
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const resetCrashReportingPrompt = useSettingsStore((s) => s.resetCrashReportingPrompt);
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
@@ -72,12 +72,14 @@ export default function DeveloperOptionsScreen() {
           ...scrollHeaderOptions,
         }}
       />
+      <FrostedHeaderFrame>
       <ScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 16,
+          paddingTop: contentInsetTop + 16,
           paddingBottom: insets.bottom + 32,
           ...tabletContentStyle
         }}
@@ -103,6 +105,7 @@ export default function DeveloperOptionsScreen() {
           </SegmentedRow>
         </SegmentedList>
       </ScrollView>
+      </FrostedHeaderFrame>
     </View>
   );
 }

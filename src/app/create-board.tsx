@@ -3,7 +3,7 @@ import { useToast } from '@/components/ToastProvider';
 import { HeaderButton } from '@/components/ui/HeaderButton';
 import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
-import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
+import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { parseDjangoError } from '@/lib/api';
@@ -23,7 +23,7 @@ export default function CreateBoardScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
   const theme = useTheme();
   const { show: showToast } = useToast();
   const createBoard = useBoardStore((s) => s.createBoard);
@@ -76,13 +76,14 @@ export default function CreateBoardScreen() {
 
   return (
     <View className="flex-1">
+      <FrostedHeaderFrame>
       <ScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}
         className="flex-1 bg-background"
         contentContainerStyle={{
           padding: 16,
-          paddingTop: 16,
+          paddingTop: contentInsetTop + 16,
           paddingBottom: insets.bottom + 32,
           ...tabletContentStyle
         }}
@@ -117,6 +118,7 @@ export default function CreateBoardScreen() {
           />
         </SegmentedList>
       </ScrollView>
+      </FrostedHeaderFrame>
 
       <EditFieldSheet
         visible={editingSheet === 'name'}

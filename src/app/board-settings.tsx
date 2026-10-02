@@ -7,7 +7,7 @@ import { NativeSwitch } from '@/components/ui/NativeSwitch';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useGenderContext } from '@/hooks/use-gender-context';
-import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
+import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
@@ -213,7 +213,7 @@ export default function BoardSettingsScreen() {
   const currentUser = useUserStore((s) => s.currentUser);
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const [isLeaving, setIsLeaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -353,6 +353,7 @@ export default function BoardSettingsScreen() {
           })} />
         </Stack.Toolbar>
       )}
+      <FrostedHeaderFrame>
       <ScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}
@@ -360,6 +361,7 @@ export default function BoardSettingsScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 16,
+          paddingTop: contentInsetTop + 16,
           paddingBottom: insets.bottom + 32,
           ...tabletContentStyle
         }}
@@ -491,6 +493,7 @@ export default function BoardSettingsScreen() {
           </>
         )}
       </ScrollView>
+      </FrostedHeaderFrame>
 
       {currentBoard && (
         <>

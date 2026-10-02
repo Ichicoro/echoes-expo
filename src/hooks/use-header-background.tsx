@@ -1,6 +1,8 @@
+import { BlurTarget, HeaderBlur } from '@/components/ProgressiveBlur';
 import { NativeStackNavigationOptions } from 'expo-router';
-import { useMemo, type Component } from 'react';
-import { Platform, StyleSheet, type ScrollView } from 'react-native';
+import { useHeaderHeight } from 'expo-router/build/react-navigation';
+import { useMemo, useRef, type Component, type ReactNode } from 'react';
+import { Platform, StyleSheet, View, type ScrollView } from 'react-native';
 import Animated, {
   useAnimatedRef,
   useAnimatedStyle,
@@ -45,13 +47,17 @@ export function headerBackgroundOptions(theme: { background: string }): NativeSt
 }
 
 /**
- * Lifts the header to `backgroundElement` once the screen's content scrolls under it, like
- * Material's top app bar. iOS has its own glass header and gets nothing.
+ * The header's behavior as the screen's content scrolls under it. iOS has its own glass
+ * header and gets nothing. Android makes the header transparent and frosts the content
+ * behind it, Telegram-style — wrap the scroll view in {@link FrostedHeaderFrame} and add
+ * `contentInsetTop` to its top padding, since nothing else pushes the content below the
+ * header there. Web lifts the header to `backgroundElement` once the content scrolls, like
+ * Material's top app bar.
  *
  * Spread `headerOptions` into the screen's `Stack.Screen` options (after `useHeaderGlobalStyle`)
  * and pass `scrollRef` as the scroll view's `ref` (typed through `T` for anything but a ScrollView).
  *
- * Nothing here goes through JS per frame: with a `headerBackground`, the native stack draws its
+ * The lift goes through no JS per frame: with a `headerBackground`, the native stack draws its
  * header transparent over a view it lays out at the header's height, and that view's color is
  * driven on the UI thread by the scroll offset Reanimated reads off the ref. Both halves
  * matter: pushing the color through `headerStyle` costs a navigator re-render and a native
@@ -61,23 +67,42 @@ export function headerBackgroundOptions(theme: { background: string }): NativeSt
 export function useScrollAwareHeader<T extends Component = ScrollView>(): {
   headerOptions: NativeStackNavigationOptions;
   scrollRef: AnimatedRef<T>;
+  contentInsetTop: number;
 } {
   const scrollRef = useAnimatedRef<T>();
   const offset = useScrollOffset(scrollRef);
+  const headerHeight = useHeaderHeight();
 
-  const headerOptions = useMemo<NativeStackNavigationOptions>(
-    () =>
-      Platform.OS === 'ios'
-        ? {}
-        : {
-          // Anything opaque here would be painted over the backdrop.
-          headerStyle: { backgroundColor: 'transparent' },
-          headerBackground: () => <HeaderBackdrop offset={offset} />,
-        },
-    [offset]
+  const headerOptions = useMemo<NativeStackNavigationOptions>(() => {
+    if (Platform.OS === 'ios') return {};
+    if (Platform.OS === 'android') {
+      // The frost is drawn by FrostedHeaderFrame, underneath the header.
+      return { headerTransparent: true, headerStyle: { backgroundColor: 'transparent' } };
+    }
+    return {
+      // Anything opaque here would be painted over the backdrop.
+      headerStyle: { backgroundColor: 'transparent' },
+      headerBackground: () => <HeaderBackdrop offset={offset} />,
+    };
+  }, [offset]);
+
+  return { headerOptions, scrollRef, contentInsetTop: Platform.OS === 'android' ? headerHeight : 0 };
+}
+
+/**
+ * Frosts whatever scrolls under the transparent Android header. Wraps the screen's scroll
+ * view (the blur can only sample a view it sits outside of); elsewhere it's a pass-through.
+ */
+export function FrostedHeaderFrame({ children }: { children: ReactNode }) {
+  const blurTargetRef = useRef<View>(null);
+  const headerHeight = useHeaderHeight();
+  if (Platform.OS !== 'android') return children;
+  return (
+    <View style={{ flex: 1 }}>
+      <BlurTarget ref={blurTargetRef}>{children}</BlurTarget>
+      <HeaderBlur target={blurTargetRef} headerHeight={headerHeight} />
+    </View>
   );
-
-  return { headerOptions, scrollRef };
 }
 
 function HeaderBackdrop({ offset }: { offset: SharedValue<number> }) {

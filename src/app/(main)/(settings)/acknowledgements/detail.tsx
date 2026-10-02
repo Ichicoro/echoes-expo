@@ -1,5 +1,5 @@
 import { fontAcknowledgements, packageAcknowledgements } from '@/data/acknowledgements';
-import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
+import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { Text, View } from '@/tw';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -12,7 +12,7 @@ export default function AcknowledgementDetailScreen() {
   const { name, source } = useLocalSearchParams<{ name: string; source?: string }>();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
     useTabletContentStyle();
 
@@ -31,12 +31,14 @@ export default function AcknowledgementDetailScreen() {
           ...scrollHeaderOptions,
         }}
       />
+      <FrostedHeaderFrame>
       <ScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           padding: 16,
+          paddingTop: contentInsetTop + 16,
           paddingBottom: insets.bottom + 32,
           ...tabletContentStyle
         }}
@@ -59,6 +61,7 @@ export default function AcknowledgementDetailScreen() {
           <Text className="text-foreground-secondary">{t('common:notFound')}</Text>
         )}
       </ScrollView>
+      </FrostedHeaderFrame>
     </View>
   );
 }

@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/Button';
 import { APP_NAME } from '@/constants/app';
-import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
+import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { useSettingsStore } from '@/store/settings';
 import { ScrollView, Text, View } from '@/tw';
@@ -14,7 +14,7 @@ export default function CrashReportingConsentScreen() {
   const { t } = useTranslation('consent');
   const navigation = useNavigation();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
   const theme = useTheme();
   const answerCrashReportingPrompt = useSettingsStore((s) => s.answerCrashReportingPrompt);
 
@@ -42,12 +42,13 @@ export default function CrashReportingConsentScreen() {
 
   return (
     <View style={{ flex: 1 }}>
+      <FrostedHeaderFrame>
       <ScrollView
         ref={scrollRef}
         className="bg-background"
         contentContainerStyle={{
           paddingHorizontal: 16,
-          // paddingTop: Platform.OS === 'android' ? headerHeight + 16 : 16,
+          paddingTop: contentInsetTop,
           // paddingBottom: insets.bottom + 32,
           flexGrow: 1,
           justifyContent: 'center',
@@ -85,6 +86,7 @@ export default function CrashReportingConsentScreen() {
           </Button>
         </View>
       </ScrollView>
+      </FrostedHeaderFrame>
     </View>
   );
 }

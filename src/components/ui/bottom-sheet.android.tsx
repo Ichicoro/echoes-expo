@@ -7,10 +7,10 @@
 
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useSheetPortal } from '@/hooks/use-sheet-host';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
-import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
@@ -219,8 +219,8 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     maxHeight: '90%',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: 25,
+    borderTopRightRadius: 25,
     overflow: 'hidden',
   },
   grabberArea: {

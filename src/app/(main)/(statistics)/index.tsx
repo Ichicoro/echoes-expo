@@ -3,7 +3,7 @@ import { Icon } from '@/components/ui/Icon';
 import { MoneyText } from '@/components/ui/MoneyText';
 import { SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { UserAvatar } from '@/components/ui/UserAvatar';
-import { useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
+import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { formatPercent } from '@/lib/number';
@@ -131,7 +131,7 @@ export default function StatisticsScreen() {
   const theme = useTheme();
   const themeMode = useResolvedThemeMode();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
   const router = useRouter();
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
     useTabletContentStyle();
@@ -181,7 +181,6 @@ export default function StatisticsScreen() {
           // RNS only calls configureWithTransparentBackground when the header's
           // backgroundColor has alpha 0 — otherwise the bar is opaque (black in
           // dark mode). Relying on headerTransparent alone isn't enough here.
-          // headerStyle is spread first so Android keeps its opaque header.
           ...(Platform.OS === 'ios'
             ? { headerTransparent: true, headerStyle: { backgroundColor: 'transparent' } }
             : null),
@@ -191,11 +190,11 @@ export default function StatisticsScreen() {
           close button is the only way out. */}
       <View className="flex-1 bg-background">
         {isLoading && !stats ? (
-          <View className="flex-1 items-center justify-center">
+          <View className="flex-1 items-center justify-center" style={{ paddingTop: contentInsetTop }}>
             <Text className="text-zinc-400">{t('common:loading')}</Text>
           </View>
         ) : isEmpty ? (
-          <View className="flex-1 items-center justify-center">
+          <View className="flex-1 items-center justify-center" style={{ paddingTop: contentInsetTop }}>
             <Host style={{ width: 64, height: 64 }}>
               <Icon name={barChartIcon} size={64} color={theme.text} />
             </Host>
@@ -207,12 +206,14 @@ export default function StatisticsScreen() {
             </Text>
           </View>
         ) : (
+          <FrostedHeaderFrame>
           <ScrollView
             ref={scrollRef}
             onLayout={onTabletLayout}
             contentInsetAdjustmentBehavior="automatic"
             contentContainerStyle={{ 
               paddingHorizontal: 16,
+              paddingTop: contentInsetTop,
               paddingBottom: insets.bottom,
               ...tabletContentStyle
             }}
@@ -229,6 +230,7 @@ export default function StatisticsScreen() {
             <StatsSection title={t('byPerson')} rows={byUserRows} />
             <StatsSection title={t('byCategory')} rows={byCategoryRows} />
           </ScrollView>
+          </FrostedHeaderFrame>
         )}
       </View>
     </View>
