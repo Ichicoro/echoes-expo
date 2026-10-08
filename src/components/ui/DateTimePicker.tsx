@@ -61,7 +61,7 @@ function WebDateTimeInput({ value, mode = 'date', onValueChange, accentColor, st
       }
     },
     style: {
-      fontFamily: useSystemFont ? undefined : 'Figtree',
+      fontFamily: useSystemFont ? undefined : 'Google Sans Flex Rounded',
       fontSize: 16,
       color: theme.text,
       backgroundColor: theme.backgroundElement,

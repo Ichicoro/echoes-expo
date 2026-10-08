@@ -1,6 +1,9 @@
 import { SymbolView, type SymbolViewProps } from '@/components/ui/SymbolView';
 import { Pressable, View } from '@/tw';
-import { Platform } from 'react-native';
+import { useState } from 'react';
+
+const SWATCH_SIZE = 36;
+const MIN_GAP = 12;
 
 /** Curated palette; the first entry (`null`) resets to the theme's default accent. */
 const PRESETS: (string | null)[] = [
@@ -38,8 +41,19 @@ export function AccentColorSwatches({
   dynamicColor,
   dynamicLabel,
 }: AccentColorSwatchesProps) {
+  // Spread the columns across the full row so the grid doesn't leave a ragged gap on the right;
+  // the last row stays left-aligned on the same column grid.
+  const [width, setWidth] = useState(0);
+  const columns = Math.max(1, Math.floor((width + MIN_GAP) / (SWATCH_SIZE + MIN_GAP)));
+  const columnGap =
+    width > 0 && columns > 1 ? (width - columns * SWATCH_SIZE) / (columns - 1) : MIN_GAP;
+
   return (
-    <View className="flex-row flex-wrap gap-3 bg-background-element">
+    <View
+      className="w-full flex-row flex-wrap bg-background-element"
+      style={{ columnGap, rowGap: MIN_GAP }}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+    >
       {PRESETS.map((color) => (
         <Swatch
           key={color ?? 'default'}
@@ -84,7 +98,6 @@ function Swatch({ color, selected, onPress, accessibilityLabel, icon }: SwatchPr
             name={selected ? { ios: 'checkmark', android: 'check' } : icon!}
             size={24}
             tintColor="white"
-            style={Platform.OS === "android" ? { transform: [{ translateX: 2 }, { translateY: 2 }]} : undefined}
           />
         )}
       </View>

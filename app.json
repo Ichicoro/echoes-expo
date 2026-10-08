@@ -100,7 +100,7 @@
         {
           "ios": {
             "fonts": [
-              "./assets/Figtree-VariableFont_wght.ttf",
+              "./assets/google-sans-flex/GoogleSansFlexRounded-Variable.ttf",
               "./assets/basteleur/fonts/otf/Basteleur-Bold.otf",
               "./assets/basteleur/fonts/otf/Basteleur-Moonlight.otf",
               "./assets/martian-mono/MartianMono-Regular.ttf",
@@ -110,22 +110,22 @@
           "android": {
             "fonts": [
               {
-                "fontFamily": "Figtree",
+                "fontFamily": "Google Sans Flex Rounded",
                 "fontDefinitions": [
                   {
-                    "path": "./assets/static-figtree/Figtree-Regular.ttf",
+                    "path": "./assets/google-sans-flex/GoogleSansFlexRounded-Regular.ttf",
                     "weight": 400
                   },
                   {
-                    "path": "./assets/static-figtree/Figtree-Medium.ttf",
+                    "path": "./assets/google-sans-flex/GoogleSansFlexRounded-Medium.ttf",
                     "weight": 500
                   },
                   {
-                    "path": "./assets/static-figtree/Figtree-SemiBold.ttf",
+                    "path": "./assets/google-sans-flex/GoogleSansFlexRounded-SemiBold.ttf",
                     "weight": 600
                   },
                   {
-                    "path": "./assets/static-figtree/Figtree-Bold.ttf",
+                    "path": "./assets/google-sans-flex/GoogleSansFlexRounded-Bold.ttf",
                     "weight": 700
                   }
                 ]

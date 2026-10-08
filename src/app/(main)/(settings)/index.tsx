@@ -3,7 +3,7 @@ import { AccentColorSwatches, DYNAMIC_ACCENT, type AccentChoice } from '@/compon
 import { ConnectionIndicator } from '@/components/ui/ConnectionIndicator';
 import { MenuView } from '@/components/ui/MenuView';
 import { NativeSwitch } from '@/components/ui/NativeSwitch';
-import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
+import { Chevron, MenuIndicator, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { SymbolView } from '@/components/ui/SymbolView';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { APP_NAME } from '@/constants/app';
@@ -203,7 +203,7 @@ export default function SettingsScreen() {
               >
                 <View className="flex-row items-center justify-end gap-1 min-w-[100px]">
                   <Text className="text-foreground-secondary text-right">{themeText[themeMode]}</Text>
-                  <SymbolView name={{ios: "chevron.down", android: "arrow_downward" }} size={14} tintColor={theme.textSecondary} />
+                  <MenuIndicator />
                 </View>
               </MenuView>
             }
@@ -233,7 +233,7 @@ export default function SettingsScreen() {
                   <Text className="text-foreground-secondary text-right">
                     {language ? LANGUAGE_LABELS[language] : t('language.system')}
                   </Text>
-                  <SymbolView name={{ios: "chevron.down", android: "arrow_downward" }} size={14} tintColor={theme.textSecondary} />
+                  <MenuIndicator />
                 </View>
               </MenuView>
             }
@@ -264,7 +264,7 @@ export default function SettingsScreen() {
                   <Text className="text-foreground-secondary text-right">
                     {genderText[grammaticalGender]}
                   </Text>
-                  <SymbolView name={{ios: "chevron.down", android: "arrow_downward" }} size={14} tintColor={theme.textSecondary} />
+                  <MenuIndicator />
                 </View>
               </MenuView>
             }
@@ -303,7 +303,7 @@ export default function SettingsScreen() {
                   <Text className="text-foreground-secondary text-right">
                     {backgroundTintText[backgroundTint]}
                   </Text>
-                  <SymbolView name={{ios: "chevron.down", android: "arrow_downward" }} size={14} tintColor={theme.textSecondary} />
+                  <MenuIndicator />
                 </View>
               </MenuView>
             }

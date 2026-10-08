@@ -93,14 +93,14 @@ function IosBarButton({
         <Icon name={icon} size={iconSize} color={theme.text} style={iconStyle} />
         <UIText
           textStyle={{
-            fontFamily: useSystemFont ? undefined : 'Figtree',
+            fontFamily: useSystemFont ? undefined : 'Google Sans Flex Rounded',
             fontWeight: '800',
             fontSize: 18,
-            // Matches the tracking the tw Text layer applies to Figtree elsewhere.
+            // Matches the tracking the tw Text layer applies to Google Sans Flex Rounded elsewhere.
             letterSpacing: useSystemFont ? undefined : 0.5,
             color: theme.text,
           }}
-          modifiers={[font({ family: useSystemFont ? undefined : 'Figtree', textStyle: 'body', weight: 'heavy' })]}
+          modifiers={[font({ family: useSystemFont ? undefined : 'Google Sans Flex Rounded', textStyle: 'body', weight: 'heavy' })]}
         >
           {label}
         </UIText>
@@ -154,10 +154,10 @@ function AndroidBarButton({
       <ComposeExtendedFloatingActionButton.Text>
         <UIText
           textStyle={{
-            fontFamily: useSystemFont ? undefined : 'Figtree',
+            fontFamily: useSystemFont ? undefined : 'Google Sans Flex Rounded',
             fontWeight: '500',
             fontSize: 18,
-            // Matches the tracking the tw Text layer applies to Figtree elsewhere.
+            // Matches the tracking the tw Text layer applies to Google Sans Flex Rounded elsewhere.
             letterSpacing: useSystemFont ? undefined : 0.5,
             color: contentColor,
           }}

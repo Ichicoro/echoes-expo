@@ -30,12 +30,12 @@ View.displayName = 'CSS(View)';
 const FONT_FAMILY_CLASS_RE =
   /\bfont-(?!thin\b|extralight\b|light\b|normal\b|medium\b|semibold\b|bold\b|extrabold\b|black\b|italic\b|not-italic\b)\S+/;
 
-// Defaults text-bearing elements to Figtree unless the caller already picked a font family, or
+// Defaults text-bearing elements to Google Sans Flex Rounded unless the caller already picked a font family, or
 // the user opted into the system font — then no family is set and the OS default renders.
 const withDefaultFontFamily = (className: string | undefined, useSystemFont: boolean) => {
   const hasFontFamilyClass = className ? FONT_FAMILY_CLASS_RE.test(className) : false;
   if (hasFontFamilyClass || useSystemFont) return className;
-  return ['font-figtree', className].filter(Boolean).join(' ');
+  return ['font-google-sans', className].filter(Boolean).join(' ');
 };
 
 export type TextType =
@@ -83,7 +83,7 @@ export const Text = (props: TextProps) => {
     const base = [
       !useSystemFont && textBase,
       themeColor && { color: theme[themeColor] },
-      type && (useSystemFont ? systemTextTypeStyles : textTypeStyles)[type],
+      type && textTypeStyles[type],
       style,
     ];
     if (minimumFontSize == null) return base;
@@ -105,31 +105,17 @@ export const Text = (props: TextProps) => {
 };
 Text.displayName = 'CSS(Text)';
 
-// Figtree reads lighter and tighter than Space Grotesk did at the same nominal weight, so every
-// text type carries a little tracking, and iOS — which renders Figtree from the variable font's
-// named instances (300-900) — steps each weight up. Android ships static Figtree cuts, which are
-// already sturdy enough at their nominal weight. None of this applies to the system font.
+// A little tracking under every text type, carried over from the Figtree days and kept so the
+// app's spacing doesn't shift. iOS (variable font) and Android (static cuts) render Google Sans
+// Flex at the same nominal weights. None of this applies to the system font.
 const LETTER_SPACING = 0.5;
 
 type FontWeight = 400 | 500 | 600 | 700 | 800 | 900;
 
-/**
- * iOS weight bump. Body copy (400/500) climbs two steps, where Figtree's thinness shows most;
- * heavier types climb one, so they stay distinct instead of all pinning to the 900 ceiling.
- */
-const IOS_WEIGHT_STEP: Record<FontWeight, FontWeight> = {
-  400: 600,
-  500: 700,
-  600: 700,
-  700: 800,
-  800: 900,
-  900: 900,
-};
-
 /** Baseline tracking, applied under every Text and TextInput so untyped callers get it too. */
 const textBase = { letterSpacing: LETTER_SPACING };
 
-const createTextTypeStyles = (figtree: boolean) => {
+const createTextTypeStyles = () => {
   const textType = ({
     fontSize,
     lineHeight,
@@ -141,7 +127,7 @@ const createTextTypeStyles = (figtree: boolean) => {
   }): TextStyle => ({
     fontSize,
     lineHeight,
-    fontWeight: figtree && Platform.OS === 'ios' ? IOS_WEIGHT_STEP[fontWeight] : fontWeight,
+    fontWeight,
   });
 
   return StyleSheet.create({
@@ -162,8 +148,7 @@ const createTextTypeStyles = (figtree: boolean) => {
   });
 };
 
-const textTypeStyles = createTextTypeStyles(true);
-const systemTextTypeStyles = createTextTypeStyles(false);
+const textTypeStyles = createTextTypeStyles();
 
 export const ScrollView = forwardRef<
   RNScrollView,

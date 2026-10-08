@@ -210,11 +210,22 @@ export function Chevron({ color }: { color?: string }) {
       name={{ ios: "chevron.right", android: "chevron_forward" }}
       size={Platform.select({ ios: 14, android: 24, default: 18 })}
       tintColor={color ?? '#999'}
-      // Android's Material glyph sits above the centre of its box, so it reads high next to row text.
       style={{
         opacity: 0.5,
-        transform: Platform.OS === 'android' ? [{translateX: 5}, { translateY: 3 }] : undefined,
+        transform: Platform.OS === 'android' ? [{ translateX: 5 }] : undefined,
       }}
+    />
+  );
+}
+
+/** Marks a row's trailing value as opening a menu of choices, as opposed to `Chevron`'s navigation. */
+export function MenuIndicator({ color }: { color?: string }) {
+  return (
+    <SymbolView
+      name={{ ios: "chevron.up.chevron.down", android: "unfold_more" }}
+      size={Platform.select({ ios: 14, android: 20, default: 18 })}
+      tintColor={color ?? '#999'}
+      style={{ opacity: 0.5 }}
     />
   );
 }

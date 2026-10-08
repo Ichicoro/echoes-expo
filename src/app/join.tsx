@@ -258,7 +258,7 @@ export default function JoinBoardScreen() {
                     letterSpacing: useSystemFont ? undefined : 0.5,
                     textAlign: 'center',
                     marginTop: 4,
-                    fontFamily: useSystemFont ? undefined : 'Figtree',
+                    fontFamily: useSystemFont ? undefined : 'Google Sans Flex Rounded',
                   },
                   messageStyle,
                 ]}

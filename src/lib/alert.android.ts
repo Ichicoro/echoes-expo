@@ -3,7 +3,7 @@ import { Alert as RNAlert, type AlertButton } from 'react-native';
 import { enqueueAlert, hasAlertHost } from './alert-queue';
 
 // Android's stock AlertDialog is the one piece of the app that ignores the theme entirely —
-// no accent tint, no Figtree, its own corner radius. This routes the same `Alert.alert` calls
+// no accent tint, no Google Sans Flex Rounded, its own corner radius. This routes the same `Alert.alert` calls
 // to the in-app dialog rendered by `AlertHost` instead. iOS and web keep their platform
 // dialogs (see `alert.ts`), which already look native there.
 function androidAlert(title: string, message?: string, buttons?: AlertButton[]) {

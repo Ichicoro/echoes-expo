@@ -938,7 +938,7 @@ function ParticipantRow({
               }
             >
               {participant.isActive && (
-                <SymbolView name={{ ios: "checkmark", android: "check" }} size={Platform.OS === "ios" ? 12 : 20} tintColor={theme.onAccent} style={Platform.OS !== "ios" ? { transform: [{ translateX: 2 }, { translateY: 2 }] } : undefined} />
+                <SymbolView name={{ ios: "checkmark", android: "check" }} size={Platform.OS === "ios" ? 12 : 16} tintColor={theme.onAccent} />
               )}
             </View>
             <Text

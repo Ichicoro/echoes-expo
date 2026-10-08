@@ -8,7 +8,7 @@ import * as Font from 'expo-font';
 // Imported only from web-specific modules so the .ttf assets stay out of the
 // native bundles.
 const APP_FONTS: Record<string, number> = {
-  Figtree: require('@/assets/Figtree-VariableFont_wght.ttf'),
+  'Google Sans Flex Rounded': require('@/assets/google-sans-flex/GoogleSansFlexRounded-Variable.ttf'),
   'Basteleur-Bold': require('@/assets/basteleur/fonts/otf/Basteleur-Bold.otf'),
   'Basteleur-Moonlight': require('@/assets/basteleur/fonts/otf/Basteleur-Moonlight.otf'),
   'Martian Mono': require('@/assets/martian-mono/MartianMono-Regular.ttf'),

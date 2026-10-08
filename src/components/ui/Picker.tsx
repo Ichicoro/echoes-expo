@@ -55,6 +55,7 @@ export function Picker<T extends string>({
 }: PickerProps<T>) {
   const theme = useTheme();
   const backgroundTint = useSettingsStore((s) => s.backgroundTint);
+  const useSystemFont = useSettingsStore((s) => s.useSystemFont);
   const selectedIndex = options.findIndex((opt) => opt.value === value);
 
   if (Platform.OS === 'android') {
@@ -73,7 +74,16 @@ export function Picker<T extends string>({
               modifiers={[weight(1)]}
             >
               <SegmentedButton.Label>
-                <Text color={index === selectedIndex ? 'white' : textColor} style={{ fontSize: 16 }}>
+                <Text
+                  color={index === selectedIndex ? 'white' : textColor}
+                  style={{
+                    fontSize: 14,
+                    // Compose text sits outside the tw Text layer, so it needs the app font and
+                    // tracking spelled out.
+                    fontFamily: useSystemFont ? undefined : 'Google Sans Flex Rounded',
+                    letterSpacing: useSystemFont ? undefined : 0.5,
+                  }}
+                >
                   {opt.label}
                 </Text>
               </SegmentedButton.Label>
