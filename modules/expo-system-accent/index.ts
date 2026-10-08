@@ -1,9 +1,18 @@
 import { requireOptionalNativeModule } from 'expo';
 
+/** The system's page / card / selected surface tones for one color scheme, as `#rrggbb`. */
+export interface SystemSurfaces {
+  background: string;
+  backgroundElement: string;
+  backgroundSelected: string;
+}
+
 /** The system's primary tone for each color scheme, as `#rrggbb`. */
 export interface SystemAccentPalette {
   light: string;
   dark: string;
+  /** Missing on dev builds compiled before the module reported surfaces. */
+  surfaces?: Record<'light' | 'dark', SystemSurfaces>;
 }
 
 interface ExpoSystemAccentModule {

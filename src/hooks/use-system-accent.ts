@@ -17,9 +17,8 @@ export function useSystemAccentPalette(): SystemAccentPalette | null {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
       const next = getSystemAccentPalette();
-      setPalette((current) =>
-        current?.light === next?.light && current?.dark === next?.dark ? current : next
-      );
+      // Compared whole: a scheme-style change can move the surfaces without touching the primary.
+      setPalette((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
     });
     return () => subscription.remove();
   }, []);

@@ -108,6 +108,14 @@ function hslToHex({ h, s, l }: Hsl): string {
  */
 const MIN_TINT_LIGHTNESS = 0.2;
 
+/** Straight RGB blend from `from` toward `to`; `amount` 0 returns `from`, 1 returns `to`. */
+export function mixHex(from: string, to: string, amount: number): string {
+  const a = hexToRgb(from);
+  const b = hexToRgb(to);
+  const mix = (c: number, t: number) => Math.round(c + (t - c) * amount);
+  return rgbToHex(mix(a[0], b[0]), mix(a[1], b[1]), mix(a[2], b[2]));
+}
+
 /**
  * Pulls a neutral surface toward the accent's hue — the Material You trick, dialled way down.
  *

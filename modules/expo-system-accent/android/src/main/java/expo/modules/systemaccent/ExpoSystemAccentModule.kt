@@ -16,6 +16,11 @@ import expo.modules.kotlin.modules.ModuleDefinition
  *
  * Returns null below API 31, and on devices whose OEM skin doesn't ship dynamic color the ramp
  * is a static blue fallback rather than an error — indistinguishable from a blue wallpaper here.
+ *
+ * `surfaces` carries the system's own surface tones for each scheme, so the app's page / card /
+ * selected ladder matches what Material You apps paint instead of being guessed from the accent.
+ * API 34 publishes the M3 surface roles directly (which also follow the system's scheme variant,
+ * e.g. Expressive); 31–33 only have the raw neutral ramp, sampled at the closest tones.
  */
 class ExpoSystemAccentModule : Module() {
   override fun definition() = ModuleDefinition {
@@ -28,6 +33,7 @@ class ExpoSystemAccentModule : Module() {
       mapOf(
         "light" to context.colorHex(android.R.color.system_accent1_600),
         "dark" to context.colorHex(android.R.color.system_accent1_200),
+        "surfaces" to context.surfaces(),
       )
     }
   }
@@ -36,3 +42,38 @@ class ExpoSystemAccentModule : Module() {
 /** Framework colors are opaque, so the alpha byte is dropped rather than encoded. */
 private fun Context.colorHex(resId: Int): String =
   String.format("#%06X", 0xFFFFFF and resources.getColor(resId, theme))
+
+private fun Context.surfaces(): Map<String, Map<String, String>> =
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+    mapOf(
+      "light" to surfaceLadder(
+        android.R.color.system_surface_container_light,
+        android.R.color.system_surface_container_lowest_light,
+        android.R.color.system_surface_container_highest_light,
+      ),
+      "dark" to surfaceLadder(
+        android.R.color.system_surface_dark,
+        android.R.color.system_surface_container_high_dark,
+        android.R.color.system_surface_container_highest_dark,
+      ),
+    )
+  } else {
+    mapOf(
+      "light" to surfaceLadder(
+        android.R.color.system_neutral1_50,
+        android.R.color.system_neutral1_10,
+        android.R.color.system_neutral1_100,
+      ),
+      "dark" to surfaceLadder(
+        android.R.color.system_neutral1_900,
+        android.R.color.system_neutral1_800,
+        android.R.color.system_neutral1_700,
+      ),
+    )
+  }
+
+private fun Context.surfaceLadder(background: Int, element: Int, selected: Int) = mapOf(
+  "background" to colorHex(background),
+  "backgroundElement" to colorHex(element),
+  "backgroundSelected" to colorHex(selected),
+)

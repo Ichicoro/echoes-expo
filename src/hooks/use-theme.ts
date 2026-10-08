@@ -7,7 +7,7 @@ import { Colors, DEFAULT_ACCENT } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSystemAccentPalette } from '@/hooks/use-system-accent';
 import { accentPalette } from '@/lib/accent-palette';
-import { tintSurface } from '@/lib/color';
+import { mixHex, tintSurface } from '@/lib/color';
 import { useSettingsStore, type BackgroundTint } from '@/store/settings';
 import { useMemo } from 'react';
 import { Platform } from 'react-native';
@@ -72,6 +72,19 @@ const ANDROID_TINT_SCALE: Record<Exclude<BackgroundTint, 'off'>, number> = {
   strong: 1.1,
 };
 
+/**
+ * With Material You on, the surfaces come from the system rather than from `tintSurface`: mixing
+ * the accent's HSL hue into a near-black grey drifts warm hues (reds, pinks, oranges) into brown,
+ * which never matches the tonal surfaces every other app on the device paints. The level now
+ * blends between the neutral base and the system surface; `medium` (the default) is the system's
+ * own tone exactly, so `strong` has nowhere further to go without leaving the M3 scheme.
+ */
+const SYSTEM_SURFACE_MIX: Record<Exclude<BackgroundTint, 'off'>, number> = {
+  subtle: 0.5,
+  medium: 1,
+  strong: 1,
+};
+
 function scaleTint(level: SurfaceTint, name: Exclude<BackgroundTint, 'off'>): SurfaceTint {
   if (Platform.OS !== 'android') return level;
   // Clamped because a scaled level asking for more than a full mix is read by `tintSurface` as
@@ -99,24 +112,45 @@ export function useTheme() {
     // build or device without dynamic color falls back to whatever the user picked by hand.
     // The system's light-scheme primary is the seed there: it's the same hue as its dark
     // counterpart but sits mid-ramp, where it can carry the palette's full chroma.
-    const accentSeed =
-      (dynamicAccent ? systemAccent?.light : null) ?? accentColor ?? DEFAULT_ACCENT;
+    const systemPalette = dynamicAccent ? systemAccent : null;
+    const accentSeed = systemPalette?.light ?? accentColor ?? DEFAULT_ACCENT;
     const roles = accentPalette(accentSeed, mode);
     const accent = roles.accent;
-    const ladder = mode === 'dark' ? DARK_SURFACE_TINT : SURFACE_TINT;
-    const level =
-      backgroundTint === 'off' ? null : scaleTint(ladder[backgroundTint], backgroundTint);
+    const surfaces = surfaceColors();
 
     return {
       ...base,
       ...roles,
       /** The color the accent roles were derived from, for APIs that build their own scheme. */
       accentSeed,
-      ...(level && {
+      /**
+       * Seed for Compose `Host`s and `useMaterialColors`. Undefined while Material You is in use,
+       * so expo-ui falls back to the system's own dynamic scheme: re-deriving one from the
+       * primary alone builds its secondary and neutral ramps from a single hue, which drifts
+       * warm seeds into brown containers that no other app on the device shows.
+       */
+      materialSeed: systemPalette ? undefined : accentSeed,
+      ...surfaces,
+    };
+
+    function surfaceColors() {
+      if (backgroundTint === 'off') return null;
+      const system = systemPalette?.surfaces?.[mode];
+      if (system) {
+        const amount = SYSTEM_SURFACE_MIX[backgroundTint];
+        return {
+          background: mixHex(base.background, system.background, amount),
+          backgroundElement: mixHex(base.backgroundElement, system.backgroundElement, amount),
+          backgroundSelected: mixHex(base.backgroundSelected, system.backgroundSelected, amount),
+        };
+      }
+      const ladder = mode === 'dark' ? DARK_SURFACE_TINT : SURFACE_TINT;
+      const level = scaleTint(ladder[backgroundTint], backgroundTint);
+      return {
         background: tintSurface(base.background, accent, level.background),
         backgroundElement: tintSurface(base.backgroundElement, accent, level.backgroundElement),
         backgroundSelected: tintSurface(base.backgroundSelected, accent, level.backgroundSelected),
-      }),
-    };
+      };
+    }
   }, [base, mode, accentColor, dynamicAccent, systemAccent, backgroundTint]);
 }
