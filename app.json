@@ -2,7 +2,7 @@
   "expo": {
     "name": "Echoes",
     "slug": "echoes",
-    "version": "2026.10",
+    "version": "2026.10.1",
     "orientation": "portrait",
     "scheme": "echoes",
     "userInterfaceStyle": "automatic",
@@ -17,7 +17,7 @@
     "ios": {
       "icon": "./assets/app-icon.icon",
       "bundleIdentifier": "sh.zelda.echoes",
-      "buildNumber": "50",
+      "buildNumber": "51",
       "appleTeamId": "ZK989FQ3CP",
       "associatedDomains": [
         "applinks:echoes.zelda.sh"
@@ -35,7 +35,7 @@
       },
       "predictiveBackGestureEnabled": true,
       "package": "sh.zelda.echoes",
-      "versionCode": 50,
+      "versionCode": 51,
       "intentFilters": [
         {
           "action": "VIEW",
