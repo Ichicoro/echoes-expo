@@ -18,7 +18,9 @@ export function setApiToken(token: string | null) {
 }
 
 export function setApiBaseUrl(url: string) {
-  apiClient.defaults.baseURL = url;
+  // axios tolerates a trailing slash, but anything concatenating baseURL with
+  // a server path (e.g. avatar "/media/...") would produce "//media" and 404.
+  apiClient.defaults.baseURL = url.replace(/\/+$/, '');
 }
 
 interface PaginatedResponse<T> {
