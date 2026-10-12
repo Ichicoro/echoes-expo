@@ -69,7 +69,7 @@ export default function SettingsScreen() {
   const resolvedScheme = useResolvedThemeMode();
   // const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
   const [registeringDevice, setRegisteringDevice] = useState(false);
   // Null wherever Material You doesn't exist, which is what hides the swatch for it.
   const systemAccent = useSystemAccentPalette();
@@ -162,7 +162,7 @@ export default function SettingsScreen() {
           onPress={() => router.back()}
         />
       </Stack.Toolbar> */}
-      <FrostedHeaderFrame>
+      <FrostedHeaderFrame scrollOffset={scrollOffset}>
       <ScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}

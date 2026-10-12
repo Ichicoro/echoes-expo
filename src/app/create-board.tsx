@@ -23,7 +23,7 @@ export default function CreateBoardScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
   const theme = useTheme();
   const { show: showToast } = useToast();
   const createBoard = useBoardStore((s) => s.createBoard);
@@ -76,7 +76,7 @@ export default function CreateBoardScreen() {
 
   return (
     <View className="flex-1">
-      <FrostedHeaderFrame>
+      <FrostedHeaderFrame scrollOffset={scrollOffset}>
       <ScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}

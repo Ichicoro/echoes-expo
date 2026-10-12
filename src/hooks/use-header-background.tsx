@@ -56,6 +56,8 @@ export function headerBackgroundOptions(theme: { background: string }): NativeSt
  *
  * Spread `headerOptions` into the screen's `Stack.Screen` options (after `useHeaderGlobalStyle`)
  * and pass `scrollRef` as the scroll view's `ref` (typed through `T` for anything but a ScrollView).
+ * On Android, hand `scrollOffset` to {@link FrostedHeaderFrame} so the frost only shows once
+ * the content has scrolled off the top.
  *
  * The lift goes through no JS per frame: with a `headerBackground`, the native stack draws its
  * header transparent over a view it lays out at the header's height, and that view's color is
@@ -67,6 +69,7 @@ export function headerBackgroundOptions(theme: { background: string }): NativeSt
 export function useScrollAwareHeader<T extends Component = ScrollView>(): {
   headerOptions: NativeStackNavigationOptions;
   scrollRef: AnimatedRef<T>;
+  scrollOffset: SharedValue<number>;
   contentInsetTop: number;
 } {
   const scrollRef = useAnimatedRef<T>();
@@ -86,21 +89,28 @@ export function useScrollAwareHeader<T extends Component = ScrollView>(): {
     };
   }, [offset]);
 
-  return { headerOptions, scrollRef, contentInsetTop: Platform.OS === 'android' ? headerHeight : 0 };
+  return { headerOptions, scrollRef, scrollOffset: offset, contentInsetTop: Platform.OS === 'android' ? headerHeight : 0 };
 }
 
 /**
- * Frosts whatever scrolls under the transparent Android header. Wraps the screen's scroll
- * view (the blur can only sample a view it sits outside of); elsewhere it's a pass-through.
+ * Frosts whatever scrolls under the transparent Android header, once `scrollOffset` (from
+ * {@link useScrollAwareHeader}) leaves the top. Wraps the screen's scroll view (the blur can
+ * only sample a view it sits outside of); elsewhere it's a pass-through.
  */
-export function FrostedHeaderFrame({ children }: { children: ReactNode }) {
+export function FrostedHeaderFrame({
+  children,
+  scrollOffset,
+}: {
+  children: ReactNode;
+  scrollOffset: SharedValue<number>;
+}) {
   const blurTargetRef = useRef<View>(null);
   const headerHeight = useHeaderHeight();
   if (Platform.OS !== 'android') return children;
   return (
     <View style={{ flex: 1 }}>
       <BlurTarget ref={blurTargetRef}>{children}</BlurTarget>
-      <HeaderBlur target={blurTargetRef} headerHeight={headerHeight} />
+      <HeaderBlur target={blurTargetRef} headerHeight={headerHeight} scrollOffset={scrollOffset} />
     </View>
   );
 }

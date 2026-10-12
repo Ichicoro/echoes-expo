@@ -16,7 +16,7 @@ export default function PushNotificationsConsentScreen() {
   const { t } = useTranslation('consent');
   const navigation = useNavigation();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
   const theme = useTheme();
   const markPushNotificationsPromptSeen = useSettingsStore((s) => s.markPushNotificationsPromptSeen);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,7 +60,7 @@ export default function PushNotificationsConsentScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <FrostedHeaderFrame>
+      <FrostedHeaderFrame scrollOffset={scrollOffset}>
       <ScrollView
         ref={scrollRef}
         className="bg-background"

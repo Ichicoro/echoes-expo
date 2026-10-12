@@ -140,7 +140,7 @@ export default function StatisticsScreen() {
   const theme = useTheme();
   const themeMode = useResolvedThemeMode();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
   const router = useRouter();
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
     useTabletContentStyle();
@@ -216,7 +216,7 @@ export default function StatisticsScreen() {
             </Text>
           </View>
         ) : (
-          <FrostedHeaderFrame>
+          <FrostedHeaderFrame scrollOffset={scrollOffset}>
           <ScrollView
             ref={scrollRef}
             onLayout={onTabletLayout}

@@ -27,7 +27,7 @@ export default function UserSettingsScreen() {
   const genderContext = useGenderContext();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const currentUser = useUserStore((s) => s.currentUser);
   const uploadProfilePicture = useUserStore((s) => s.uploadProfilePicture);
@@ -156,7 +156,7 @@ export default function UserSettingsScreen() {
           ...scrollHeaderOptions,
         }}
       />
-      <FrostedHeaderFrame>
+      <FrostedHeaderFrame scrollOffset={scrollOffset}>
       <ScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}

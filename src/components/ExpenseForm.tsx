@@ -136,7 +136,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const shareReceipt = useShareReceipt();
   const theme = useTheme();
@@ -428,7 +428,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
             </HeaderButton>
           ),
       }} />
-      <FrostedHeaderFrame>
+      <FrostedHeaderFrame scrollOffset={scrollOffset}>
       <KeyboardAwareScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}

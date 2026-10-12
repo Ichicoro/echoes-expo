@@ -14,7 +14,7 @@ export default function CrashReportingConsentScreen() {
   const { t } = useTranslation('consent');
   const navigation = useNavigation();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
   const theme = useTheme();
   const answerCrashReportingPrompt = useSettingsStore((s) => s.answerCrashReportingPrompt);
 
@@ -42,7 +42,7 @@ export default function CrashReportingConsentScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <FrostedHeaderFrame>
+      <FrostedHeaderFrame scrollOffset={scrollOffset}>
       <ScrollView
         ref={scrollRef}
         className="bg-background"

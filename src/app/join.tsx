@@ -40,7 +40,7 @@ export default function JoinBoardScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const joinBoard = useBoardStore((s) => s.joinBoard);
   const useSystemFont = useSettingsStore((s) => s.useSystemFont);
@@ -177,7 +177,7 @@ export default function JoinBoardScreen() {
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <FrostedHeaderFrame>
+        <FrostedHeaderFrame scrollOffset={scrollOffset}>
         <ScrollView
           ref={scrollRef}
           className="flex-1 bg-background"

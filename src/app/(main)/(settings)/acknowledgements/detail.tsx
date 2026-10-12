@@ -12,7 +12,7 @@ export default function AcknowledgementDetailScreen() {
   const { name, source } = useLocalSearchParams<{ name: string; source?: string }>();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
     useTabletContentStyle();
 
@@ -31,7 +31,7 @@ export default function AcknowledgementDetailScreen() {
           ...scrollHeaderOptions,
         }}
       />
-      <FrostedHeaderFrame>
+      <FrostedHeaderFrame scrollOffset={scrollOffset}>
       <ScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}

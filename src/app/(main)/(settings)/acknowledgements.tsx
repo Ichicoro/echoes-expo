@@ -13,7 +13,7 @@ export default function AcknowledgementsScreen() {
   const { t } = useTranslation('settings');
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
   const theme = useTheme();
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
     useTabletContentStyle();
@@ -30,7 +30,7 @@ export default function AcknowledgementsScreen() {
           ...scrollHeaderOptions,
         }}
       />
-      <FrostedHeaderFrame>
+      <FrostedHeaderFrame scrollOffset={scrollOffset}>
       <ScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}

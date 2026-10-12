@@ -5,6 +5,7 @@ import { BlurTargetView, BlurView } from 'expo-blur';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState, type RefObject } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
+import Animated, { useAnimatedStyle, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSuppressNavigationBarFade } from './NavigationBarFade';
 
@@ -26,6 +27,9 @@ const BLUR_INTENSITY = 60;
 // title is text rather than icon buttons, so the header gets a heavier wash.
 const BOTTOM_TINT_ALPHA = 0.45;
 const HEADER_TINT_ALPHA = 0.6;
+
+// How long the header frost takes to fade in or out as the content leaves or returns to the top.
+const HEADER_FADE_MS = 0;
 
 /**
  * An eased ramp from transparent at the strip's inner edge to opaque at `rampEnd` of the
@@ -56,25 +60,40 @@ export function BlurTarget({ ref, style, ...props }: ViewProps & { ref: RefObjec
 /**
  * A frosted header backing, Telegram-style: a uniform blur filling exactly the header,
  * ending in a hard edge with a hairline under it. The screen sets `headerTransparent` and
- * pads its content by `headerHeight` itself, so rows scroll up under the header.
+ * pads its content by `headerHeight` itself, so rows scroll up under the header. At the top
+ * of the scroll there's nothing under the header to frost, so it fades out there.
  */
-export function HeaderBlur({ target, headerHeight }: { target: RefObject<View | null>; headerHeight: number }) {
+export function HeaderBlur({
+  target,
+  headerHeight,
+  scrollOffset,
+}: {
+  target: RefObject<View | null>;
+  headerHeight: number;
+  scrollOffset: SharedValue<number>;
+}) {
   const theme = useTheme();
+  const fadeStyle = useAnimatedStyle(() => ({
+    opacity: withTiming(scrollOffset.get() > 0 ? 1 : 0, { duration: HEADER_FADE_MS }),
+  }));
   return (
-    <View
+    <Animated.View
       pointerEvents="none"
-      style={{
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        top: 0,
-        height: headerHeight,
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: theme.backgroundSelected,
-      }}
+      style={[
+        {
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: 0,
+          height: headerHeight,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderBottomColor: theme.backgroundSelected,
+        },
+        fadeStyle,
+      ]}
     >
       <EdgeBlurFill target={target} tintAlpha={HEADER_TINT_ALPHA} />
-    </View>
+    </Animated.View>
   );
 }
 

@@ -231,7 +231,7 @@ export default function BoardSettingsScreen() {
   const currentUser = useUserStore((s) => s.currentUser);
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const [isLeaving, setIsLeaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -372,7 +372,7 @@ export default function BoardSettingsScreen() {
           })} />
         </Stack.Toolbar>
       )}
-      <FrostedHeaderFrame>
+      <FrostedHeaderFrame scrollOffset={scrollOffset}>
       <ScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}

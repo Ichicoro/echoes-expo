@@ -17,7 +17,7 @@ export default function DeveloperOptionsScreen() {
   const { t } = useTranslation('developer');
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const resetCrashReportingPrompt = useSettingsStore((s) => s.resetCrashReportingPrompt);
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
@@ -72,7 +72,7 @@ export default function DeveloperOptionsScreen() {
           ...scrollHeaderOptions,
         }}
       />
-      <FrostedHeaderFrame>
+      <FrostedHeaderFrame scrollOffset={scrollOffset}>
       <ScrollView
         ref={scrollRef}
         onLayout={onTabletLayout}

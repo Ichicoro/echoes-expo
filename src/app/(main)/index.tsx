@@ -239,7 +239,7 @@ export default function ExpensesScreen() {
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
     useTabletContentStyle();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader<SectionList<Expense, { title: string }>>();
+  const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader<SectionList<Expense, { title: string }>>();
   const headerHeight = useHeaderHeight();
   const { show: showToast } = useToast();
 
@@ -383,7 +383,7 @@ export default function ExpensesScreen() {
       )}
       </BlurTarget>
       {/* Not FrostedHeaderFrame: the bottom blur samples the same target. */}
-      <HeaderBlur target={blurTargetRef} headerHeight={headerHeight} />
+      <HeaderBlur target={blurTargetRef} headerHeight={headerHeight} scrollOffset={scrollOffset} />
       <BottomProgressiveBlur target={blurTargetRef} />
       <ExpensesBottomBar onOpenBoards={openBoardPicker} onAdd={() => router.push('/add-expense' as never)} />
     </View>

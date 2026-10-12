@@ -22,7 +22,7 @@ export default function BoardInviteScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
-  const { headerOptions: scrollHeaderOptions, scrollRef, contentInsetTop } = useScrollAwareHeader();
+  const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const theme = useTheme();
   const currentBoard = useBoardStore((s) => s.currentBoard);
@@ -85,7 +85,7 @@ export default function BoardInviteScreen() {
   if (!currentBoard) return null;
 
   return (
-    <FrostedHeaderFrame>
+    <FrostedHeaderFrame scrollOffset={scrollOffset}>
     <ScrollView
       ref={scrollRef}
       onLayout={onTabletLayout}
