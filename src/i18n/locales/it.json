@@ -22,7 +22,9 @@
     "edit": "Modifica",
     "areYouSure_feminine": "Sei sicura?",
     "areYouSure_masculine": "Sei sicuro?",
-    "share": "Condividi"
+    "share": "Condividi",
+    "id": "ID",
+    "copiedToClipboard": "Copiato negli appunti"
   },
   "auth": {
     "tagline": "Spese condivise, semplificate.",

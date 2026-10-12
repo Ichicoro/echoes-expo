@@ -20,7 +20,9 @@
     "unknownError": "An unknown error occurred",
     "boardsLoadFailed": "Couldn't load your boards. {{error}}",
     "edit": "Edit",
-    "share": "Share"
+    "share": "Share",
+    "id": "ID",
+    "copiedToClipboard": "Copied to clipboard"
   },
   "auth": {
     "tagline": "Shared expenses, simplified.",

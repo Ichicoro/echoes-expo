@@ -1,3 +1,4 @@
+import { UserProfileSheet } from '@/components/UserProfileSheet';
 import { DoughnutChart } from '@/components/ui/DoughnutChart';
 import { Icon } from '@/components/ui/Icon';
 import { MoneyText } from '@/components/ui/MoneyText';
@@ -12,7 +13,7 @@ import { useBoardStore } from '@/store/board';
 import { useStatsStore } from '@/store/stats';
 import { useUserStore } from '@/store/user';
 import { Text, View } from '@/tw';
-import { userName, type BoardStats } from '@/types';
+import { userName, type BoardStats, type User } from '@/types';
 import { Host } from '@expo/ui';
 import { Stack, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -60,14 +61,22 @@ function BalanceRow({
   );
 }
 
-function BalancesSection({ balances, currentUserId }: { balances: BoardStats['balances']; currentUserId?: string }) {
+function BalancesSection({
+  balances,
+  currentUserId,
+  onUserPress,
+}: {
+  balances: BoardStats['balances'];
+  currentUserId?: string;
+  onUserPress: (user: User) => void;
+}) {
  const { t } = useTranslation('stats');
  return (
   <View>
      <SectionTitle>{t('balances')}</SectionTitle>
      <SegmentedList>
        {balances.map((b) => (
-         <SegmentedRow key={b.user.id}>
+         <SegmentedRow key={b.user.id} onPress={() => onUserPress(b.user)}>
            <BalanceRow balance={b} currentUserId={currentUserId} />
          </SegmentedRow>
        ))}
@@ -142,6 +151,7 @@ export default function StatisticsScreen() {
   const fetchStats = useStatsStore((s) => s.fetchStats);
   const currentUserId = useUserStore((s) => s.currentUser?.id);
   const fetchCurrentUser = useUserStore((s) => s.fetchCurrentUser);
+  const [profileUser, setProfileUser] = useState<User | null>(null);
 
   useEffect(() => {
     if (currentBoard) fetchStats(currentBoard.id);
@@ -224,7 +234,11 @@ export default function StatisticsScreen() {
             </View>
 
             {stats && stats.balances.length > 0 && (
-              <BalancesSection balances={stats.balances} currentUserId={currentUserId} />
+              <BalancesSection
+                balances={stats.balances}
+                currentUserId={currentUserId}
+                onUserPress={setProfileUser}
+              />
             )}
 
             <StatsSection title={t('byPerson')} rows={byUserRows} />
@@ -233,6 +247,8 @@ export default function StatisticsScreen() {
           </FrostedHeaderFrame>
         )}
       </View>
+
+      <UserProfileSheet user={profileUser} onClose={() => setProfileUser(null)} />
     </View>
   );
 }

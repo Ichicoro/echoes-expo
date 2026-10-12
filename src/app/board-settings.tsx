@@ -2,6 +2,7 @@ import { CreateCategorySheet } from '@/components/CreateCategorySheet';
 import { Alert } from '@/lib/alert';
 import { EditFieldSheet } from '@/components/EditFieldSheet';
 import { useToast } from '@/components/ToastProvider';
+import { UserProfileSheet } from '@/components/UserProfileSheet';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { NativeSwitch } from '@/components/ui/NativeSwitch';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
@@ -53,14 +54,19 @@ function UserRow({
   user,
   enabled,
   onRemove,
+  onPress,
   openSwipeableRef,
 }: {
   user: User;
   enabled: boolean;
   onRemove: (user: User) => void;
+  onPress: (user: User) => void;
   openSwipeableRef: React.RefObject<SwipeableMethods | null>;
 }) {
   const swipeableRef = useRef<SwipeableMethods>(null);
+  // Same guard as ExpenseCategoryRow: a drag that snaps back shut still
+  // reaches the Pressable as a tap on release.
+  const isSwiping = useRef(false);
 
   return (
     <Swipeable
@@ -68,12 +74,15 @@ function UserRow({
       enabled={enabled}
       overshootRight
       onSwipeableOpenStartDrag={() => {
+        isSwiping.current = true;
         if (openSwipeableRef.current && openSwipeableRef.current !== swipeableRef.current) {
           openSwipeableRef.current.close();
         }
         openSwipeableRef.current = swipeableRef.current;
       }}
+      onSwipeableCloseStartDrag={() => { isSwiping.current = true; }}
       onSwipeableClose={() => {
+        isSwiping.current = false;
         if (openSwipeableRef.current === swipeableRef.current) {
           openSwipeableRef.current = null;
         }
@@ -87,7 +96,16 @@ function UserRow({
         />
       )}
     >
-      <SegmentedRow>
+      <SegmentedRow
+        onPress={() => {
+          if (isSwiping.current) return;
+          if (openSwipeableRef.current && openSwipeableRef.current !== swipeableRef.current) {
+            openSwipeableRef.current.close();
+            openSwipeableRef.current = null;
+          }
+          onPress(user);
+        }}
+      >
         <View className="flex-row items-center gap-3">
           <UserAvatar user={user} />
           <Text className="text-foreground">{userName(user)}</Text>
@@ -220,6 +238,7 @@ export default function BoardSettingsScreen() {
   const [editingSheet, setEditingSheet] = useState<EditingSheet>(null);
   const [showAddCategory, setShowAddCategory] = useState(false);
   const [editingCategory, setEditingCategory] = useState<ExpenseCategory | null>(null);
+  const [profileUser, setProfileUser] = useState<User | null>(null);
   const theme = useTheme();
   const openSwipeableRef = useRef<SwipeableMethods | null>(null);
   const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
@@ -429,6 +448,7 @@ export default function BoardSettingsScreen() {
                     && user.id !== currentBoard.created_by
                   }
                   onRemove={confirmRemoveUser}
+                  onPress={setProfileUser}
                   openSwipeableRef={openSwipeableRef}
                 />
               ))}
@@ -522,6 +542,8 @@ export default function BoardSettingsScreen() {
               setEditingCategory(null);
             }}
           />
+
+          <UserProfileSheet user={profileUser} onClose={() => setProfileUser(null)} />
         </>
       )}
     </View>
