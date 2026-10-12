@@ -1,11 +1,11 @@
 import { useToast } from '@/components/ToastProvider';
-import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
+import BottomSheet, { BottomSheetScrollView, BottomSheetView } from '@/components/ui/bottom-sheet';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
-import { Pressable, ScrollView, Text, TextInput, View } from '@/tw';
+import { Pressable, Text, TextInput, View } from '@/tw';
 import type { ExpenseCategory } from '@/types';
 import { EmojiKeyboard, type EmojiType } from '@softwhere-uz/react-native-emoji-keyboard';
 import { useRef, useState } from 'react';
@@ -135,7 +135,7 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
     >
       <BottomSheetView>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView
+          <BottomSheetScrollView
             ref={scrollRef}
             className={Platform.select({ ios: 'px-4 pt-5 pb-8', default: 'px-4 pb-6 pt-4' })}
             keyboardShouldPersistTaps="handled"
@@ -262,7 +262,7 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
                 />
               </SegmentedRow>
             </SegmentedList>
-          </ScrollView>
+          </BottomSheetScrollView>
         </KeyboardAvoidingView>
       </BottomSheetView>
     </BottomSheet>

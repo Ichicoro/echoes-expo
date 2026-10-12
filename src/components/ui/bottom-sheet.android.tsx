@@ -7,14 +7,21 @@
 
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useSheetPortal } from '@/hooks/use-sheet-host';
-import type { ComponentType, ReactNode } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { StyleProp, ViewStyle } from 'react-native';
+import type { ScrollView } from '@/tw';
+import type { ComponentProps, ComponentType, ReactNode } from 'react';
+import { createContext, forwardRef, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { ScrollView as RNScrollView, StyleProp, ViewStyle } from 'react-native';
 import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import type { PanGesture } from 'react-native-gesture-handler';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { useCssElement } from 'react-native-css';
+import type { SharedValue } from 'react-native-reanimated';
 import Animated, {
   Easing,
   runOnJS,
+  scrollTo,
+  useAnimatedRef,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -23,8 +30,87 @@ import Animated, {
 const OPEN_DURATION = 280;
 const CLOSE_DURATION = 220;
 const SNAP_BACK_DURATION = 150;
+// Fraction of the sheet's own height, not the window's — a short sheet like
+// UserProfileSheet would otherwise need dragging most of the way off-screen.
 const DISMISS_DISTANCE_RATIO = 0.3;
 const DISMISS_VELOCITY = 800;
+// How far a finger has to travel downward before the sheet takes the drag, so
+// taps on the rows inside still land as presses.
+const PAN_ACTIVATION_DISTANCE = 10;
+const PAN_FAIL_HORIZONTAL_DISTANCE = 20;
+
+interface SheetDragContextValue {
+  panGesture: PanGesture;
+  scrollOffset: SharedValue<number>;
+  translateY: SharedValue<number>;
+}
+
+// Provided from inside the portaled content (context follows where an element
+// is mounted, and the content mounts under SheetHostProvider, not here).
+const SheetDragContext = createContext<SheetDragContextValue | null>(null);
+
+// The sheet's pan covers the whole sheet, so a scrollable body has to tell it
+// where it's scrolled to: dragging down only moves the sheet once the content
+// is back at the top, the way a native bottom sheet hands off nested scrolling.
+// Outside a BottomSheet this is just a ScrollView.
+export const BottomSheetScrollView = forwardRef<
+  RNScrollView,
+  ComponentProps<typeof ScrollView>
+>(function BottomSheetScrollView(props, ref) {
+  const sheet = useContext(SheetDragContext);
+  const animatedRef = useAnimatedRef<RNScrollView>();
+
+  const setRefs = useCallback(
+    (node: RNScrollView | null) => {
+      animatedRef(node);
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+    },
+    [animatedRef, ref],
+  );
+
+  const scrollOffset = sheet?.scrollOffset;
+  const translateY = sheet?.translateY;
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      if (!scrollOffset || !translateY) return;
+      // While the sheet is pulled down, pushing the finger back up should
+      // raise the sheet, not scroll the content underneath it.
+      if (translateY.value > 0) {
+        scrollTo(animatedRef, 0, 0, false);
+        // eslint-disable-next-line react-hooks/immutability
+        scrollOffset.value = 0;
+        return;
+      }
+      scrollOffset.value = e.contentOffset.y;
+    },
+  });
+
+  const panGesture = sheet?.panGesture;
+  const nativeGesture = useMemo(() => {
+    const gesture = Gesture.Native();
+    return panGesture ? gesture.simultaneousWithExternalGesture(panGesture) : gesture;
+  }, [panGesture]);
+
+  // className is resolved here, outside Reanimated's ScrollView —
+  // Animated.createAnimatedComponent(TW.ScrollView) dropped the class
+  // padding entirely.
+  const scrollView = (useCssElement as (...args: unknown[]) => React.ReactElement)(
+    Animated.ScrollView,
+    {
+      // The stretch overscroll would otherwise distort the content while
+      // the sheet itself is being dragged down from the top.
+      overScrollMode: 'never',
+      scrollEventThrottle: 16,
+      ...props,
+      ref: setRefs,
+      onScroll: scrollHandler,
+    },
+    { className: 'style', contentContainerClassName: 'contentContainerStyle' },
+  );
+
+  return <GestureDetector gesture={nativeGesture}>{scrollView}</GestureDetector>;
+});
 
 export function BottomSheetView({
   children,
@@ -83,6 +169,11 @@ export default function BottomSheet({
   const [mounted, setMounted] = useState(isOpen);
   const translateY = useSharedValue(windowHeight);
   const backdropOpacity = useSharedValue(0);
+  const sheetHeight = useSharedValue(0);
+  const scrollOffset = useSharedValue(0);
+  // Finger translation at the point the sheet should start following it —
+  // reset whenever the body is still scrolling back up to its top.
+  const dragAnchor = useSharedValue(0);
   // The close animation's completion callback below crosses from the UI thread
   // back to JS via runOnJS, which isn't guaranteed to flush immediately — if the
   // JS thread is busy (e.g. right after a cold start, mid Fast Refresh), it can
@@ -123,6 +214,9 @@ export default function BottomSheet({
       // render) is the exact pattern this replaced.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setMounted(true);
+      // A previous opening's body may have been left scrolled down; the
+      // freshly mounted one starts at the top.
+      scrollOffset.value = 0;
       translateY.value = withTiming(0, { duration: OPEN_DURATION, easing: Easing.out(Easing.cubic) });
       backdropOpacity.value = withTiming(1, { duration: OPEN_DURATION });
     } else {
@@ -155,25 +249,57 @@ export default function BottomSheet({
     return () => subscription.remove();
   }, [mounted, requestClose]);
 
-  // Both handlers below write `translateY` on the UI thread, which is how
+  // The gesture only depends on `enablePanDownToClose`, so it stays the same
+  // object across renders (call sites pass `onClose` as an inline arrow) —
+  // BottomSheetScrollView links its own native gesture to it.
+  const onCloseRef = useRef(onClose);
+  // eslint-disable-next-line react-hooks/refs
+  onCloseRef.current = onClose;
+  const close = useCallback(() => onCloseRef.current?.(), []);
+
+  // The handlers below write `translateY` on the UI thread, which is how
   // Reanimated shared values are meant to be driven — see the file header for
   // why the React Compiler mutation rules can't model that.
-  const panGesture = Gesture.Pan()
-    .enabled(enablePanDownToClose)
-    .onUpdate((e) => {
-      // eslint-disable-next-line react-hooks/immutability
-      if (e.translationY > 0) translateY.value = e.translationY;
-    })
-    .onEnd((e) => {
-      const shouldClose =
-        e.translationY > windowHeight * DISMISS_DISTANCE_RATIO || e.velocityY > DISMISS_VELOCITY;
-      if (shouldClose) {
-        if (onClose) runOnJS(onClose)();
-      } else {
-        // eslint-disable-next-line react-hooks/immutability
-        translateY.value = withTiming(0, { duration: SNAP_BACK_DURATION });
-      }
-    });
+  const panGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .enabled(enablePanDownToClose)
+        .activeOffsetY(PAN_ACTIVATION_DISTANCE)
+        .failOffsetX([-PAN_FAIL_HORIZONTAL_DISTANCE, PAN_FAIL_HORIZONTAL_DISTANCE])
+        .onStart((e) => {
+          dragAnchor.value = e.translationY;
+        })
+        .onUpdate((e) => {
+          if (scrollOffset.value > 0 && translateY.value <= 0) {
+            dragAnchor.value = e.translationY;
+            return;
+          }
+          // eslint-disable-next-line react-hooks/immutability
+          translateY.value = Math.max(0, e.translationY - dragAnchor.value);
+        })
+        // `close` reads onCloseRef when the gesture ends, never during render.
+        // eslint-disable-next-line react-hooks/refs
+        .onEnd((e) => {
+          if (translateY.value <= 0) return;
+          const shouldClose =
+            translateY.value > sheetHeight.value * DISMISS_DISTANCE_RATIO ||
+            e.velocityY > DISMISS_VELOCITY;
+          if (shouldClose) {
+            runOnJS(close)();
+          } else {
+            // eslint-disable-next-line react-hooks/immutability
+            translateY.value = withTiming(0, { duration: SNAP_BACK_DURATION });
+          }
+        }),
+    // Shared values are stable refs; `close` is stable by construction.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [enablePanDownToClose],
+  );
+
+  const dragContext = useMemo(
+    () => ({ panGesture, scrollOffset, translateY }),
+    [panGesture, scrollOffset, translateY],
+  );
 
   const sheetStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value - keyboardHeight.value }],
@@ -187,12 +313,19 @@ export default function BottomSheet({
       <Pressable style={StyleSheet.absoluteFill} onPress={requestClose}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]} />
       </Pressable>
-      <Animated.View style={[styles.sheet, backgroundStyle, sheetStyle]}>
-        <GestureDetector gesture={panGesture}>
+      <GestureDetector gesture={panGesture}>
+        <Animated.View
+          style={[styles.sheet, backgroundStyle, sheetStyle]}
+          onLayout={(e) => {
+            sheetHeight.value = e.nativeEvent.layout.height;
+          }}
+        >
           <View style={styles.grabberArea} />
-        </GestureDetector>
-        <View style={styles.content}>{children}</View>
-      </Animated.View>
+          <SheetDragContext.Provider value={dragContext}>
+            <View style={styles.content}>{children}</View>
+          </SheetDragContext.Provider>
+        </Animated.View>
+      </GestureDetector>
     </View>
   ) : null;
 

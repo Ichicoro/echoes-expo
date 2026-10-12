@@ -1,10 +1,10 @@
 import { useToast } from '@/components/ToastProvider';
-import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
+import BottomSheet, { BottomSheetScrollView, BottomSheetView } from '@/components/ui/bottom-sheet';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
-import { Pressable, ScrollView, Text, TextInput, View } from '@/tw';
+import { Pressable, Text, TextInput, View } from '@/tw';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { KeyboardTypeOptions, StyleProp, TextStyle } from 'react-native';
@@ -158,7 +158,7 @@ export function EditFieldSheet({
     >
       <BottomSheetView>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView
+          <BottomSheetScrollView
             className={Platform.select({ ios: 'px-4 pt-5 pb-8', default: 'px-4 pb-6 pt-4' })}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
@@ -244,7 +244,7 @@ export function EditFieldSheet({
             {validationError ? (
               <Text className="text-red-500 text-sm mt-2 px-1">{validationError}</Text>
             ) : null}
-          </ScrollView>
+          </BottomSheetScrollView>
         </KeyboardAvoidingView>
       </BottomSheetView>
     </BottomSheet>

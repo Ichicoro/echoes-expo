@@ -1,7 +1,7 @@
 import { EditFieldSheet } from '@/components/EditFieldSheet';
 import { useShareReceipt } from '@/components/ReceiptShareProvider';
 import { useToast } from '@/components/ToastProvider';
-import BottomSheet, { BottomSheetView } from '@/components/ui/bottom-sheet';
+import BottomSheet, { BottomSheetScrollView, BottomSheetView } from '@/components/ui/bottom-sheet';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import DateTimePicker from '@/components/ui/DateTimePicker';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
@@ -19,7 +19,6 @@ import { useUserStore } from '@/store/user';
 import {
   KeyboardAwareScrollView,
   Pressable,
-  ScrollView,
   Text,
   TextInput,
   View,
@@ -707,7 +706,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
           backgroundStyle={{ backgroundColor: theme.background }}
         >
           <BottomSheetView>
-            <ScrollView
+            <BottomSheetScrollView
               className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-3 pt-4' })}
               showsVerticalScrollIndicator={false}
             >
@@ -723,7 +722,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                   setShowDatePicker(false);
                 }}
               />
-            </ScrollView>
+            </BottomSheetScrollView>
           </BottomSheetView>
         </BottomSheet>
       )}
@@ -737,7 +736,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         handleComponent={Platform.OS === 'ios' ? null : undefined}
       >
         <BottomSheetView>
-          <ScrollView
+          <BottomSheetScrollView
             className={Platform.select({ ios: 'px-4 pt-5', android: 'px-4' })}
             showsVerticalScrollIndicator={false}
           >
@@ -776,7 +775,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 <Text className="text-foreground">{t('board:settings.addCategory')}</Text>
               </SegmentedRow>
             </SegmentedList>
-          </ScrollView>
+          </BottomSheetScrollView>
         </BottomSheetView>
       </BottomSheet>
 
@@ -799,7 +798,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         handleComponent={null}
       >
         <BottomSheetView>
-          <ScrollView
+          <BottomSheetScrollView
             className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-10' })}
             showsVerticalScrollIndicator={false}
           >
@@ -822,7 +821,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 </SegmentedRow>
               ))}
             </SegmentedList>
-          </ScrollView>
+          </BottomSheetScrollView>
         </BottomSheetView>
       </BottomSheet>
     </View>
