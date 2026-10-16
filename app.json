@@ -80,7 +80,7 @@
           "imageWidth": 76
         }
       ],
-      "expo-ios-scene-lifecycle-plugin",
+      // "expo-ios-scene-lifecycle-plugin",
       "expo-sharing",
       [
         "expo-navigation-bar",
@@ -161,7 +161,13 @@
             "./assets/sounds/notification_sound.m4a"
           ]
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker",
+      "@sentry/react-native",
+      "expo-image",
+      "expo-localization",
+      "expo-secure-store",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
