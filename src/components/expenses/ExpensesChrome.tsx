@@ -427,7 +427,10 @@ export function ExpenseRowMenu({
   return (
     // Width comes from RN layout (the row fills the list); only the height is measured
     // back out of SwiftUI, which is what `matchContents` on the inner host produces.
-    <Host matchContents={{ vertical: true }} style={{ width: '100%' }}>
+    // `ignoreSafeArea`: a row in a list is already laid out by RN, but the hosting view still
+    // insets its SwiftUI content by any safe area it overlaps (e.g. a side camera cutout),
+    // leaving the row short of the trailing edge with a swipe action peeking out.
+    <Host matchContents={{ vertical: true }} ignoreSafeArea="all" style={{ width: '100%' }}>
       <ContextMenu>
         <ContextMenu.Items>
           {actions.map((action) => (
@@ -441,7 +444,9 @@ export function ExpenseRowMenu({
           ))}
         </ContextMenu.Items>
         <ContextMenu.Trigger>
-          <SwiftUIHostView matchContents>{children}</SwiftUIHostView>
+          {/* Vertical only: matching both axes sizes the row to its intrinsic width, which
+              leaves it shrink-wrapped and exposes the swipe actions behind it. */}
+          <SwiftUIHostView matchContents={{ vertical: true }}>{children}</SwiftUIHostView>
         </ContextMenu.Trigger>
       </ContextMenu>
     </Host>

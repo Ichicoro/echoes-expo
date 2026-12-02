@@ -30,7 +30,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, SectionList, type View as RNView, type ViewStyle } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
-import Animated, { type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SWIPE_ACTION_WIDTH = 70;
@@ -52,8 +52,15 @@ function SwipeActions({
   //   width: Math.max(SWIPE_ACTION_WIDTH, -translation.value - SWIPE_ACTION_WIDTH),
   // }));
 
+  // The actions sit right behind the row, so anything that exposes that slot without a
+  // swipe — the context menu lifting the row on long-press, the press fade — would flash
+  // them. Only show them once the row has actually moved.
+  const revealStyle = useAnimatedStyle(() => ({
+    opacity: translation.value < 0 ? 1 : 0,
+  }));
+
   return (
-    <View className="flex-row h-full -z-10">
+    <Animated.View style={[{ flexDirection: 'row', height: '100%', zIndex: -10 }, revealStyle]}>
       <View
         style={{ height: '100%', width: SWIPE_ACTION_WIDTH, backgroundColor: darkenForWhiteText(theme.accent) }}
       >
@@ -76,7 +83,7 @@ function SwipeActions({
           />
         </Pressable>
       </Animated.View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -166,6 +173,9 @@ function ExpenseRow({
       )}
     >
       <ExpenseRowMenu actions={actions}>
+        {/* Opaque backing for the iOS press fade: the swipe actions sit directly behind
+            the row, so fading the row itself would let them show through. */}
+        <View className="bg-background-element">
         <Pressable
           onPress={() => {
             if (isSwiping.current) return;
@@ -209,6 +219,7 @@ function ExpenseRow({
             </View>
           </View>
         </Pressable>
+        </View>
       </ExpenseRowMenu>
     </Swipeable>
   );

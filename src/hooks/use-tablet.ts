@@ -5,12 +5,16 @@ import {
   type LayoutChangeEvent,
   type ViewStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /**
  * How wide content is allowed to grow on a tablet. Phones are already narrower
  * than this, so the cap only ever bites on a big screen.
  */
 export const TABLET_CONTENT_MAX_WIDTH = 620;
+
+/** The side gutter every screen using this hook lays its content out with. */
+const CONTENT_PADDING = 16;
 
 /** Padding kept beside the column when the container is too narrow to centre it. */
 const TABLET_MIN_CONTENT_PADDING = 32;
@@ -55,20 +59,54 @@ export function useTabletContentStyle(): {
   onLayout: (event: LayoutChangeEvent) => void;
 } {
   const isTablet = useIsTablet();
-  const [containerWidth, setContainerWidth] = useState<number | null>(null);
+  // Side safe-area insets (a side-mounted status bar / camera, a landscape notch) aren't
+  // applied to a scroll view's content by `contentInsetAdjustmentBehavior`, so the gutter
+  // has to clear them itself or rows run under the cutout.
+  //
+  // `useSafeAreaInsets` reports the window's insets wherever it's called, including inside a
+  // sheet that sits nowhere near the cutout. So the scroll view's horizontal frame in the
+  // window is measured, and each side is only padded by the part of the inset it overlaps.
+  const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
+  const [frame, setFrame] = useState<{ x: number; width: number } | null>(null);
+  const containerWidth = frame?.width ?? null;
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {
-    const { width } = event.nativeEvent.layout;
-    setContainerWidth((current) => (current === width ? current : width));
+    const update = (x: number, width: number) =>
+      setFrame((current) =>
+        current && current.x === x && current.width === width ? current : { x, width },
+      );
+    const target = event.currentTarget;
+    // Only a bare view tag (no Fabric element) can't be measured; treat it as full-window.
+    if (typeof target === 'number') {
+      update(0, event.nativeEvent.layout.width);
+      return;
+    }
+    target.measureInWindow((x, _y, width) => update(x, width));
   }, []);
 
+  // Before the first measurement, assume the common case: a full-window screen, which
+  // overlaps the insets entirely. A sheet corrects itself one layout later.
+  const sideInsets = frame
+    ? {
+        left: Math.max(0, insets.left - frame.x),
+        right: Math.max(0, insets.right - (windowWidth - (frame.x + frame.width))),
+      }
+    : { left: insets.left, right: insets.right };
+
   if (!isTablet) {
-    return { contentContainerStyle: { paddingStart: 16 }, onLayout };
+    return {
+      contentContainerStyle: {
+        paddingLeft: CONTENT_PADDING + sideInsets.left,
+        paddingRight: CONTENT_PADDING + sideInsets.right,
+      },
+      onLayout,
+    };
   }
 
   // Until the first layout lands there is nothing to centre against, so fall
   // back to the plain tablet gutter.
-  const paddingHorizontal =
+  const centredGutter =
     containerWidth === null
       ? TABLET_MIN_CONTENT_PADDING
       : Math.max(
@@ -76,5 +114,11 @@ export function useTabletContentStyle(): {
           (containerWidth - TABLET_CONTENT_MAX_WIDTH) / 2,
         );
 
-  return { contentContainerStyle: { paddingHorizontal }, onLayout };
+  return {
+    contentContainerStyle: {
+      paddingLeft: Math.max(centredGutter, TABLET_MIN_CONTENT_PADDING + sideInsets.left),
+      paddingRight: Math.max(centredGutter, TABLET_MIN_CONTENT_PADDING + sideInsets.right),
+    },
+    onLayout,
+  };
 }
