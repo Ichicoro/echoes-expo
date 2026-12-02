@@ -17,6 +17,9 @@
       ],
       "expo-m3-refresh": [
         "./modules/expo-m3-refresh"
+      ],
+      "expo-vertical-bar": [
+        "./modules/expo-vertical-bar"
       ]
     }
   },

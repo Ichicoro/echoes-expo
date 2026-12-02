@@ -1,7 +1,7 @@
 import { useToast } from '@/components/ToastProvider';
 import { Button } from '@/components/ui/Button';
 import { HeaderButton } from '@/components/ui/HeaderButton';
-import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
+import { HeaderCloseButton, useNeedsSheetCloseButton } from '@/components/ui/HeaderCloseButton';
 import { SectionTitle } from '@/components/ui/SegmentedList';
 import { useGenderContext } from '@/hooks/use-gender-context';
 import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
@@ -146,10 +146,13 @@ export default function JoinBoardScreen() {
     }
   }, [rawInput, joinBoard, showToast, showError, t, genderContext]);
 
+  const needsCloseButton = useNeedsSheetCloseButton();
+
   useEffect(() => {
     navigation.setOptions({
       title: t('join.title'),
-      headerLeft: () => <HeaderCloseButton onPress={() => router.back()} />,
+      // Undefined on iPhone, where this is a push: the native back button takes over.
+      headerLeft: needsCloseButton ? () => <HeaderCloseButton onPress={() => router.back()} /> : undefined,
       headerRight: () =>
         isLoading ? (
           <ActivityIndicator size="small" color={theme.accent} />
@@ -161,7 +164,7 @@ export default function JoinBoardScreen() {
       ...headerStyle,
       ...scrollHeaderOptions,
     });
-  }, [navigation, isValid, isLoading, code, headerStyle, scrollHeaderOptions, handleSubmit, t, theme.accent]);
+  }, [navigation, isValid, isLoading, code, headerStyle, scrollHeaderOptions, handleSubmit, t, theme.accent, needsCloseButton]);
 
   if (!authInitialized || !token) {
     return (

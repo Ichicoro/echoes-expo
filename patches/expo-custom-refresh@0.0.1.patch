@@ -36,15 +36,18 @@ index bdf39d17fa815592848a4c1beb1c1f5dd7c61d2f..d1397ecd2ff15568720cfffe8631681b
      const [progress, setProgress] = React.useState(0);
      const [state, setState] = React.useState('idle');
      const handlePullProgress = React.useCallback((event) => {
-@@ -14,7 +14,7 @@ export default function CustomRefreshControl({ refreshing, onRefresh, renderIndi
+@@ -14,9 +14,9 @@ export default function CustomRefreshControl({ refreshing, onRefresh, renderIndi
      const handleShouldRefresh = React.useCallback(() => {
          onRefresh();
      }, [onRefresh]);
 -    const indicatorStyle = React.useMemo(() => [styles.indicator, { height: indicatorHeight }], [indicatorHeight]);
 +    const indicatorStyle = React.useMemo(() => [styles.indicator, { height: indicatorBoxHeight }], [indicatorBoxHeight]);
      return (<View style={[styles.fill, style]}>
-       <View style={indicatorStyle}>{renderIndicator({ progress, state })}</View>
+-      <View style={indicatorStyle}>{renderIndicator({ progress, state })}</View>
        <NativeView refreshing={refreshing} triggerThreshold={triggerThreshold} indicatorHeight={indicatorHeight} onPullProgress={handlePullProgress} onShouldRefresh={handleShouldRefresh} style={styles.fill}>
+         {children}
+       </NativeView>
++      <View style={indicatorStyle} pointerEvents="none">{renderIndicator({ progress, state })}</View>
 diff --git a/src/ExpoCustomRefresh.types.ts b/src/ExpoCustomRefresh.types.ts
 index fca335fca78616a9c0d905d71a0ffc6049b149a9..3e943cccf1850257e078b5a30aab0ed2bda38b3a 100644
 --- a/src/ExpoCustomRefresh.types.ts

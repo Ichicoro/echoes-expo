@@ -217,6 +217,8 @@ PODS:
     - ExpoModulesCore
     - ExpoModulesWorklets
     - React-RCTFabric
+  - ExpoVerticalBar (1.0.0):
+    - ExpoModulesCore
   - ExpoWebBrowser (58.1.0):
     - ExpoModulesCore
   - EXUpdatesInterface (58.0.1):
@@ -2588,6 +2590,7 @@ DEPENDENCIES:
   - ExpoSymbols (from `../node_modules/expo-symbols/ios`)
   - ExpoSystemUI (from `../node_modules/expo-system-ui/ios`)
   - "ExpoUI (from `../node_modules/@expo/ui/ios`)"
+  - ExpoVerticalBar (from `../modules/expo-vertical-bar/ios`)
   - ExpoWebBrowser (from `../node_modules/expo-web-browser/ios`)
   - EXUpdatesInterface (from `../node_modules/expo-updates-interface/ios`)
   - fast_float (from `build/rndeps-facades/fast_float`)
@@ -2777,6 +2780,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-system-ui/ios"
   ExpoUI:
     :path: "../node_modules/@expo/ui/ios"
+  ExpoVerticalBar:
+    :path: "../modules/expo-vertical-bar/ios"
   ExpoWebBrowser:
     :path: "../node_modules/expo-web-browser/ios"
   EXUpdatesInterface:
@@ -3021,6 +3026,7 @@ SPEC CHECKSUMS:
   ExpoSymbols: 43a42871f937948a752814aaf3b0f9f0957a71c6
   ExpoSystemUI: bfbae2409cccd81019ac00a8f57a8724f0534cfd
   ExpoUI: c99698900f1643a9c76967a8165218783667adb6
+  ExpoVerticalBar: 183180ae82346c7333fe0268a9cbc25b0d6e3642
   ExpoWebBrowser: f70b404ac8e3a522e0757cb2b64b175e01cc47c5
   EXUpdatesInterface: 1c6a522d0eb0485f4de3fa55d0316288763b3f10
   fast_float: 7c925d1cebf8328d4018d061f49377e9f887e3b4

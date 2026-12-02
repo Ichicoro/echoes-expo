@@ -1,6 +1,6 @@
 import { useToast } from '@/components/ToastProvider';
 import { Alert } from '@/lib/alert';
-import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
+import { HeaderCloseButton, useNeedsSheetCloseButton } from '@/components/ui/HeaderCloseButton';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { APP_NAME, DEFAULT_BASE_URL, SHOW_QR_CODE_LOGO } from '@/constants/app';
 import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
@@ -34,14 +34,17 @@ export default function BoardInviteScreen() {
 
   const inviteUrl = currentBoard ? `${DEFAULT_BASE_URL}/join?code=${currentBoard.join_code}` : null;
 
+  const needsCloseButton = useNeedsSheetCloseButton();
+
   useEffect(() => {
     navigation.setOptions({
       title: t('invite.title'),
-      headerLeft: () => <HeaderCloseButton onPress={() => router.back()} />,
+      // Undefined on iPhone, where this is a push: the native back button takes over.
+      headerLeft: needsCloseButton ? () => <HeaderCloseButton onPress={() => router.back()} /> : undefined,
       ...headerStyle,
       ...scrollHeaderOptions,
     });
-  }, [navigation, headerStyle, scrollHeaderOptions, t]);
+  }, [navigation, headerStyle, scrollHeaderOptions, t, needsCloseButton]);
 
   function handleReset() {
     Alert.alert(

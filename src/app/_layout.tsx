@@ -173,21 +173,10 @@ function RootLayout() {
           <ReceiptShareProvider>
             <Stack screenOptions={{ title: "Echoes", headerShown: false, headerTitleAlign: 'center', headerTitleStyle: {
               fontFamily: "Basteleur-Bold",
-            }, headerBackButtonMenuEnabled: false, ...headerBackgroundOptions(theme) }}>
+            }, headerBackButtonMenuEnabled: false, headerBackButtonDisplayMode: 'minimal', ...headerBackgroundOptions(theme) }}>
               <Stack.Screen name="index" options={{ animation: 'none' }} />
               <Stack.Screen name="login" options={{ animation: 'none' }} />
               <Stack.Screen name="(main)" options={{ animation: 'none' }} />
-              <Stack.Screen
-                name="add-expense"
-                options={{
-                  presentation: sheetPresentation,
-                  headerShown: true,
-                  headerTransparent: HEADER_TRANSPARENT,
-                  headerBlurEffect: undefined,
-                  headerShadowVisible: true,
-                  headerBackVisible: true,
-                }}
-              />
               <Stack.Screen
                 name="create-board"
                 options={{
@@ -219,21 +208,6 @@ function RootLayout() {
                   headerBlurEffect: undefined,
                   headerShadowVisible: true,
                   headerBackVisible: true,
-                }}
-              />
-              <Stack.Screen
-                name="board-settings"
-                options={{
-                  headerShown: true,
-                  ...(Platform.OS === 'ios'
-                    ? {
-                        presentation: 'card',
-                        headerTransparent: HEADER_TRANSPARENT,
-                        headerBlurEffect: undefined,
-                        headerShadowVisible: true,
-                        headerBackVisible: true,
-                      }
-                    : {}),
                 }}
               />
               <Stack.Screen

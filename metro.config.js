@@ -17,6 +17,7 @@ config.resolver.extraNodeModules = {
   'expo-grammatical-gender': path.resolve(__dirname, 'modules/expo-grammatical-gender'),
   'expo-system-accent': path.resolve(__dirname, 'modules/expo-system-accent'),
   'expo-m3-refresh': path.resolve(__dirname, 'modules/expo-m3-refresh'),
+  'expo-vertical-bar': path.resolve(__dirname, 'modules/expo-vertical-bar'),
 };
 config.watchFolders = [
   ...(config.watchFolders ?? []),

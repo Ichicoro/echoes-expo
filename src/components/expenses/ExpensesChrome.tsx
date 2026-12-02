@@ -25,6 +25,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
 import { useToastClearance } from '@/components/ToastProvider';
+import { useVerticalBarEdge } from 'expo-vertical-bar';
 
 import type { ExpenseRowAction, ExpensesChromeActions } from './ExpensesChrome.types';
 
@@ -262,7 +263,60 @@ function HeaderIconButton({ icon, onPress }: { icon: React.ComponentProps<typeof
 }
 
 /** The statistics / board settings / settings capsule in the header's trailing slot. */
-export function ExpensesHeaderActions({ onStats, onBoardSettings, onSettings }: ExpensesChromeActions) {
+// Where the system has a vertical bar (iPhone Duo's side bar), the header actions and the bottom
+// pair are plain native bar button items instead: UIKit moves those into the vertical bar, but a
+// custom view (the SwiftUI glass capsule and buttons below) always stays in the horizontal bars.
+// Everywhere else the custom versions are kept for their tighter, hand-tuned look.
+function useNativeBarItems(): boolean {
+  return useVerticalBarEdge() != null;
+}
+
+function NativeHeaderActions({ onStats, onBoardSettings, onSettings }: ExpensesChromeActions) {
+  const { t } = useTranslation();
+  return (
+    <Stack.Toolbar placement="right">
+      <Stack.Toolbar.Button icon="chart.bar.fill" accessibilityLabel={t('stats:title')} onPress={onStats} />
+      <Stack.Toolbar.Button
+        icon="rectangle.3.offgrid.fill"
+        accessibilityLabel={t('board:settings.title')}
+        onPress={onBoardSettings}
+      />
+      <Stack.Toolbar.Button icon="gearshape.fill" accessibilityLabel={t('settings:title')} onPress={onSettings} />
+    </Stack.Toolbar>
+  );
+}
+
+function NativeBottomBar({ onOpenBoards, onAdd }: BottomBarProps) {
+  const { t } = useTranslation('expense');
+  const theme = useTheme();
+  return (
+    <Stack.Toolbar placement="bottom">
+      <Stack.Toolbar.Spacer />
+      {/* Separate backgrounds, so the pair reads as two buttons rather than one fused capsule. */}
+      <Stack.Toolbar.Button icon="square.stack.3d.up.fill" separateBackground onPress={onOpenBoards}>
+        {t('board:picker.title')}
+      </Stack.Toolbar.Button>
+      <Stack.Toolbar.Spacer width={8} />
+      <Stack.Toolbar.Button
+        icon="plus"
+        separateBackground
+        variant="prominent"
+        tintColor={theme.accent}
+        onPress={onAdd}
+      >
+        {t('add')}
+      </Stack.Toolbar.Button>
+      <Stack.Toolbar.Spacer />
+    </Stack.Toolbar>
+  );
+}
+
+export function ExpensesHeaderActions(props: ExpensesChromeActions) {
+  if (useNativeBarItems()) return <NativeHeaderActions {...props} />;
+  return <CustomHeaderActions {...props} />;
+}
+
+function CustomHeaderActions({ onStats, onBoardSettings, onSettings }: ExpensesChromeActions) {
   const theme = useTheme();
   const backgroundTint = useSettingsStore((s) => s.backgroundTint);
   const mode = useResolvedThemeMode();
@@ -333,6 +387,7 @@ type BottomBarProps = { onOpenBoards: () => void; onAdd: () => void };
 
 /** The floating "Boards" / "Add" pair pinned above the home indicator. */
 export function ExpensesBottomBar(props: BottomBarProps) {
+  if (useNativeBarItems()) return <NativeBottomBar {...props} />;
   return Platform.OS === 'android' ? <AndroidBottomBar {...props} /> : <IosBottomBar {...props} />;
 }
 

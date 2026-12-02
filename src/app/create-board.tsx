@@ -1,7 +1,7 @@
 import { EditFieldSheet } from '@/components/EditFieldSheet';
 import { useToast } from '@/components/ToastProvider';
 import { HeaderButton } from '@/components/ui/HeaderButton';
-import { HeaderCloseButton } from '@/components/ui/HeaderCloseButton';
+import { HeaderCloseButton, useNeedsSheetCloseButton } from '@/components/ui/HeaderCloseButton';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
@@ -57,10 +57,13 @@ export default function CreateBoardScreen() {
     }
   }
 
+  const needsCloseButton = useNeedsSheetCloseButton();
+
   useEffect(() => {
     navigation.setOptions({
       title: t('create.title'),
-      headerLeft: () => <HeaderCloseButton onPress={() => router.back()} />,
+      // Undefined on iPhone, where this is a push: the native back button takes over.
+      headerLeft: needsCloseButton ? () => <HeaderCloseButton onPress={() => router.back()} /> : undefined,
       headerRight: () =>
         isLoading ? (
           <ActivityIndicator size="small" color={theme.accent} />
@@ -72,7 +75,7 @@ export default function CreateBoardScreen() {
       ...headerStyle,
       ...scrollHeaderOptions,
     });
-  }, [navigation, isValid, isLoading, name, description, headerStyle, scrollHeaderOptions, t, handleSubmit]);
+  }, [navigation, isValid, isLoading, name, description, headerStyle, scrollHeaderOptions, t, handleSubmit, needsCloseButton]);
 
   return (
     <View className="flex-1">

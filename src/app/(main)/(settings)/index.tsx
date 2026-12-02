@@ -139,7 +139,11 @@ export default function SettingsScreen() {
   }
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="flex-1">
+      {/* No background on this root: a view with a background stays in the native tree as an
+          empty sibling in front of the content, which ends UIKit's first-subview search for the
+          content scroll view — and with none found, the iOS 27 header never minimizes on scroll.
+          The scroll view paints the background instead. */}
       <Stack.Screen
         options={{
           headerShown: true,

@@ -218,6 +218,13 @@ function confirmTwice(s: ConfirmTwiceStrings, onConfirm: () => void) {
   ]);
 }
 
+// With its last board gone, the `(main)` layout swaps its whole stack for NoBoardsScreen,
+// taking this screen with it — there's nothing left to pop, and a back() there would hit
+// a navigator that's already unmounted.
+function popUnlessLastBoard() {
+  if (useBoardStore.getState().boards.length > 0) router.back();
+}
+
 export default function BoardSettingsScreen() {
   const { t } = useTranslation('board');
   const genderContext = useGenderContext();
@@ -261,7 +268,7 @@ export default function BoardSettingsScreen() {
         try {
           await leaveBoard();
           haptics.success();
-          router.back();
+          popUnlessLastBoard();
         } catch (err) {
           haptics.error();
           showToast(parseDjangoError(err), 'error');
@@ -340,7 +347,7 @@ export default function BoardSettingsScreen() {
         try {
           await deleteBoard();
           haptics.success();
-          router.back();
+          popUnlessLastBoard();
         } catch (err) {
           haptics.error();
           showToast(parseDjangoError(err), 'error');

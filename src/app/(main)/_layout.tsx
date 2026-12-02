@@ -4,6 +4,7 @@ import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { Icon } from '@/components/ui/Icon';
 import { Host } from '@expo/ui';
 import { headerBackgroundOptions } from '@/hooks/use-header-background';
+import { useIsTablet } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuthStore } from '@/store/auth';
 import { useBoardStore } from '@/store/board';
@@ -25,6 +26,11 @@ export default function MainLayout() {
   const boardPickerVisible = useBoardPickerStore((s) => s.visible);
   const closeBoardPicker = useBoardPickerStore((s) => s.close);
   const theme = useTheme();
+  // Same rule as the root layout's sheets: pageSheet on iPad, where formSheet loses its
+  // React content on rotation; a plain push everywhere else.
+  const isTablet = useIsTablet();
+  const sheetPresentation =
+    Platform.OS === 'ios' && isTablet ? ('pageSheet' as const) : ('card' as const);
 
   const [checkedBoards, setCheckedBoards] = useState(false);
 
@@ -128,6 +134,22 @@ export default function MainLayout() {
         <Stack.Screen name="(settings)/developer-options" />
         <Stack.Screen name="(settings)/acknowledgements" />
         <Stack.Screen name="(settings)/acknowledgements/detail" />
+        {/* Add expense and board settings live here rather than on the root stack for the same
+            reason as above: pushed onto the root stack they sit over `(main)`, whose root-stack
+            header is hidden, so popping them hides the root bar mid-swipe — on devices whose
+            back button sits outside the bar (iPhone Duo) that slides the title to the edge. */}
+        <Stack.Screen
+          name="add-expense"
+          options={{
+            presentation: sheetPresentation,
+            headerShown: true,
+            headerShadowVisible: true,
+          }}
+        />
+        <Stack.Screen
+          name="board-settings"
+          options={Platform.OS === 'ios' ? { presentation: 'card', headerShadowVisible: true } : {}}
+        />
       </Stack>
 
       <BoardPicker visible={boardPickerVisible} onClose={closeBoardPicker} />

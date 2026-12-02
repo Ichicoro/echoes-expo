@@ -1,0 +1,7 @@
+{
+  "name": "expo-vertical-bar",
+  "version": "1.0.0",
+  "description": "Reports which edge the system's vertical bar (iPhone Duo side bar) sits on.",
+  "main": "index.ts",
+  "private": true
+}

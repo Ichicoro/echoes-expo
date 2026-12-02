@@ -34,6 +34,7 @@ export function useHeaderGlobalStyle(): NativeStackNavigationOptions {
     //   } : undefined,
     // },
     headerBackButtonMenuEnabled: false,
+    headerBackButtonDisplayMode: 'minimal',
     ...(Platform.OS !== 'ios' ? {
       headerTransparent: false,
       headerShadowVisible: false,

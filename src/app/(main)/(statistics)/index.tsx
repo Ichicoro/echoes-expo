@@ -179,9 +179,9 @@ export default function StatisticsScreen() {
   const isEmpty = stats !== null && stats.total === 0;
 
   return (
-    // Needs its own background: the header is transparent on iOS and the tab
-    // navigator that used to paint behind it is gone.
-    <View className="flex-1 bg-background">
+    // Needs its own background (the header is transparent on iOS and the tab navigator that used
+    // to paint behind it is gone), but the scroll view below provides it rather than this view.
+    <View className="flex-1">
       <Stack.Screen
         options={{
           headerTitle: t('title'),
@@ -198,54 +198,65 @@ export default function StatisticsScreen() {
       />
       {/* Presented as a fullScreenModal, which has no swipe-to-dismiss — the
           close button is the only way out. */}
-      <View className="flex-1 bg-background">
-        {isLoading && !stats ? (
-          <View className="flex-1 items-center justify-center" style={{ paddingTop: contentInsetTop }}>
-            <Text className="text-zinc-400">{t('common:loading')}</Text>
-          </View>
-        ) : isEmpty ? (
-          <View className="flex-1 items-center justify-center" style={{ paddingTop: contentInsetTop }}>
-            <Host style={{ width: 64, height: 64 }}>
-              <Icon name={barChartIcon} size={64} color={theme.text} />
-            </Host>
-            <Text className="text-foreground text-xl mt-6 px-6 text-center">
-              {t('empty.title')}
-            </Text>
-            <Text className="text-foreground-secondary text-base mt-1 px-6 text-center">
-              {t('empty.body')}
-            </Text>
-          </View>
-        ) : (
+      {/* No background on the views above the scroll view: a view with a background stays in the
+          native tree as an empty sibling in front of the content, which ends UIKit's
+          first-subview search for the content scroll view. The scroll view paints it instead. */}
+      {/* The scroll view is always mounted, with loading and empty states inside it: UIKit looks
+          for the screen's content scroll view once, when it appears, and a header that found none
+          never minimizes on scroll (iOS 27). */}
+      <View className="flex-1">
           <FrostedHeaderFrame scrollOffset={scrollOffset}>
           <ScrollView
             ref={scrollRef}
             onLayout={onTabletLayout}
+            // The background lives here, not on the views above: see the comment on the root.
+            style={{ backgroundColor: theme.background }}
             contentInsetAdjustmentBehavior="automatic"
             contentContainerStyle={{ 
               paddingHorizontal: 16,
               paddingTop: contentInsetTop,
               paddingBottom: insets.bottom,
+              flexGrow: 1,
               ...tabletContentStyle
             }}
           >
-            <View className="items-center py-2">
-              <Text className="text-foreground-secondary text-lg">{t('totalSpent')}</Text>
-              <MoneyText amount={stats?.total ?? 0} size="xl" />
-            </View>
+            {isLoading && !stats ? (
+                <View className="flex-1 items-center justify-center">
+                  <Text className="text-zinc-400">{t('common:loading')}</Text>
+                </View>
+            ) : isEmpty ? (
+                <View className="flex-1 items-center justify-center">
+                  <Host style={{ width: 64, height: 64 }}>
+                    <Icon name={barChartIcon} size={64} color={theme.text} />
+                  </Host>
+                  <Text className="text-foreground text-xl mt-6 px-6 text-center">
+                    {t('empty.title')}
+                  </Text>
+                  <Text className="text-foreground-secondary text-base mt-1 px-6 text-center">
+                    {t('empty.body')}
+                  </Text>
+                </View>
+            ) : (
+              <>
+                <View className="items-center py-2">
+                  <Text className="text-foreground-secondary text-lg">{t('totalSpent')}</Text>
+                  <MoneyText amount={stats?.total ?? 0} size="xl" />
+                </View>
 
-            {stats && stats.balances.length > 0 && (
-              <BalancesSection
-                balances={stats.balances}
-                currentUserId={currentUserId}
-                onUserPress={setProfileUser}
-              />
+                {stats && stats.balances.length > 0 && (
+                  <BalancesSection
+                    balances={stats.balances}
+                    currentUserId={currentUserId}
+                    onUserPress={setProfileUser}
+                  />
+                )}
+
+                <StatsSection title={t('byPerson')} rows={byUserRows} />
+                <StatsSection title={t('byCategory')} rows={byCategoryRows} />
+              </>
             )}
-
-            <StatsSection title={t('byPerson')} rows={byUserRows} />
-            <StatsSection title={t('byCategory')} rows={byCategoryRows} />
           </ScrollView>
           </FrostedHeaderFrame>
-        )}
       </View>
 
       <UserProfileSheet user={profileUser} onClose={() => setProfileUser(null)} />

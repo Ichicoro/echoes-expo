@@ -244,6 +244,7 @@ function groupExpensesByDay(expenses: Expense[]) {
 }
 
 export default function ExpensesScreen() {
+  const theme = useTheme();
   const { t, i18n } = useTranslation('expense');
   const genderContext = useGenderContext();
   const insets = useSafeAreaInsets();
@@ -302,7 +303,11 @@ export default function ExpensesScreen() {
   }
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="flex-1">
+      {/* No background on this root: a view with a background stays in the native tree as an
+          empty sibling in front of the content, which ends UIKit's first-subview search for the
+          content scroll view — and with none found, the iOS 27 header never minimizes on scroll.
+          The scroll view paints the background instead. */}
       <Stack.Screen
         options={{
           headerTitle: () => <BoardPickerHeader title={APP_NAME} />,
@@ -319,12 +324,10 @@ export default function ExpensesScreen() {
         refreshing={isRefreshing}
       />
 
+      {/* The list is always mounted, with loading shown as its empty state rather than in its
+          place: UIKit looks for the screen's content scroll view once, when the screen appears,
+          and a header with no scroll view found never minimizes on scroll (iOS 27). */}
       <BlurTarget ref={blurTargetRef}>
-      {isLoading && expenses.length === 0 ? (
-        <View className="flex-1 items-center justify-center" style={{ paddingTop: contentInsetTop }}>
-          <Text className="text-zinc-400">{t('common:loading')}</Text>
-        </View>
-      ) : (
         <RefreshContainer
           refreshing={isRefreshing}
           indicatorHeight={30}
@@ -340,6 +343,7 @@ export default function ExpensesScreen() {
         <SectionList
           ref={scrollRef}
           onLayout={onTabletLayout}
+          style={{ backgroundColor: theme.background }}
           sections={sections}
           keyExtractor={(e) => e.id}
           stickySectionHeadersEnabled={false}
@@ -358,7 +362,7 @@ export default function ExpensesScreen() {
           ListEmptyComponent={
             <View className="flex-1 items-center justify-center py-24">
               <Text className="text-zinc-400 text-center">
-                {t('empty')}
+                {isLoading ? t('common:loading') : t('empty')}
               </Text>
             </View>
           }
@@ -391,7 +395,6 @@ export default function ExpensesScreen() {
           }}
         />
         </RefreshContainer>
-      )}
       </BlurTarget>
       {/* Not FrostedHeaderFrame: the bottom blur samples the same target. */}
       <HeaderBlur target={blurTargetRef} headerHeight={headerHeight} scrollOffset={scrollOffset} />
