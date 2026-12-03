@@ -25,7 +25,7 @@ const PROPERTIES = {
 
   // Only build the ABIs real devices use. The default is
   // armeabi-v7a,arm64-v8a,x86,x86_64 - the two x86 variants are emulator-only,
-  // and building all four compiles skia + worklets native code four times over.
+  // and building all four compiles the native code (worklets etc.) four times over.
   // That is the heaviest part of the build and it was killing the runner
   // outright (job died mid-CMake with no error and no uploaded logs, which is
   // what a hard OOM/disk kill looks like from GitHub's side). Play splits the

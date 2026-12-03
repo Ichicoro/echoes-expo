@@ -2,6 +2,7 @@ import { deviceLanguage, isSupportedLanguage, setLanguage, type Language } from 
 import { isGrammaticalGenderSetting, type GrammaticalGenderSetting } from '@/i18n/gender';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setPreferredGrammaticalGender } from 'expo-grammatical-gender';
+import { Platform } from 'react-native';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 
@@ -69,6 +70,9 @@ const CRASH_REPORTING_ENABLED_KEY = 'settings_crash_reporting_enabled';
 const CRASH_REPORTING_PROMPT_SEEN_KEY = 'settings_crash_reporting_prompt_seen';
 const PUSH_NOTIFICATIONS_PROMPT_SEEN_KEY = 'settings_push_notifications_prompt_seen';
 
+/** iOS defaults to San Francisco; elsewhere the bundled Google Sans Flex is the default. */
+const DEFAULT_USE_SYSTEM_FONT = Platform.OS === 'ios';
+
 export const useSettingsStore = create<SettingsState & SettingsActions>()(
   immer((set) => ({
     themeMode: 'system',
@@ -82,7 +86,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
     crashReportingPromptSeen: false,
     pushNotificationsPromptSeen: false,
     loaded: false,
-    useSystemFont: false,
+    useSystemFont: DEFAULT_USE_SYSTEM_FONT,
     leftHanded: false,
 
     load: async () => {
@@ -131,7 +135,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         s.crashReportingPromptSeen = crashReportingPromptSeen === 'true';
         s.pushNotificationsPromptSeen = pushNotificationsPromptSeen === 'true';
         s.loaded = true;
-        s.useSystemFont = useSystemFont === 'true';
+        s.useSystemFont = useSystemFont === null ? DEFAULT_USE_SYSTEM_FONT : useSystemFont === 'true';
         s.leftHanded = leftHanded === 'true';
       });
     },
