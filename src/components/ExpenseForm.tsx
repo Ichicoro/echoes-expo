@@ -7,6 +7,7 @@ import DateTimePicker from '@/components/ui/DateTimePicker';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { SymbolView } from '@/components/ui/SymbolView';
 import { CURRENCY_SYMBOL } from '@/constants/app';
+import { useHasVerticalBar, VerticalBarHeaderActions } from '@/components/ui/VerticalBarHeaderActions';
 import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
 import { Alert } from '@/lib/alert';
@@ -135,6 +136,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const headerStyle = useHeaderGlobalStyle();
+  const hasVerticalBar = useHasVerticalBar();
   const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
   const { show: showToast } = useToast();
   const shareReceipt = useShareReceipt();
@@ -180,6 +182,9 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
     setSelectedPayer(currentUser);
   }
   const [isLoading, setIsLoading] = useState(false);
+  // On iOS, Save is always the native accented checkmark (the same item the vertical bar gets);
+  // the close button only goes native when there's a vertical bar to move it into.
+  const nativeSubmit = Platform.OS === 'ios' || hasVerticalBar;
 
   const amount = parseFloat(amountText) || 0;
   const amountInvalid = !(amount > 0);
@@ -417,8 +422,15 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         ...scrollHeaderOptions,
         title: expense ? t('editTitle') : t('newTitle'),
         headerBackButtonDisplayMode: "minimal",
-        headerLeft: expense && Platform.OS === "ios" ? () => <HeaderCloseButton onPress={onCancel} /> : undefined,
-        headerRight: () =>
+        // Opaque on iOS: react-native-screens only enables iOS 27's bar minimization on a
+        // translucent header, and minimization's safe-area shift fights KeyboardAwareScrollView,
+        // making the form jump when typing or when the keyboard closes.
+        ...(Platform.OS === 'ios'
+          ? { headerTransparent: false, headerStyle: { backgroundColor: theme.background }, headerShadowVisible: false }
+          : null),
+        // Native items instead where noted (VerticalBarHeaderActions below).
+        headerLeft: expense && Platform.OS === "ios" && !hasVerticalBar ? () => <HeaderCloseButton onPress={onCancel} /> : undefined,
+        headerRight: nativeSubmit ? undefined : () =>
           isLoading ? (
             <ActivityIndicator size="small" color={theme.accent} />
           ) : (
@@ -427,6 +439,13 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
             </HeaderButton>
           ),
       }} />
+      {nativeSubmit && (
+        <VerticalBarHeaderActions
+          onClose={expense && hasVerticalBar ? onCancel : undefined}
+          closeLabel={t('common:close')}
+          submit={{ label: t('common:save'), onPress: handleSubmit, disabled: !isValid, loading: isLoading }}
+        />
+      )}
       <FrostedHeaderFrame scrollOffset={scrollOffset}>
       <KeyboardAwareScrollView
         ref={scrollRef}
@@ -478,15 +497,22 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                   <View className="flex items-center mt-0.5">
                     <TextInput
                       className="text-foreground min-w-50 max-w-[80%] text-right"
-                      // Vertical padding rather than hitSlop alone: it grows the input's real
-              // bounds, which Android needs — it won't dispatch a touch that lands
-              // outside the parent row's box, so slop past the row's edge is dead.
-              style={{ includeFontPadding: false, paddingVertical: 10, textAlignVertical: 'center' }}
+                      // Vertical padding rather than hitSlop alone on Android: it grows the
+                      // input's real bounds, which Android needs — it won't dispatch a touch
+                      // that lands outside the parent row's box, so slop past the row's edge is
+                      // dead. iOS honours hitSlop, so it keeps the row at its normal height.
+                      style={{
+                        includeFontPadding: false,
+                        paddingVertical: Platform.OS === 'android' ? 10 : 0,
+                        textAlignVertical: 'center',
+                      }}
                       placeholder={t('descriptionPlaceholder')}
                       placeholderTextColor="#999"
                       value={description}
                       onChangeText={setDescription}
-                      minimumFontSize={Platform.OS === 'ios' ? 17 : undefined}
+                      // The tw TextInput floors iOS input text at this size; 14 matches the
+                      // default size of the row labels.
+                      minimumFontSize={Platform.OS === 'ios' ? 14 : undefined}
                       returnKeyType="next"
                       autoCorrect={false}
                       hitSlop={{ top: 4, bottom: 4, left: 12, right: 12 }}
@@ -506,8 +532,10 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                       {CURRENCY_SYMBOL}
                     </Text>
                     <TextInput
-                      className={`text-right font-basteleur-bold top-1 ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-foreground'}`}
-                      style={{ minWidth: 50, includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
+                      // No min width: the input sizes to its text (or the placeholder), so the
+                      // digits sit right after the currency symbol; hitSlop keeps the target big.
+                      className={`text-right font-basteleur-bold ${amountText.length > 0 && amountInvalid ? 'text-red-500' : 'text-foreground'}`}
+                      style={{ includeFontPadding: false, paddingVertical: 0, textAlignVertical: 'center' }}
                       placeholder="0.00"
                       placeholderTextColor="#999"
                       value={amountText}
@@ -516,7 +544,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                       onChangeText={(t) => setAmountText(sanitizeNumericInput(t))}
                       keyboardType="decimal-pad"
                       inputAccessoryViewID={Platform.OS === 'ios' ? 'hide-keyboard-amount' : undefined}
-                      hitSlop={{ top: 4, bottom: 4, left: 12, right: 12 }}
+                      hitSlop={{ top: 12, bottom: 12, left: 48, right: 16 }}
                     />
                     <HideKeyboardAccessory nativeID="hide-keyboard-amount" />
                   </View>
@@ -832,7 +860,12 @@ function HideKeyboardAccessory({ nativeID }: { nativeID: string }) {
   const { t } = useTranslation('expense');
   const theme = useTheme();
   if (Platform.OS !== 'ios') return null;
+  // Fabric leaves a placeholder view where InputAccessoryView is declared: absolutely
+  // positioned and sized to the whole screen. Next to a TextInput it sits on top of the field
+  // and swallows every tap on it. The wrapper takes it out of hit-testing; the accessory's
+  // content is reparented into the keyboard's window, so its own button still gets touches.
   return (
+    <View pointerEvents="none" collapsable={false} style={{ position: 'absolute', width: 0, height: 0 }}>
     <InputAccessoryView nativeID={nativeID} backgroundColor="transparent">
       <View style={{ height: 56, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 }}>
         {isLiquidGlassAvailable() ? (
@@ -868,6 +901,7 @@ function HideKeyboardAccessory({ nativeID }: { nativeID: string }) {
         )}
       </View>
     </InputAccessoryView>
+    </View>
   );
 }
 
@@ -967,10 +1001,15 @@ function ParticipantRow({
             className={clsx("text-foreground-secondary font-basteleur-bold text-right min-w-15", {
               "text-foreground!": isEditable
             })}
-            // Vertical padding rather than hitSlop alone: it grows the input's real
-            // bounds, which Android needs — it won't dispatch a touch that lands
-            // outside the parent row's box, so slop past the row's edge is dead.
-            style={{ includeFontPadding: false, paddingVertical: 10, textAlignVertical: 'center' }}
+            // Vertical padding rather than hitSlop alone on Android: it grows the
+            // input's real bounds, which Android needs — it won't dispatch a touch that
+            // lands outside the parent row's box, so slop past the row's edge is dead.
+            // iOS honours hitSlop, so it keeps the row at its normal height.
+            style={{
+              includeFontPadding: false,
+              paddingVertical: Platform.OS === 'android' ? 10 : 0,
+              textAlignVertical: 'center',
+            }}
             value={localText}
             onChangeText={handleChangeText}
             numberOfLines={1}

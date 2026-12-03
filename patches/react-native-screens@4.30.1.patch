@@ -1,0 +1,26 @@
+diff --git a/node_modules/react-native-screens/.bun-tag-2aea4e94dcbe1ec4 b/.bun-tag-2aea4e94dcbe1ec4
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/ios/RNSBarButtonItem.mm b/ios/RNSBarButtonItem.mm
+index c435fdd1dab11f39dc78367860e8f568c953ea8c..ca6ba09515c6ac0bc21c8fb662ed9524346d15b1 100644
+--- a/ios/RNSBarButtonItem.mm
++++ b/ios/RNSBarButtonItem.mm
+@@ -27,6 +27,18 @@ static UIMenuOptions RNSMakeUIMenuOptionsFromConfig(NSDictionary *config);
+                          self.image = img;
+                        }];
+ 
++  // [echoes patch] A bar item can't host an activity indicator without becoming a custom view
++  // (which UIKit won't move into iPhone Duo's vertical bar), so the `progress.indicator` symbol
++  // animates itself the way UIActivityIndicatorView does: the highlight steps around the segments
++  // in one direction (iterative, non-reversing variable color) rather than the glyph rotating.
++  if ([dict[@"sfSymbolName"] isEqualToString:@"progress.indicator"]) {
++    if (@available(iOS 17.0, *)) {
++      [self addSymbolEffect:[[[NSSymbolVariableColorEffect effect] effectWithIterative] effectWithNonReversing]
++                    options:[NSSymbolEffectOptions optionsWithRepeating]
++                   animated:YES];
++    }
++  }
++
+   NSString *title = dict[@"title"];
+   if (title != nil) {
+     self.title = title;

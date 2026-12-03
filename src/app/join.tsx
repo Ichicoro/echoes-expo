@@ -2,9 +2,11 @@ import { useToast } from '@/components/ToastProvider';
 import { Button } from '@/components/ui/Button';
 import { HeaderButton } from '@/components/ui/HeaderButton';
 import { HeaderCloseButton, useNeedsSheetCloseButton } from '@/components/ui/HeaderCloseButton';
+import { useHasVerticalBar, VerticalBarHeaderActions } from '@/components/ui/VerticalBarHeaderActions';
 import { SectionTitle } from '@/components/ui/SegmentedList';
 import { useGenderContext } from '@/hooks/use-gender-context';
 import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
+import { useTabletContentStyle } from '@/hooks/use-tablet';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
@@ -147,13 +149,18 @@ export default function JoinBoardScreen() {
   }, [rawInput, joinBoard, showToast, showError, t, genderContext]);
 
   const needsCloseButton = useNeedsSheetCloseButton();
+  const hasVerticalBar = useHasVerticalBar();
+  // Same gutter as the other form screens, which also keeps the content clear of a side bar.
+  const { contentContainerStyle: tabletContentStyle, onLayout: onTabletLayout } =
+    useTabletContentStyle();
 
   useEffect(() => {
     navigation.setOptions({
       title: t('join.title'),
       // Undefined on iPhone, where this is a push: the native back button takes over.
       headerLeft: needsCloseButton ? () => <HeaderCloseButton onPress={() => router.back()} /> : undefined,
-      headerRight: () =>
+      // With a vertical bar this is a native item instead (VerticalBarHeaderActions below).
+      headerRight: hasVerticalBar ? undefined : () =>
         isLoading ? (
           <ActivityIndicator size="small" color={theme.accent} />
         ) : (
@@ -164,7 +171,7 @@ export default function JoinBoardScreen() {
       ...headerStyle,
       ...scrollHeaderOptions,
     });
-  }, [navigation, isValid, isLoading, code, headerStyle, scrollHeaderOptions, handleSubmit, t, theme.accent, needsCloseButton]);
+  }, [navigation, isValid, isLoading, code, headerStyle, scrollHeaderOptions, handleSubmit, t, theme.accent, needsCloseButton, hasVerticalBar]);
 
   if (!authInitialized || !token) {
     return (
@@ -176,6 +183,11 @@ export default function JoinBoardScreen() {
 
   return (
     <View className="flex-1">
+      {hasVerticalBar && (
+        <VerticalBarHeaderActions
+          submit={{ label: t('join.submit'), onPress: handleSubmit, disabled: !isValid, loading: isLoading }}
+        />
+      )}
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -183,11 +195,13 @@ export default function JoinBoardScreen() {
         <FrostedHeaderFrame scrollOffset={scrollOffset}>
         <ScrollView
           ref={scrollRef}
+          onLayout={onTabletLayout}
           className="flex-1 bg-background"
           contentContainerStyle={{
             padding: 16,
             paddingTop: contentInsetTop + 16,
             paddingBottom: insets.bottom + 32,
+            ...tabletContentStyle,
           }}
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"

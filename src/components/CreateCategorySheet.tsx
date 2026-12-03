@@ -5,19 +5,24 @@ import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
 import { haptics } from '@/lib/haptics';
 import { useBoardStore } from '@/store/board';
-import { Pressable, Text, TextInput, View } from '@/tw';
+import { Pressable, ScrollView, Text, TextInput, View } from '@/tw';
 import type { ExpenseCategory } from '@/types';
 import { EmojiKeyboard, type EmojiType } from '@softwhere-uz/react-native-emoji-keyboard';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Keyboard,
-  KeyboardAvoidingView,
   Platform,
+  useWindowDimensions,
   type ScrollView as RNScrollView,
   type TextInput as RNTextInput,
 } from 'react-native';
+
+// Below this window height (the iPhone Duo's outer display, small iPhones) the quick
+// emojis go in one scrolling row instead of a grid, so the whole form still fits
+// above the keyboard.
+const COMPACT_HEIGHT = 760;
 
 const QUICK_EMOJIS = [
   '🍔', '🛒', '🚗', '🏠', '💡', '🎉',
@@ -41,6 +46,7 @@ interface CreateCategorySheetProps {
 export function CreateCategorySheet({ visible, onClose, onCreated, category }: CreateCategorySheetProps) {
   const { t } = useTranslation('board');
   const theme = useTheme();
+  const compact = useWindowDimensions().height < COMPACT_HEIGHT;
   const colorScheme = useResolvedThemeMode();
   const { show: showToast } = useToast();
   const createExpenseCategory = useBoardStore((s) => s.createExpenseCategory);
@@ -69,6 +75,16 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
       setActiveCategory(category);
     }
   }
+
+  // When the keyboard leaves too little room for the whole form, the sheet's scroll
+  // view gets capped above it; scroll the name field (last in the form) into view.
+  useEffect(() => {
+    if (!visible) return;
+    const sub = Keyboard.addListener('keyboardDidShow', () => {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    });
+    return () => sub.remove();
+  }, [visible]);
 
   const isEditing = !!activeCategory;
 
@@ -104,9 +120,8 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
     if (isSaving) return;
     const opening = !showEmojiKeyboard;
     if (opening) {
-      // The name field autoFocuses on open, so the OS keyboard is likely still up —
-      // without dismissing it, KeyboardAvoidingView's own push stacks with our
-      // manual scroll below and shoves everything off-screen.
+      // The name field autoFocuses on open, so the OS keyboard is likely still up;
+      // the emoji keyboard replaces it.
       Keyboard.dismiss();
     }
     setShowEmojiKeyboard(opening);
@@ -123,6 +138,22 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
     nameInputRef.current?.focus();
   }
 
+  const quickEmojis = QUICK_EMOJIS.map((e) => (
+    <Pressable
+      key={e}
+      onPress={() => {
+        haptics.light();
+        setEmoji(e);
+        nameInputRef.current?.focus()
+      }}
+      disabled={isSaving}
+      className={`w-11 h-11 rounded-full items-center justify-center`}
+      style={emoji === e ? { backgroundColor: `${theme.accent}33` } : { backgroundColor: theme.backgroundElement }}
+    >
+      <Text style={{ fontSize: 22 }}>{e}</Text>
+    </Pressable>
+  ));
+
   const inputKey = visible ? 'open' : 'closed';
 
   return (
@@ -134,10 +165,15 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
       handleComponent={null}
     >
       <BottomSheetView>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {/* No KeyboardAvoidingView: the native sheet already sits above the keyboard,
+            so its padding came on top of that and pushed the form out of view. */}
           <BottomSheetScrollView
             ref={scrollRef}
-            className={Platform.select({ ios: 'px-4 pt-5 pb-8', default: 'px-4 pb-6 pt-4' })}
+            reserveKeyboard
+            // On the content, not the scroll view: when the keyboard caps the sheet and it
+            // scrolls, the scroll view's own padding isn't scrolled to, so the name field
+            // would end up flush against the keyboard.
+            contentContainerClassName={Platform.select({ ios: 'px-4 pt-5 pb-8', default: 'px-4 pb-6 pt-4' })}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
@@ -185,23 +221,19 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
               <Text className="text-sm text-foreground-secondary mt-2">{t('category.emojiHint')}</Text>
             </View>
 
-            <View className="flex-row flex-wrap justify-center gap-2 mb-5">
-              {QUICK_EMOJIS.map((e) => (
-                <Pressable
-                  key={e}
-                  onPress={() => {
-                    haptics.light();
-                    setEmoji(e);
-                    nameInputRef.current?.focus()
-                  }}
-                  disabled={isSaving}
-                  className={`w-11 h-11 rounded-full items-center justify-center`}
-                  style={emoji === e ? { backgroundColor: `${theme.accent}33` } : { backgroundColor: theme.backgroundElement }}
-                >
-                  <Text style={{ fontSize: 22 }}>{e}</Text>
-                </Pressable>
-              ))}
-            </View>
+            {compact ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                className="-mx-4 mb-5"
+                contentContainerClassName="px-4 gap-2"
+              >
+                {quickEmojis}
+              </ScrollView>
+            ) : (
+              <View className="flex-row flex-wrap justify-center gap-2 mb-5">{quickEmojis}</View>
+            )}
 
             {showEmojiKeyboard && (
               <View className="mb-5 rounded-2xl overflow-hidden" style={{ height: 320 }}>
@@ -263,7 +295,6 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
               </SegmentedRow>
             </SegmentedList>
           </BottomSheetScrollView>
-        </KeyboardAvoidingView>
       </BottomSheetView>
     </BottomSheet>
   );

@@ -43,6 +43,11 @@ const PUSH_SUPPORTED = Platform.OS !== 'web';
 // splash screen is still up.
 initI18n();
 
+if (Platform.OS === 'web') {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  (require('@/lib/pwa-remove-blur') as typeof import('@/lib/pwa-remove-blur')).installPwaRemoveBlur();
+}
+
 // Consent gate: nothing leaves the device until the user has answered the crash reporting
 // prompt and opted in. Dropping events here (rather than skipping Sentry.init) keeps native
 // crash capture wired up so we don't lose reports generated before the JS layer is ready.

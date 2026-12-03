@@ -2,6 +2,7 @@ import { EditFieldSheet } from '@/components/EditFieldSheet';
 import { useToast } from '@/components/ToastProvider';
 import { HeaderButton } from '@/components/ui/HeaderButton';
 import { HeaderCloseButton, useNeedsSheetCloseButton } from '@/components/ui/HeaderCloseButton';
+import { useHasVerticalBar, VerticalBarHeaderActions } from '@/components/ui/VerticalBarHeaderActions';
 import { Chevron, SectionTitle, SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { FrostedHeaderFrame, useHeaderGlobalStyle, useScrollAwareHeader } from '@/hooks/use-header-background';
 import { useTheme } from '@/hooks/use-theme';
@@ -58,13 +59,15 @@ export default function CreateBoardScreen() {
   }
 
   const needsCloseButton = useNeedsSheetCloseButton();
+  const hasVerticalBar = useHasVerticalBar();
 
   useEffect(() => {
     navigation.setOptions({
       title: t('create.title'),
       // Undefined on iPhone, where this is a push: the native back button takes over.
       headerLeft: needsCloseButton ? () => <HeaderCloseButton onPress={() => router.back()} /> : undefined,
-      headerRight: () =>
+      // With a vertical bar this is a native item instead (VerticalBarHeaderActions below).
+      headerRight: hasVerticalBar ? undefined : () =>
         isLoading ? (
           <ActivityIndicator size="small" color={theme.accent} />
         ) : (
@@ -75,10 +78,15 @@ export default function CreateBoardScreen() {
       ...headerStyle,
       ...scrollHeaderOptions,
     });
-  }, [navigation, isValid, isLoading, name, description, headerStyle, scrollHeaderOptions, t, handleSubmit, needsCloseButton]);
+  }, [navigation, isValid, isLoading, name, description, headerStyle, scrollHeaderOptions, t, handleSubmit, needsCloseButton, hasVerticalBar]);
 
   return (
     <View className="flex-1">
+      {hasVerticalBar && (
+        <VerticalBarHeaderActions
+          submit={{ label: t('common:save'), onPress: handleSubmit, disabled: !isValid, loading: isLoading }}
+        />
+      )}
       <FrostedHeaderFrame scrollOffset={scrollOffset}>
       <ScrollView
         ref={scrollRef}

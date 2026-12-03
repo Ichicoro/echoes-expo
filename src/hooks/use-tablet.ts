@@ -76,7 +76,19 @@ export function useTabletContentStyle(): {
       setFrame((current) =>
         current && current.x === x && current.width === width ? current : { x, width },
       );
-    const target = event.currentTarget;
+    const target = event.currentTarget as typeof event.currentTarget | undefined;
+    // react-native-web's layout event has no currentTarget; it carries the DOM
+    // node on nativeEvent.target instead, which can be measured directly.
+    if (!target) {
+      const node = (event.nativeEvent as { target?: unknown }).target;
+      if (typeof Element !== 'undefined' && node instanceof Element) {
+        const rect = node.getBoundingClientRect();
+        update(rect.left, rect.width);
+      } else {
+        update(0, event.nativeEvent.layout.width);
+      }
+      return;
+    }
     // Only a bare view tag (no Fabric element) can't be measured; treat it as full-window.
     if (typeof target === 'number') {
       update(0, event.nativeEvent.layout.width);

@@ -174,7 +174,12 @@ export function ToastProvider({
   );
 
   const overlay = toasts.length > 0 && (
-    <View style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} pointerEvents="box-none">
+    // Inset by the side safe areas so toasts keep clear of a side-mounted bar (iPhone Duo's
+    // vertical bar, a landscape notch); the toasts' own 16pt gutter is measured from there.
+    <View
+      style={{ position: 'absolute', top: 0, right: insets.right, bottom: 0, left: insets.left }}
+      pointerEvents="box-none"
+    >
       {/* Oldest renders first, so newer toasts sit on top without an animated zIndex. */}
       {toasts.map((toast) => (
         <Toast

@@ -25,6 +25,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type EditingSheet = 'name' | 'description' | null;
@@ -33,9 +34,12 @@ const SHOW_SHARE_BUTTON_HEADER = false
 
 const REMOVE_ACTION_WIDTH = 70;
 
-function RemoveAction({ onPress }: { onPress: () => void }) {
+function RemoveAction({ translation, onPress }: { translation: SharedValue<number>; onPress: () => void }) {
+  // The action sits right behind the row, so the row's press fade would let it show through.
+  // Only show it once the row has actually moved (same as the expense list's swipe actions).
+  const revealStyle = useAnimatedStyle(() => ({ opacity: translation.value < 0 ? 1 : 0 }));
   return (
-    <View style={{ minWidth: REMOVE_ACTION_WIDTH, backgroundColor: '#fb2c36' }}>
+    <Animated.View style={[{ minWidth: REMOVE_ACTION_WIDTH, backgroundColor: '#fb2c36' }, revealStyle]}>
       <Pressable onPress={onPress} className="w-full h-full items-center justify-center">
         <SymbolView
           name={{
@@ -46,7 +50,7 @@ function RemoveAction({ onPress }: { onPress: () => void }) {
           size={24}
         />
       </Pressable>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -87,8 +91,9 @@ function UserRow({
           openSwipeableRef.current = null;
         }
       }}
-      renderRightActions={() => (
+      renderRightActions={(_progress, translation) => (
         <RemoveAction
+          translation={translation}
           onPress={() => {
             swipeableRef.current?.close();
             onRemove(user);
@@ -96,6 +101,8 @@ function UserRow({
         />
       )}
     >
+      {/* Opaque backing for the iOS press fade, so the row fades to the list colour. */}
+      <View className="bg-background-element">
       <SegmentedRow
         onPress={() => {
           if (isSwiping.current) return;
@@ -111,6 +118,7 @@ function UserRow({
           <Text className="text-foreground">{userName(user)}</Text>
         </View>
       </SegmentedRow>
+      </View>
     </Swipeable>
   );
 }
@@ -155,8 +163,9 @@ function ExpenseCategoryRow({
           openSwipeableRef.current = null;
         }
       }}
-      renderRightActions={() => (
+      renderRightActions={(_progress, translation) => (
         <RemoveAction
+          translation={translation}
           onPress={() => {
             swipeableRef.current?.close();
             onRemove(category);
@@ -164,6 +173,8 @@ function ExpenseCategoryRow({
         />
       )}
     >
+      {/* Opaque backing for the iOS press fade, so the row fades to the list colour. */}
+      <View className="bg-background-element">
       <SegmentedRow
         onPress={() => {
           if (isSwiping.current) return;
@@ -188,6 +199,7 @@ function ExpenseCategoryRow({
           </View>
         }
       />
+      </View>
     </Swipeable>
   );
 }

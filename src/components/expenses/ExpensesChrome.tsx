@@ -63,6 +63,9 @@ function IosBarButton({
   const mode = useResolvedThemeMode();
   const backgroundTint = useSettingsStore((s) => s.backgroundTint);
   const useSystemFont = useSettingsStore((s) => s.useSystemFont);
+  // The primary matches the native prominent bar item (the vertical-bar layout): a solid accent
+  // fill with onAccent content, rather than a translucent wash.
+  const contentColor = tinted ? theme.onAccent : theme.text;
 
   return (
     <Button
@@ -79,7 +82,7 @@ function IosBarButton({
             // The primary keeps its fixed strength — it's the accent button, so it answers to
             // neither the tint setting nor the mode. The secondary is decoration and does.
             ...(tinted
-              ? { tint: `${theme.accent}88` }
+              ? { tint: theme.accent }
               : glassTint(theme.accent, backgroundTint, mode, SECONDARY_GLASS_TINT)),
           },
           shape: 'capsule',
@@ -91,17 +94,18 @@ function IosBarButton({
         alignment="center"
         modifiers={[padding({ horizontal: 16 }), frame({ height: GLASS_BUTTON_HEIGHT })]}
       >
-        <Icon name={icon} size={iconSize} color={theme.text} style={iconStyle} />
+        <Icon name={icon} size={iconSize} color={contentColor} style={iconStyle} />
         <UIText
           textStyle={{
             fontFamily: useSystemFont ? undefined : 'Google Sans Flex Rounded',
-            fontWeight: '800',
+            // SF at heavy reads far bolder than Google Sans Flex at the same weight.
+            fontWeight: useSystemFont ? '600' : '800',
             fontSize: 18,
             // Matches the tracking the tw Text layer applies to Google Sans Flex Rounded elsewhere.
             letterSpacing: useSystemFont ? undefined : 0.5,
-            color: theme.text,
+            color: contentColor,
           }}
-          modifiers={[font({ family: useSystemFont ? undefined : 'Google Sans Flex Rounded', textStyle: 'body', weight: 'heavy' })]}
+          modifiers={[font({ family: useSystemFont ? undefined : 'Google Sans Flex Rounded', textStyle: 'body', weight: useSystemFont ? 'semibold' : 'heavy' })]}
         >
           {label}
         </UIText>
