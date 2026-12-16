@@ -1,7 +1,7 @@
 import { useTheme } from '@/hooks/use-theme';
 import { Stack } from 'expo-router';
 import { useVerticalBarEdge } from 'expo-vertical-bar';
-import { memo, useCallback, useRef } from 'react';
+import { memo, useCallback, useEffect, useRef } from 'react';
 
 /**
  * Whether the system has a vertical bar (iPhone Duo's side bar). Screens use it to swap their
@@ -36,10 +36,17 @@ export function VerticalBarHeaderActions({
   // the native bar items — which, in the vertical bar, shifts the screen's layout. The callers'
   // handlers are new on every render (every keystroke in a form), so they're read through refs
   // here and only the values that actually change what's drawn reach the memoized toolbar.
+  //
+  // The refs are written in an effect rather than during render: a render React discards (a
+  // concurrent retry, a suspended sibling) would otherwise still have mutated them. Committing the
+  // write means the value can only ever go stale between render and commit, and these are read
+  // from a native button press, which cannot land in that window.
   const closeRef = useRef(onClose);
-  closeRef.current = onClose;
   const submitRef = useRef(submit?.onPress);
-  submitRef.current = submit?.onPress;
+  useEffect(() => {
+    closeRef.current = onClose;
+    submitRef.current = submit?.onPress;
+  });
   const handleClose = useCallback(() => closeRef.current?.(), []);
   const handleSubmit = useCallback(() => submitRef.current?.(), []);
 
