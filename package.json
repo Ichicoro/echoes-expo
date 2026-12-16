@@ -105,6 +105,7 @@
     "lint": "expo lint"
   },
   "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
   "trustedDependencies": [
     "@sentry/cli",
     "unrs-resolver"

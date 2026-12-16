@@ -101,10 +101,24 @@ project's accounts and will not work for you.
 
 ## Contributing
 
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for setup,
+scope, and the contribution terms (opening a PR grants the rights needed to
+keep a future commercial version possible).
+
 `bun run lint` before opening a PR. Because CI uses
 `bun install --frozen-lockfile`, commit `bun.lock` alongside any dependency
 change.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+
+You may read, run, modify, and share Echoes for any **noncommercial** purpose,
+including personal use and use by nonprofits and charities. Selling it,
+shipping it commercially, or using it to compete with Echoes requires a
+separate license — ask at ze@zelda.sh.
+
+The name "Echoes", the app icon, and the project's branding are **not**
+covered by that license and are reserved — a fork must use its own name and
+icon. See [NOTICE](NOTICE) for details and for third-party components, which
+keep their own licenses.

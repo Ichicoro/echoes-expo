@@ -1,0 +1,35 @@
+Echoes
+Copyright (c) 2026 Zelda <ze@zelda.sh>
+
+The source code in this repository is licensed under the PolyForm
+Noncommercial License 1.0.0 — see LICENSE.
+
+
+TRADEMARKS AND APP IDENTITY
+
+The code license above covers code. It grants no rights to the project's
+name or identity, which are reserved separately and are not licensed:
+
+  - the name "Echoes"
+  - the Echoes app icon, logos, and visual branding
+  - the bundle identifiers sh.zelda.echoes and sh.zelda.echoes.dev
+  - the domains zelda.sh and echoes.zelda.sh
+
+If you publish a fork or a build of this software, you must give it a
+different name and a different icon, and must not present it in a way
+that suggests it is Echoes or is endorsed by or affiliated with this
+project. Nominative reference is fine — saying a work is "based on
+Echoes" or "a fork of Echoes" is permitted and encouraged.
+
+
+THIRD-PARTY COMPONENTS
+
+This notice and LICENSE cover only the original work in this repository.
+Third-party components retain their own licenses, which continue to
+govern their use:
+
+  - Bundled typefaces, under the SIL Open Font License and Apache-2.0.
+    See the OFL.txt / license notices alongside the font files in assets/.
+  - Runtime dependencies, under MIT, ISC, Apache-2.0, and BSD licenses,
+    credited in the application's acknowledgements screen and in
+    src/data/acknowledgements.generated.json.
