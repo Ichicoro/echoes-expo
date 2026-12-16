@@ -1,0 +1,48 @@
+name: Lint
+
+# Required check on pull requests into main (see branch protection). Runs on
+# pull_request rather than push so contributions from forks are gated too -
+# the repo invites outside PRs (see CONTRIBUTING.md) and nothing else in CI
+# looks at a PR before merge.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  # Per-PR, so a force-push supersedes the run it invalidated.
+  group: lint-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Read-only: this reports status and touches nothing. Fork PRs get a read
+# token regardless, so this just makes that explicit for same-repo PRs.
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      # --frozen-lockfile makes a PR that edits package.json without committing
+      # the matching bun.lock fail here rather than at deploy time.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      # expo lint does not typecheck, and most breakage in this repo is type
+      # breakage. tsc is the cheaper half of the signal, so it runs even when
+      # lint has already failed.
+      - name: Typecheck
+        if: always()
+        run: bunx tsc --noEmit
