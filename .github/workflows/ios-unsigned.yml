@@ -1,0 +1,119 @@
+name: iOS unsigned IPA
+
+# Builds a Release .ipa with code signing turned off entirely, for sideloading
+# tools (AltStore, SideStore, etc.) that re-sign on install. It is not
+# installable as-is and is not what goes to TestFlight - Xcode Cloud owns that.
+on:
+  push:
+    tags:
+      - "beta-*"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-unsigned-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # ios.deploymentTarget is 26.0 (ios/Podfile.properties.json), so this
+    # needs an Xcode 26 SDK, which only the macos-26 image ships by default.
+    runs-on: macos-26
+    timeout-minutes: 90
+    permissions:
+      contents: write # attach the IPA to the tag's Release
+    env:
+      # .env.production is gitignored, so the values it would supply are set
+      # here instead. Same values eas.json and web-deploy.yml use.
+      EXPO_PUBLIC_API_URL: https://echoes.zelda.sh
+      EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.EXPO_PUBLIC_SENTRY_DSN }}
+      SENTRY_DISABLE_AUTO_UPLOAD: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Toolchain versions
+        run: |
+          xcodebuild -version
+          node --version
+          bun --version
+          pod --version
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # iOS only, as in ios/ci_scripts/ci_post_clone.sh: a full prebuild also
+      # generates android/, whose plugins need the gitignored
+      # google-services.json. The post-hook restores ios/ci_scripts.
+      - name: Prebuild (production)
+        run: bun run prebuild:prod:ios
+
+      # prebuild runs pod install itself but only warns if it fails; running
+      # it again is a no-op on success and fails the job loudly otherwise.
+      - name: Install pods
+        working-directory: ios
+        run: pod install
+
+      - name: Build
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace Echoes.xcworkspace \
+            -scheme Echoes \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: Package IPA
+        id: package
+        run: |
+          set -euo pipefail
+          APP="ios/build/Build/Products/Release-iphoneos/Echoes.app"
+          test -d "$APP"
+          NAME="echoes-${GITHUB_REF_NAME//\//-}-unsigned.ipa"
+          STAGE="$RUNNER_TEMP/ipa"
+          mkdir -p "$STAGE/Payload"
+          cp -R "$APP" "$STAGE/Payload/"
+          (cd "$STAGE" && zip -qry "$GITHUB_WORKSPACE/$NAME" Payload)
+          ls -lh "$NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.name }}
+          path: ${{ steps.package.outputs.name }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: ${{ runner.temp }}/xcodebuild.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Attach IPA to Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IPA: ${{ steps.package.outputs.name }}
+        run: |
+          set -euo pipefail
+          # android-beta.yml may create the same Release concurrently, so a
+          # failed create is fine as long as the Release exists afterwards.
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "Beta build." \
+            || gh release view "$GITHUB_REF_NAME" >/dev/null
+          gh release upload "$GITHUB_REF_NAME" "$IPA" --clobber
