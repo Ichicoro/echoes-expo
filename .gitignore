@@ -79,3 +79,7 @@ expo-eas-*.json
 
 # Wrangler local state
 .wrangler/
+
+# sideload build output and local signing config
+/build
+.signing.env

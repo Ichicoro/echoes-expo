@@ -91,6 +91,8 @@
     "release:prep": "sh ./scripts/release-prep.sh",
     "android": "expo run:android",
     "ios": "expo run:ios",
+    "ios:sideload": "bash scripts/ios-sideload.sh",
+    "ios:install": "bash scripts/ios-sideload.sh --no-build",
     "prebuild": "expo prebuild --clean",
     "postprebuild": "node ./scripts/restore-ci-scripts.js",
     "prebuild:prod": "cross-env APP_VARIANT=production expo prebuild --clean",
