@@ -2,7 +2,7 @@
   "expo": {
     "name": "Echoes",
     "slug": "echoes",
-    "version": "2026.10.2",
+    "version": "2026.12",
     "orientation": "portrait",
     "scheme": "echoes",
     "userInterfaceStyle": "automatic",
@@ -17,7 +17,7 @@
     "ios": {
       "icon": "./assets/app-icon.icon",
       "bundleIdentifier": "sh.zelda.echoes",
-      "buildNumber": "52",
+      "buildNumber": "53",
       "appleTeamId": "ZK989FQ3CP",
       "associatedDomains": [
         "applinks:echoes.zelda.sh"
@@ -35,7 +35,7 @@
       },
       "predictiveBackGestureEnabled": true,
       "package": "sh.zelda.echoes",
-      "versionCode": 52,
+      "versionCode": 53,
       "intentFilters": [
         {
           "action": "VIEW",
@@ -80,7 +80,6 @@
           "imageWidth": 76
         }
       ],
-      // "expo-ios-scene-lifecycle-plugin",
       "expo-sharing",
       [
         "expo-navigation-bar",
