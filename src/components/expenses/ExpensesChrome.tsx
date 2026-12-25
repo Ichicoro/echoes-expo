@@ -16,7 +16,7 @@ import {
   Button as SwiftUIButton,
   RNHostView as SwiftUIHostView,
 } from '@expo/ui/swift-ui';
-import { buttonStyle, font, frame, glassEffect, padding } from '@expo/ui/swift-ui/modifiers';
+import { accessibilityLabel, buttonStyle, frame, glassEffect, padding } from '@expo/ui/swift-ui/modifiers';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,25 +36,29 @@ export type { ExpenseRowAction } from './ExpensesChrome.types';
 // @expo/ui, which has no web side — ExpensesChrome.web.tsx is the plain
 // react-native-web rendering of the same three pieces.
 
-// `buttonStyle('plain')` contributes no padding of its own, unlike the glass button
-// styles, so the iOS bar button's height has to be pinned explicitly. 44 is the standard
-// height a regular-size control resolves to.
-const GLASS_BUTTON_HEIGHT = 44;
+// The diameter of the iOS corner buttons: the same circle UIKit draws for a bar button item in
+// the iPhone Duo's vertical bar, which is the look the corner stack copies everywhere else.
+const CORNER_BUTTON_SIZE = 52;
+const CORNER_BUTTON_SPACING = 12;
 
-// iOS: a Liquid Glass capsule. Liquid Glass elements only blend with each other inside a
-// GlassEffectContainer, whose `spacing` is the blend radius — it has to exceed the gap
-// between the buttons for their glass to interact (see IosBottomBar).
-function IosBarButton({
+// iOS doesn't expose the display's corner radius. Recent iPhones sit between ~47 and ~62pt; 55 is
+// the middle of that range, close enough that the circles read as following the corner.
+const DISPLAY_CORNER_RADIUS = 55;
+// Margin for square-cornered screens (home-button iPhones, which have no bottom inset).
+const SQUARE_SCREEN_MARGIN = 16;
+
+// iOS: a Liquid Glass circle. Liquid Glass elements only blend with each other inside a
+// GlassEffectContainer, whose `spacing` is the blend radius. It has to exceed the gap between the
+// buttons for their glass to interact (see IosBottomBar).
+function IosCornerButton({
   icon,
   iconSize,
-  iconStyle,
   label,
   tinted = false,
   onPress,
 }: {
   icon: React.ComponentProps<typeof Icon>['name'];
   iconSize: number;
-  iconStyle?: { paddingTop?: number };
   label: string;
   tinted?: boolean;
   onPress: () => void;
@@ -62,7 +66,6 @@ function IosBarButton({
   const theme = useTheme();
   const mode = useResolvedThemeMode();
   const backgroundTint = useSettingsStore((s) => s.backgroundTint);
-  const useSystemFont = useSettingsStore((s) => s.useSystemFont);
   // The primary matches the native prominent bar item (the vertical-bar layout): a solid accent
   // fill with onAccent content, rather than a translucent wash.
   const contentColor = tinted ? theme.onAccent : theme.text;
@@ -73,42 +76,28 @@ function IosBarButton({
       onPress={onPress}
       modifiers={[
         // `buttonStyle('glass')` paints its glass internally and so never
-        // blends with siblings — the container only sees `glassEffect`.
+        // blends with siblings. The container only sees `glassEffect`.
         buttonStyle('plain'),
         glassEffect({
           glass: {
             variant: 'regular',
             interactive: true,
-            // The primary keeps its fixed strength — it's the accent button, so it answers to
+            // The primary keeps its fixed strength: it's the accent button, so it answers to
             // neither the tint setting nor the mode. The secondary is decoration and does.
             ...(tinted
               ? { tint: theme.accent }
               : glassTint(theme.accent, backgroundTint, mode, SECONDARY_GLASS_TINT)),
           },
-          shape: 'capsule',
+          shape: 'circle',
         }),
+        accessibilityLabel(label),
       ]}
     >
       <Row
-        spacing={6}
         alignment="center"
-        modifiers={[padding({ horizontal: 16 }), frame({ height: GLASS_BUTTON_HEIGHT })]}
+        modifiers={[frame({ width: CORNER_BUTTON_SIZE, height: CORNER_BUTTON_SIZE })]}
       >
-        <Icon name={icon} size={iconSize} color={contentColor} style={iconStyle} />
-        <UIText
-          textStyle={{
-            fontFamily: useSystemFont ? undefined : 'Google Sans Flex Rounded',
-            // SF at heavy reads far bolder than Google Sans Flex at the same weight.
-            fontWeight: useSystemFont ? '600' : '800',
-            fontSize: 18,
-            // Matches the tracking the tw Text layer applies to Google Sans Flex Rounded elsewhere.
-            letterSpacing: useSystemFont ? undefined : 0.5,
-            color: contentColor,
-          }}
-          modifiers={[font({ family: useSystemFont ? undefined : 'Google Sans Flex Rounded', textStyle: 'body', weight: useSystemFont ? 'semibold' : 'heavy' })]}
-        >
-          {label}
-        </UIText>
+        <Icon name={icon} size={iconSize} color={contentColor} />
       </Row>
     </Button>
   );
@@ -395,33 +384,46 @@ export function ExpensesBottomBar(props: BottomBarProps) {
   return Platform.OS === 'android' ? <AndroidBottomBar {...props} /> : <IosBottomBar {...props} />;
 }
 
+// iOS stacks the pair as glass circles in a bottom corner, the way the iPhone Duo's vertical bar
+// lays them out: the right corner, or the left in left-handed mode, with the primary lowest where
+// the thumb lands first. Each circle's centre sits one display-corner radius in from both edges,
+// so the bottom one is concentric with the screen's rounded corner and the gap around it follows
+// the curve.
 function IosBottomBar({ onOpenBoards, onAdd }: BottomBarProps) {
   const { t } = useTranslation('expense');
   const insets = useSafeAreaInsets();
-  // The bar's height is intrinsic, so it gets measured rather than assumed, and handed to the
-  // toast stack so toasts on this screen clear it. Screens without this bar register nothing
-  // and keep their toasts at the plain safe-area edge.
-  const [barHeight, setBarHeight] = useState(0);
-  useToastClearance(barHeight);
+  const leftHanded = useSettingsStore((s) => s.leftHanded);
+  // The stack's height is intrinsic, so it gets measured rather than assumed, and handed to the
+  // toast stack so toasts on this screen clear it. Screens without this bar register nothing and
+  // keep their toasts at the plain safe-area edge.
+  const [stackHeight, setStackHeight] = useState(0);
+
+  const roundedScreen = insets.bottom > 0;
+  const margin = roundedScreen ? DISPLAY_CORNER_RADIUS - CORNER_BUTTON_SIZE / 2 : SQUARE_SCREEN_MARGIN;
+  // Toast clearance counts from the bottom inset, so only what the stack reaches above it counts.
+  useToastClearance(stackHeight ? Math.max(0, stackHeight + margin - insets.bottom) : 0);
 
   return (
     <View
       pointerEvents="box-none"
-      style={{ position: 'absolute', bottom: insets.bottom, left: 0, right: 0, alignItems: 'center' }}
-      onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)}
+      onLayout={(e) => setStackHeight(e.nativeEvent.layout.height)}
+      style={{
+        position: 'absolute',
+        bottom: margin,
+        ...(leftHanded ? { left: margin + insets.left } : { right: margin + insets.right }),
+      }}
     >
       <Host matchContents>
-        <GlassEffectContainer spacing={10}>
-          <Row spacing={10}>
-            <IosBarButton
+        <GlassEffectContainer spacing={CORNER_BUTTON_SPACING + 4}>
+          <Column spacing={CORNER_BUTTON_SPACING}>
+            <IosCornerButton
               label={t('board:picker.title')}
               icon={BOARDS_ICON}
-              iconSize={14}
-              iconStyle={{ paddingTop: -2 }}
+              iconSize={20}
               onPress={onOpenBoards}
             />
-            <IosBarButton label={t('add')} tinted icon={ADD_ICON} iconSize={17} onPress={onAdd} />
-          </Row>
+            <IosCornerButton label={t('add')} tinted icon={ADD_ICON} iconSize={22} onPress={onAdd} />
+          </Column>
         </GlassEffectContainer>
       </Host>
     </View>
