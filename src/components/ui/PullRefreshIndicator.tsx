@@ -1,6 +1,7 @@
 import { useTheme } from '@/hooks/use-theme';
 import { View } from '@/tw';
 import { useEffect } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -71,6 +72,10 @@ export function PullRefreshIndicator({
   progress: number;
   state: 'idle' | 'pulling' | 'triggered' | 'refreshing';
 }) {
+  // The indicator box spans the whole screen, but the list is inset by the side safe areas
+  // (the iPhone Duo's vertical bar, landscape cutouts); matching them centers the dots on the list.
+  const insets = useSafeAreaInsets();
+
   if (state === 'idle') {
     return null;
   }
@@ -78,7 +83,7 @@ export function PullRefreshIndicator({
   const opacity = state === 'pulling' ? progress : 1;
 
   return (
-    <View className="flex-1 items-center justify-end translate-y-5" style={{ opacity }}>
+    <View className="flex-1 items-center justify-end translate-y-5" style={{ opacity, paddingLeft: insets.left, paddingRight: insets.right }}>
       <BouncingDots animate={state === 'refreshing'} pulse={state === 'triggered'} />
     </View>
   );
