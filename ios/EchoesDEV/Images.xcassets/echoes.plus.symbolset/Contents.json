@@ -1,0 +1,12 @@
+{
+  "info": {
+    "author": "with-ios-custom-symbols",
+    "version": 1
+  },
+  "symbols": [
+    {
+      "filename": "echoes.plus.svg",
+      "idiom": "universal"
+    }
+  ]
+}

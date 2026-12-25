@@ -1,6 +1,8 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const withAndroidGradleProps = require('./plugins/with-android-gradle-props');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const withIosCustomSymbols = require('./plugins/with-ios-custom-symbols');
 
 // Dev is the default so `expo run:*` and local prebuilds work with no env var set.
 // Production builds must opt in explicitly via APP_VARIANT=production (set in eas.json).
@@ -27,6 +29,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     ...(config.plugins ?? []),
     withAndroidGradleProps,
+    withIosCustomSymbols,
     ...(IS_DEV ? [
       ["expo-dev-client", {}]
     ] : []),

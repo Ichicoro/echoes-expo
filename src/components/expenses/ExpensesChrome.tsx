@@ -1,7 +1,8 @@
+import { Icon } from '@/components/ui/Icon';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { withAlpha } from '@/lib/color';
 import { useSettingsStore, type BackgroundTint } from '@/store/settings';
-import { Button, Column, Host, Icon, Row, Text as UIText } from '@expo/ui';
+import { Button, Column, Host, Row, Text as UIText } from '@expo/ui';
 import {
   ExtendedFloatingActionButton as ComposeExtendedFloatingActionButton,
   FloatingActionButton as ComposeFloatingActionButton,
@@ -16,7 +17,7 @@ import {
   Button as SwiftUIButton,
   RNHostView as SwiftUIHostView,
 } from '@expo/ui/swift-ui';
-import { accessibilityLabel, buttonStyle, frame, glassEffect, padding } from '@expo/ui/swift-ui/modifiers';
+import { accessibilityLabel, buttonStyle, frame, glassEffect, offset, padding } from '@expo/ui/swift-ui/modifiers';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -220,7 +221,18 @@ function HeaderRippleColor({ children }: { children: React.ReactNode }) {
   );
 }
 
-function HeaderIconButton({ icon, onPress }: { icon: React.ComponentProps<typeof Icon>['name']; onPress: () => void }) {
+// SwiftUI centres a symbol by its alignment box, which follows the text baseline and cap height
+// and leaves out badges. A badged glyph's ink therefore sits off-centre; `nudge` (iOS, in points,
+// y down) moves it back. Measure with NSImage's alignmentRect against its size.
+function HeaderIconButton({
+  icon,
+  nudge,
+  onPress,
+}: {
+  icon: React.ComponentProps<typeof Icon>['name'];
+  nudge?: { x?: number; y?: number };
+  onPress: () => void;
+}) {
   const theme = useTheme();
 
   // `frame` is a SwiftUI modifier, so on Android the button falls back to the
@@ -249,7 +261,12 @@ function HeaderIconButton({ icon, onPress }: { icon: React.ComponentProps<typeof
         alignment="center"
         modifiers={[frame({ width: HEADER_BUTTON_SIZE, height: HEADER_BUTTON_SIZE })]}
       >
-        <Icon name={icon} size={17} color={theme.text} />
+        <Icon
+          name={icon}
+          size={17}
+          color={theme.text}
+          modifiers={nudge ? [offset({ x: nudge.x ?? 0, y: nudge.y ?? 0 })] : undefined}
+        />
       </Row>
     </Button>
   );
@@ -270,7 +287,7 @@ function NativeHeaderActions({ onStats, onBoardSettings, onSettings }: ExpensesC
     <Stack.Toolbar placement="right">
       <Stack.Toolbar.Button icon="chart.bar.fill" accessibilityLabel={t('stats:title')} onPress={onStats} />
       <Stack.Toolbar.Button
-        icon="rectangle.3.offgrid.fill"
+        icon={BOARD_SETTINGS_SYMBOL}
         accessibilityLabel={t('board:settings.title')}
         onPress={onBoardSettings}
       />
@@ -286,18 +303,20 @@ function NativeBottomBar({ onOpenBoards, onAdd }: BottomBarProps) {
     <Stack.Toolbar placement="bottom">
       <Stack.Toolbar.Spacer />
       {/* Separate backgrounds, so the pair reads as two buttons rather than one fused capsule. */}
-      <Stack.Toolbar.Button icon="square.stack.3d.up.fill" separateBackground onPress={onOpenBoards}>
+      <Stack.Toolbar.Button icon="square.grid.2x2.fill" separateBackground onPress={onOpenBoards}>
         {t('board:picker.title')}
       </Stack.Toolbar.Button>
       <Stack.Toolbar.Spacer width={8} />
       <Stack.Toolbar.Button
-        icon="plus"
         separateBackground
         variant="prominent"
         tintColor={theme.accent}
         onPress={onAdd}
       >
-        {t('add')}
+        {/* A custom symbol (assets/symbols): the `icon` prop only takes system SF Symbols. Next to
+            an Icon child the title has to be a Label: a bare string is only allowed on its own. */}
+        <Stack.Toolbar.Icon xcasset={ADD_SYMBOL} renderingMode="template" />
+        <Stack.Toolbar.Label>{t('add')}</Stack.Toolbar.Label>
       </Stack.Toolbar.Button>
       <Stack.Toolbar.Spacer />
     </Stack.Toolbar>
@@ -348,8 +367,11 @@ function CustomHeaderActions({ onStats, onBoardSettings, onSettings }: ExpensesC
               <HeaderIconButton
                 icon={Icon.select({
                   android: require("@/assets/dashboard_2_gear_rounded_fill.xml"),
-                  ios: 'rectangle.3.offgrid.fill'
+                  ios: BOARD_SETTINGS_SYMBOL
                 })}
+                // The glyph's ink sits above and right of its alignment box (the badge isn't
+                // counted in it), leaving it 2pt high and 2pt right of its neighbours.
+                nudge={BOARD_SETTINGS_NUDGE}
                 onPress={onBoardSettings}
               />
               <HeaderIconButton
@@ -369,11 +391,14 @@ function CustomHeaderActions({ onStats, onBoardSettings, onSettings }: ExpensesC
 
 const BOARDS_ICON = Icon.select({
   android: require("@/assets/dashboard_2_rounded_fill.xml"),
-  ios: "square.stack.3d.up.fill"
+  ios: "square.grid.2x2.fill"
 });
+const BOARD_SETTINGS_SYMBOL = 'person.2.badge.gearshape.fill';
+const BOARD_SETTINGS_NUDGE = { x: -1, y: 1.5 };
+const ADD_SYMBOL = 'echoes.plus';
 const ADD_ICON = Icon.select({
   android: require("@expo/material-symbols/add.xml"),
-  ios: "plus"
+  ios: Icon.custom(ADD_SYMBOL)
 });
 
 type BottomBarProps = { onOpenBoards: () => void; onAdd: () => void };
