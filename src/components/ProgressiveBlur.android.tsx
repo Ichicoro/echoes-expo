@@ -7,11 +7,11 @@ import { useEffect, useState, type RefObject } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useSuppressNavigationBarFade } from './NavigationBarFade';
+import { BUTTON_NAV_MIN_INSET, useSuppressNavigationBarFade } from './NavigationBarFade';
 
-// How far the bottom blur reaches above the navigation bar inset — about the FAB stack's
-// height, so rows are already soft by the time they pass behind the buttons.
-const BOTTOM_BLUR_HEIGHT = 120;
+// How far the bottom blur reaches above the navigation bar inset — about the main FAB's
+// height, so rows soften as they pass behind it without the strip swallowing the list.
+const BOTTOM_BLUR_HEIGHT = 72;
 
 // Where (0–1 from the strip's outer edge) the bottom mask reaches full strength. Everything
 // past it is fully blurred; everything before ramps in along an ease-in-out, so there's no
@@ -25,7 +25,7 @@ const BLUR_INTENSITY = 60;
 // The theme background laid over the blur, for legibility of what sits on it and so the
 // frosted strip picks up the app's background tint rather than expo-blur's grey. The header
 // title is text rather than icon buttons, so the header gets a heavier wash.
-const BOTTOM_TINT_ALPHA = 0.45;
+const BOTTOM_TINT_ALPHA = 0.3;
 const HEADER_TINT_ALPHA = 0.6;
 
 // How long the header frost takes to fade in or out as the content leaves or returns to the top.
@@ -99,11 +99,14 @@ export function HeaderBlur({
 
 /**
  * A blur along the bottom edge that ramps in progressively. It paints its own backing
- * behind the navigation bar, so the global fade is suppressed while it's shown.
+ * behind the navigation bar, so the global fade is suppressed while it's shown. Only drawn
+ * with 3-button navigation, whose buttons need the backing; the gesture pill doesn't, so
+ * there the list runs to the bottom edge sharp (and the global fade is off then anyway).
  */
 export function BottomProgressiveBlur({ target }: { target: RefObject<View | null> }) {
   const insets = useSafeAreaInsets();
   useSuppressNavigationBarFade();
+  if (insets.bottom < BUTTON_NAV_MIN_INSET) return null;
   // A uniform blur, masked by an eased gradient so it goes from nothing to full strength
   // instead of starting at a hard line (after rit3zh/expo-progressive-blur).
   return (

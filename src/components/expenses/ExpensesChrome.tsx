@@ -366,7 +366,7 @@ function CustomHeaderActions({ onStats, onBoardSettings, onSettings }: ExpensesC
               />
               <HeaderIconButton
                 icon={Icon.select({
-                  android: require("@/assets/dashboard_2_gear_rounded_fill.xml"),
+                  android: require("@/assets/manage_accounts_rounded_fill.xml"),
                   ios: BOARD_SETTINGS_SYMBOL
                 })}
                 // The glyph's ink sits above and right of its alignment box (the badge isn't
@@ -390,7 +390,7 @@ function CustomHeaderActions({ onStats, onBoardSettings, onSettings }: ExpensesC
 }
 
 const BOARDS_ICON = Icon.select({
-  android: require("@/assets/dashboard_2_rounded_fill.xml"),
+  android: require("@/assets/grid_view_rounded_fill.xml"),
   ios: "square.grid.2x2.fill"
 });
 const BOARD_SETTINGS_SYMBOL = 'person.2.badge.gearshape.fill';
@@ -459,8 +459,9 @@ function IosBottomBar({ onOpenBoards, onAdd }: BottomBarProps) {
 const FAB_MARGIN = 16;
 
 // Android stacks the pair as FABs in a bottom corner — the right one, or the left in left-handed
-// mode — with the primary one lowest where the thumb lands first. The list blurs out behind them (ProgressiveBlur, on the
-// screen itself), which stands in for the global navigation bar fade.
+// mode — with the primary one lowest where the thumb lands first. With 3-button navigation the
+// list blurs out behind them (ProgressiveBlur, on the screen itself), standing in for the global
+// navigation bar fade; with gesture navigation the list runs to the edge untouched.
 function AndroidBottomBar({ onOpenBoards, onAdd }: BottomBarProps) {
   const { t } = useTranslation('expense');
   const theme = useTheme();
@@ -485,7 +486,7 @@ function AndroidBottomBar({ onOpenBoards, onAdd }: BottomBarProps) {
         {/* The stack aligns to the edge it hugs, so the narrower FAB doesn't float inward. */}
         <Column spacing={FAB_MARGIN} alignment={leftHanded ? 'start' : 'end'}>
           <AndroidBarButton /* label={t('board:picker.title')} */ icon={BOARDS_ICON} onPress={onOpenBoards} />
-          <AndroidBarButton label={t('add')} tinted icon={ADD_ICON} onPress={onAdd} />
+          <AndroidBarButton /* label={t('add')} */ tinted icon={ADD_ICON} onPress={onAdd} />
         </Column>
       </Host>
     </View>
