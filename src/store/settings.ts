@@ -13,6 +13,10 @@ export type BackgroundTint = 'off' | 'subtle' | 'medium' | 'strong';
 
 export const BACKGROUND_TINTS: BackgroundTint[] = ['off', 'subtle', 'medium', 'strong'];
 
+/** iOS always uses the plain system surfaces, so the tint is off there and has no setting. */
+export const SUPPORTS_BACKGROUND_TINT = Platform.OS !== 'ios';
+const DEFAULT_BACKGROUND_TINT: BackgroundTint = SUPPORTS_BACKGROUND_TINT ? 'medium' : 'off';
+
 function isBackgroundTint(value: unknown): value is BackgroundTint {
   return BACKGROUND_TINTS.includes(value as BackgroundTint);
 }
@@ -28,7 +32,7 @@ interface SettingsState {
   accentColor: string | null;
   /** Android only: derive the accent from the system's Material You palette instead. */
   dynamicAccent: boolean;
-  /** Tints the app's surfaces toward the accent hue (Material You, dialled down). */
+  /** Tints the app's surfaces toward the accent hue (Material You, dialled down). Always 'off' on iOS. */
   backgroundTint: BackgroundTint;
   crashReportingEnabled: boolean;
   crashReportingPromptSeen: boolean;
@@ -81,7 +85,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
     oledDarkMode: false,
     accentColor: null,
     dynamicAccent: false,
-    backgroundTint: 'medium',
+    backgroundTint: DEFAULT_BACKGROUND_TINT,
     crashReportingEnabled: false,
     crashReportingPromptSeen: false,
     pushNotificationsPromptSeen: false,
@@ -130,7 +134,11 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         s.oledDarkMode = oled === 'true';
         s.accentColor = accentColor ?? null;
         s.dynamicAccent = dynamicAccent === 'true';
-        s.backgroundTint = isBackgroundTint(backgroundTint) ? backgroundTint : 'medium';
+        // Ignores a value saved by an iOS build that still had the setting.
+        s.backgroundTint =
+          SUPPORTS_BACKGROUND_TINT && isBackgroundTint(backgroundTint)
+            ? backgroundTint
+            : DEFAULT_BACKGROUND_TINT;
         s.crashReportingEnabled = crashReportingEnabled === 'true';
         s.crashReportingPromptSeen = crashReportingPromptSeen === 'true';
         s.pushNotificationsPromptSeen = pushNotificationsPromptSeen === 'true';
@@ -178,6 +186,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
     },
 
     setBackgroundTint: async (tint) => {
+      if (!SUPPORTS_BACKGROUND_TINT) return;
       set((s) => { s.backgroundTint = tint; });
       await AsyncStorage.setItem(BACKGROUND_TINT_KEY, tint);
     },

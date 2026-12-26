@@ -3,13 +3,13 @@
  * https://docs.expo.dev/guides/color-schemes/
  */
 
-import { Colors, DEFAULT_ACCENT } from '@/constants/theme';
+import { Colors, DEFAULT_ACCENT, ElevatedColors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSystemAccentPalette } from '@/hooks/use-system-accent';
 import { accentPalette } from '@/lib/accent-palette';
 import { mixHex, tintSurface } from '@/lib/color';
 import { useSettingsStore, type BackgroundTint } from '@/store/settings';
-import { useMemo } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { Platform } from 'react-native';
 
 export function useResolvedThemeMode(): 'light' | 'dark' {
@@ -97,9 +97,19 @@ function scaleTint(level: SurfaceTint, name: Exclude<BackgroundTint, 'off'>): Su
   };
 }
 
-export function useTheme() {
+/** Whether the subtree sits in a sheet or modal. Set through `ElevatedSurface`. */
+export const ElevatedSurfaceContext = createContext(false);
+
+/**
+ * Colors for the current scheme, accent and tint. Inside an `ElevatedSurface` they're the
+ * elevated ones; a component that renders a sheet itself sits outside of it, and passes
+ * `elevated` to get the colors its sheet content will see.
+ */
+export function useTheme(options?: { elevated?: boolean }) {
   const mode = useResolvedThemeMode();
-  const base = Colors[mode];
+  const inElevatedSurface = useContext(ElevatedSurfaceContext);
+  const elevated = options?.elevated ?? inElevatedSurface;
+  const base = (elevated ? ElevatedColors : Colors)[mode];
   const accentColor = useSettingsStore((s) => s.accentColor);
   const dynamicAccent = useSettingsStore((s) => s.dynamicAccent);
   const backgroundTint = useSettingsStore((s) => s.backgroundTint);
@@ -118,7 +128,7 @@ export function useTheme() {
     const accent = roles.accent;
     const surfaces = surfaceColors();
 
-    return {
+    const colors = {
       ...base,
       ...roles,
       /** The color the accent roles were derived from, for APIs that build their own scheme. */
@@ -131,6 +141,17 @@ export function useTheme() {
        */
       materialSeed: systemPalette ? undefined : accentSeed,
       ...surfaces,
+    };
+
+    return {
+      ...colors,
+      /**
+       * What a screen paints behind its content; `background` is for anything that needs the
+       * actual color. Nothing on iOS: the native screen underneath carries the system background
+       * (see the root layout's navigation theme), and a color of our own over it breaks the
+       * system blur at the scroll edges.
+       */
+      pageBackground: Platform.OS === 'ios' ? 'transparent' : colors.background,
     };
 
     function surfaceColors() {

@@ -1,5 +1,6 @@
 import { BoardPicker } from '@/components/BoardPicker';
 import { NoBoardsScreen } from '@/components/NoBoardsScreen';
+import { elevatedScreenLayout } from '@/components/theme-variables-provider';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { Icon } from '@/components/ui/Icon';
 import { Host } from '@expo/ui';
@@ -108,6 +109,7 @@ export default function MainLayout() {
   return (
     <>
       <Stack
+        screenLayout={elevatedScreenLayout}
         screenOptions={{
           headerTransparent: Platform.OS === 'ios',
           headerShadowVisible: false,

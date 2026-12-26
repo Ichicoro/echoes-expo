@@ -18,7 +18,7 @@ import { Alert } from '@/lib/alert';
 import { haptics } from '@/lib/haptics';
 import { registerForPushNotifications } from '@/lib/push-notifications';
 import { useAuthStore } from '@/store/auth';
-import { BACKGROUND_TINTS, useSettingsStore, type BackgroundTint } from '@/store/settings';
+import { BACKGROUND_TINTS, SUPPORTS_BACKGROUND_TINT, useSettingsStore, type BackgroundTint } from '@/store/settings';
 import { useUserStore } from '@/store/user';
 import { ScrollView, Text, View } from '@/tw';
 import { userName } from '@/types';
@@ -285,7 +285,7 @@ export default function SettingsScreen() {
               />
               </View>
           </SegmentedRow>
-          <SegmentedRow
+          {SUPPORTS_BACKGROUND_TINT && <SegmentedRow
             leading={
               <View className="flex-1 pr-3">
                 <Text className="text-foreground">{t('backgroundTint.label')}</Text>
@@ -311,7 +311,7 @@ export default function SettingsScreen() {
                 </View>
               </MenuView>
             }
-          />
+          />}
           <SegmentedRow
             leading={<Text className="text-foreground">{t('useSystemFont')}</Text>}
             trailing={

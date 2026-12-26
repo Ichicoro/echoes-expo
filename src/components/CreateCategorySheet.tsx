@@ -45,7 +45,7 @@ interface CreateCategorySheetProps {
  */
 export function CreateCategorySheet({ visible, onClose, onCreated, category }: CreateCategorySheetProps) {
   const { t } = useTranslation('board');
-  const theme = useTheme();
+  const theme = useTheme({ elevated: true });
   const compact = useWindowDimensions().height < COMPACT_HEIGHT;
   const colorScheme = useResolvedThemeMode();
   const { show: showToast } = useToast();

@@ -7,7 +7,7 @@ import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { MoneyText } from '@/components/ui/MoneyText';
 import { PullRefreshIndicator } from '@/components/ui/PullRefreshIndicator';
 import { RefreshContainer } from '@/components/ui/RefreshContainer';
-import { groupedRowStyle, showsRowDivider } from '@/components/ui/SegmentedList';
+import { groupedRowStyle, RowDivider, showsRowDivider } from '@/components/ui/SegmentedList';
 import { SymbolView } from '@/components/ui/SymbolView';
 import { APP_NAME } from '@/constants/app';
 import { useGenderContext } from '@/hooks/use-gender-context';
@@ -307,7 +307,7 @@ export default function ExpensesScreen() {
       {/* No background on this root: a view with a background stays in the native tree as an
           empty sibling in front of the content, which ends UIKit's first-subview search for the
           content scroll view — and with none found, the iOS 27 header never minimizes on scroll.
-          The scroll view paints the background instead. */}
+          The scroll view (Android, web) or the native screen (iOS) paints it instead. */}
       <Stack.Screen
         options={{
           headerTitle: () => <BoardPickerHeader title={APP_NAME} />,
@@ -343,7 +343,7 @@ export default function ExpensesScreen() {
         <SectionList
           ref={scrollRef}
           onLayout={onTabletLayout}
-          style={{ backgroundColor: theme.background }}
+          style={{ backgroundColor: theme.pageBackground }}
           sections={sections}
           keyExtractor={(e) => e.id}
           stickySectionHeadersEnabled={false}
@@ -381,9 +381,7 @@ export default function ExpensesScreen() {
 
             return (
               <>
-                {!isFirst && showsRowDivider && (
-                  <View className="h-px bg-black/8 dark:bg-black/8" />
-                )}
+                {!isFirst && showsRowDivider && <RowDivider />}
                 <ExpenseRow
                   expense={expense}
                   cornerStyle={groupedRowStyle(isFirst, isLast)}

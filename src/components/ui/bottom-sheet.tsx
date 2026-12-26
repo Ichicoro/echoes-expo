@@ -2,14 +2,32 @@
 // native Android bottom sheet has a known touch-registration bug (only
 // reproduces on real devices, not emulators) that gorhom's pure-JS
 // implementation doesn't share.
+import { ElevatedSurface } from '@/components/theme-variables-provider';
+import { useTheme } from '@/hooks/use-theme';
 import { ScrollView } from '@/tw';
+import ExpoBottomSheet, { type BottomSheetProps } from '@expo/ui/community/bottom-sheet';
 import type { ComponentProps, ComponentRef } from 'react';
-import { forwardRef, useState } from 'react';
+import { forwardRef, useMemo, useState } from 'react';
 import { Keyboard, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-export { default, BottomSheetView } from '@expo/ui/community/bottom-sheet';
+export { BottomSheetView } from '@expo/ui/community/bottom-sheet';
 export type { BottomSheetMethods, BottomSheetProps } from '@expo/ui/community/bottom-sheet';
+
+// The sheet's background is resolved here instead of taken from the caller's `backgroundStyle`:
+// callers read the theme from the page, and iOS sheets use the elevated colors.
+export default function BottomSheet({ backgroundStyle, children, ...props }: BottomSheetProps) {
+  const { background } = useTheme({ elevated: true });
+  const sheetBackground = useMemo(
+    () => [backgroundStyle, { backgroundColor: background }],
+    [backgroundStyle, background]
+  );
+  return (
+    <ExpoBottomSheet {...props} backgroundStyle={sheetBackground}>
+      <ElevatedSurface>{children}</ElevatedSurface>
+    </ExpoBottomSheet>
+  );
+}
 
 // Room kept above the sheet: the system leaves a gap between the status bar and
 // the tallest sheet, so content sized right up to the safe area would be clipped.

@@ -2,7 +2,7 @@ import { SymbolView } from '@/components/ui/SymbolView';
 import { useTheme } from '@/hooks/use-theme';
 import { Pressable, Text, View } from '@/tw';
 import React, { Children, isValidElement } from 'react';
-import { Platform, type ViewStyle } from 'react-native';
+import { Platform, PlatformColor, View as RNView, StyleSheet, type ViewStyle } from 'react-native';
 
 interface SegmentedListProps {
   children: React.ReactNode;
@@ -53,6 +53,26 @@ export function groupedRowStyle(isFirst: boolean, isLast: boolean): ViewStyle {
 /** Whether a divider belongs above a row — Android's gap already separates its cards. */
 export const showsRowDivider = !MATERIAL_LIST;
 
+const SEPARATOR_COLOR = Platform.OS === 'ios' ? PlatformColor('separator') : undefined;
+
+/**
+ * The hairline between two iOS rows. The system separator is translucent, so it's drawn over the
+ * card color rather than letting the page show through. `color` replaces both.
+ */
+export function RowDivider({ color }: { color?: string }) {
+  const theme = useTheme();
+  return (
+    <RNView style={{ backgroundColor: color ?? theme.backgroundElement }}>
+      <RNView
+        style={{
+          height: StyleSheet.hairlineWidth,
+          backgroundColor: color ? undefined : SEPARATOR_COLOR,
+        }}
+      />
+    </RNView>
+  );
+}
+
 /**
  * Collects a group's rows, descending into fragments.
  *
@@ -96,7 +116,7 @@ export function SegmentedList({ children, className }: SegmentedListProps) {
         const prev = items[i - 1];
         // Between two rows where either is selected, the divider takes that row's
         // highlight color so the selection reads as one unbroken block. It stays
-        // mounted and only changes color — unmounting it would collapse its 1px of
+        // mounted and only changes color — unmounting it would collapse its
         // height and shift every row below on selection.
         type RowProps = { selected?: boolean; selectedColor?: string };
         const selectedNeighbor = [prev, child].find(
@@ -108,12 +128,7 @@ export function SegmentedList({ children, className }: SegmentedListProps) {
             : undefined;
         return (
           <React.Fragment key={i}>
-            {i > 0 && (
-              <View
-                className={bridgeColor ? 'h-px' : 'h-px bg-black/8 dark:bg-black/8'}
-                style={bridgeColor ? { backgroundColor: bridgeColor } : undefined}
-              />
-            )}
+            {i > 0 && <RowDivider color={bridgeColor} />}
             {child}
           </React.Fragment>
         );

@@ -3,7 +3,7 @@ import '@/global.css';
 import { AlertHost } from '@/components/AlertHost';
 import { NavigationBarFade } from '@/components/NavigationBarFade';
 import { ReceiptShareProvider } from '@/components/ReceiptShareProvider';
-import { ThemeVariablesProvider } from '@/components/theme-variables-provider';
+import { elevatedScreenLayout, ThemeVariablesProvider } from '@/components/theme-variables-provider';
 import { ToastProvider } from '@/components/ToastProvider';
 import { SENTRY_DSN } from '@/constants/app';
 import { headerBackgroundOptions } from '@/hooks/use-header-background';
@@ -21,7 +21,7 @@ import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-rout
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { Appearance, Platform, useColorScheme } from 'react-native';
+import { Appearance, Platform, PlatformColor, useColorScheme } from 'react-native';
 import { colorScheme } from 'react-native-css';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -33,6 +33,16 @@ SplashScreen.preventAutoHideAsync();
 // the theme background instead, because a transparent header on them has
 // nothing behind it and just overlaps the content.
 const HEADER_TRANSPARENT = Platform.OS === 'ios';
+
+// The native stack paints `background` behind every screen. On iOS that's the system's own dynamic
+// color, which UIKit resolves per screen (scheme, and the elevated variant in modals); the screens
+// themselves stay transparent over it (`pageBackground` in useTheme).
+const SCREEN_BACKGROUND =
+  Platform.OS === 'ios' ? { background: PlatformColor('systemGroupedBackground') } : null;
+const NAVIGATION_THEMES = {
+  light: { ...DefaultTheme, colors: { ...DefaultTheme.colors, ...SCREEN_BACKGROUND } },
+  dark: { ...DarkTheme, colors: { ...DarkTheme.colors, ...SCREEN_BACKGROUND } },
+};
 
 // Web has no push registration; the consent screen and the response listeners
 // only make sense where a device token exists.
@@ -173,10 +183,10 @@ function RootLayout() {
       <SheetHostProvider>
       <KeyboardHeightProvider>
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <ThemeProvider value={effectiveScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <ThemeProvider value={effectiveScheme === 'dark' ? NAVIGATION_THEMES.dark : NAVIGATION_THEMES.light}>
           <ToastProvider>
           <ReceiptShareProvider>
-            <Stack screenOptions={{ title: "Echoes", headerShown: false, headerTitleAlign: 'center', headerTitleStyle: {
+            <Stack screenLayout={elevatedScreenLayout} screenOptions={{ title: "Echoes", headerShown: false, headerTitleAlign: 'center', headerTitleStyle: {
               fontFamily: "Basteleur-Bold",
             }, headerBackButtonMenuEnabled: false, headerBackButtonDisplayMode: 'minimal', ...headerBackgroundOptions(theme) }}>
               <Stack.Screen name="index" options={{ animation: 'none' }} />

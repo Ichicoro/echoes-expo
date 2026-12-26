@@ -35,7 +35,7 @@ export default function AcknowledgementsScreen() {
         ref={scrollRef}
         onLayout={onTabletLayout}
         contentInsetAdjustmentBehavior="automatic"
-        style={{ flex: 1, backgroundColor: theme.background }}
+        style={{ flex: 1, backgroundColor: theme.pageBackground }}
         contentContainerStyle={{
           padding: 16,
           paddingTop: contentInsetTop + 16,

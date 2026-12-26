@@ -210,7 +210,7 @@ export default function StatisticsScreen() {
             ref={scrollRef}
             onLayout={onTabletLayout}
             // The background lives here, not on the views above: see the comment on the root.
-            style={{ backgroundColor: theme.background }}
+            style={{ backgroundColor: theme.pageBackground }}
             contentInsetAdjustmentBehavior="automatic"
             contentContainerStyle={{ 
               paddingHorizontal: 16,

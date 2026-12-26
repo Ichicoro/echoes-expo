@@ -27,7 +27,8 @@ import {
 import type { Board, Expense, ExpenseCategory, SplitTypeEnum, User } from '@/types';
 import { userName } from '@/types';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { Stack, useNavigation } from 'expo-router';
+import { Stack, useNavigation, type NativeStackNavigationOptions } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/build/react-navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, InputAccessoryView, Keyboard, Platform } from 'react-native';
@@ -131,6 +132,46 @@ function buildParticipants(board: Board, expense?: Expense): Participant[] {
 }
 
 
+// Reaches react-native-screens' `ScreenStackItem`, which takes this prop; expo-router's types only
+// list the ones of the `Screen` inside it.
+const NO_TOP_SAFE_AREA_INSET = {
+  unstable_safeAreaEdges: { top: false },
+} as NativeStackNavigationOptions['unstable_nativeProps'];
+
+/**
+ * Keeps the form clear of the see-through iOS header with an explicit `contentInset`. The other
+ * ways to do it each break something:
+ * - Automatic insets: React Native clamps programmatic scrolls to `contentInset`, which doesn't
+ *   include what UIKit adds by itself, so KeyboardAwareScrollView can't scroll back to the top and
+ *   the form jumps up by the header's height whenever the keyboard moves.
+ * - Padding: UIKit sees content under the bar even at the top, so the scroll blur never clears.
+ *
+ * An inset alone doesn't move the content, hence `contentOffset`. It starts 1pt off and settles
+ * once mounted because KeyboardAwareScrollView only learns the position from scroll events and
+ * assumes 0 until then; the settling is what sends it the first one.
+ */
+function useIOSHeaderInset() {
+  const headerHeight = useHeaderHeight();
+  const [settled, setSettled] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    const frame = requestAnimationFrame(() => setSettled(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return useMemo(
+    () =>
+      Platform.OS === 'ios'
+        ? {
+            contentInset: { top: headerHeight },
+            contentOffset: { x: 0, y: settled ? -headerHeight : 1 - headerHeight },
+          }
+        : null,
+    [headerHeight, settled]
+  );
+}
+
 export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) {
   const { t } = useTranslation('expense');
   const navigation = useNavigation();
@@ -138,6 +179,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
   const headerStyle = useHeaderGlobalStyle();
   const hasVerticalBar = useHasVerticalBar();
   const { headerOptions: scrollHeaderOptions, scrollRef, scrollOffset, contentInsetTop } = useScrollAwareHeader();
+  const iosHeaderInset = useIOSHeaderInset();
   const { show: showToast } = useToast();
   const shareReceipt = useShareReceipt();
   const theme = useTheme();
@@ -422,11 +464,16 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
         ...scrollHeaderOptions,
         title: expense ? t('editTitle') : t('newTitle'),
         headerBackButtonDisplayMode: "minimal",
-        // Opaque on iOS: react-native-screens only enables iOS 27's bar minimization on a
-        // translucent header, and minimization's safe-area shift fights KeyboardAwareScrollView,
-        // making the form jump when typing or when the keyboard closes.
+        // On iOS, `headerTransparent: false` is only there to stop iOS 27's bar minimization, which
+        // react-native-screens enables for translucent headers and which would resize the header
+        // the form is inset by. The bar itself is see-through and the form runs under it (see
+        // `useIOSHeaderInset`), so it gets the same scroll blur as other screens.
         ...(Platform.OS === 'ios'
-          ? { headerTransparent: false, headerStyle: { backgroundColor: theme.background }, headerShadowVisible: false }
+          ? {
+              headerTransparent: false,
+              headerStyle: { backgroundColor: 'transparent' },
+              unstable_nativeProps: NO_TOP_SAFE_AREA_INSET,
+            }
           : null),
         // Native items instead where noted (VerticalBarHeaderActions below).
         headerLeft: expense && Platform.OS === "ios" && !hasVerticalBar ? () => <HeaderCloseButton onPress={onCancel} /> : undefined,
@@ -457,7 +504,8 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
           paddingBottom: insets.bottom + 32,
           ...tabletContentStyle
         }}
-        contentInsetAdjustmentBehavior="automatic"
+        contentInsetAdjustmentBehavior="never"
+        {...iosHeaderInset}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
