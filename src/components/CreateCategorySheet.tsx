@@ -1,5 +1,6 @@
 import { useToast } from '@/components/ToastProvider';
 import BottomSheet, { BottomSheetScrollView, BottomSheetView } from '@/components/ui/bottom-sheet';
+import { EmojiBadge } from '@/components/ui/CategoryIcon';
 import { SegmentedList, SegmentedRow } from '@/components/ui/SegmentedList';
 import { useResolvedThemeMode, useTheme } from '@/hooks/use-theme';
 import { parseDjangoError } from '@/lib/api';
@@ -147,10 +148,13 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
         nameInputRef.current?.focus()
       }}
       disabled={isSaving}
-      className={`w-11 h-11 rounded-full items-center justify-center`}
-      style={emoji === e ? { backgroundColor: `${theme.accent}33` } : { backgroundColor: theme.backgroundElement }}
     >
-      <Text style={{ fontSize: 22 }}>{e}</Text>
+      <EmojiBadge
+        emoji={e}
+        size={44}
+        fontSize={22}
+        color={emoji === e ? `${theme.accent}33` : theme.backgroundElement}
+      />
     </Pressable>
   ));
 
@@ -211,12 +215,8 @@ export function CreateCategorySheet({ visible, onClose, onCreated, category }: C
             </View>
 
             <View className="items-center mb-4">
-              <Pressable
-                onPress={toggleEmojiKeyboard}
-                disabled={isSaving}
-                className="w-16 h-16 rounded-full bg-background-selected items-center justify-center overflow-hidden"
-              >
-                <Text style={{ fontSize: 32 }}>{emoji}</Text>
+              <Pressable onPress={toggleEmojiKeyboard} disabled={isSaving}>
+                <EmojiBadge emoji={emoji} size={64} fontSize={32} color={theme.backgroundSelected} />
               </Pressable>
               <Text className="text-sm text-foreground-secondary mt-2">{t('category.emojiHint')}</Text>
             </View>
