@@ -1,7 +1,10 @@
+import { useContext } from 'react';
 import { Platform, StyleSheet, Text } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { RowHighlightedContext } from '@/components/ui/SegmentedList';
 import { useTheme } from '@/hooks/use-theme';
+import { mixHex } from '@/lib/color';
 import { View } from '@/tw';
 import type { ExpenseCategory } from '@/types';
 
@@ -38,17 +41,22 @@ interface EmojiBadgeProps {
   emoji: string;
   size: number;
   fontSize?: number;
-  /** Defaults to the theme's selected background. */
+  /** Defaults to the theme's selected background, shifted along with the row while it's pressed. */
   color?: string;
 }
 
 /** An emoji centered on a wavy circle. */
 export function EmojiBadge({ emoji, size, fontSize = size * 0.4, color }: EmojiBadgeProps) {
   const theme = useTheme();
+  const highlighted = useContext(RowHighlightedContext);
+  // Twice the mix of `rowBackground`, to keep the badge a step off the pressed row.
+  const defaultColor = highlighted
+    ? mixHex(theme.backgroundSelected, theme.text, 0.16)
+    : theme.backgroundSelected;
   return (
     <View style={{ width: size, height: size }} className="items-center justify-center">
       <Svg width={size} height={size} viewBox="0 0 100 100" style={StyleSheet.absoluteFill}>
-        <Path d={WAVY_CIRCLE_PATH} fill={color ?? theme.backgroundSelected} />
+        <Path d={WAVY_CIRCLE_PATH} fill={color ?? defaultColor} />
       </Svg>
       {/* React Native's own Text: the app font and its tracking would each move the emoji. */}
       <Text style={{ fontSize, transform: [{ translateX: EMOJI_SHIFT }] }}>{emoji}</Text>

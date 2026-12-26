@@ -7,7 +7,7 @@ import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { MoneyText } from '@/components/ui/MoneyText';
 import { PullRefreshIndicator } from '@/components/ui/PullRefreshIndicator';
 import { RefreshContainer } from '@/components/ui/RefreshContainer';
-import { groupedRowStyle, RowDivider, showsRowDivider } from '@/components/ui/SegmentedList';
+import { groupedRowStyle, rowBackground, RowDivider, RowHighlightedContext, showsRowDivider } from '@/components/ui/SegmentedList';
 import { SymbolView } from '@/components/ui/SymbolView';
 import { APP_NAME } from '@/constants/app';
 import { useGenderContext } from '@/hooks/use-gender-context';
@@ -53,8 +53,8 @@ function SwipeActions({
   // }));
 
   // The actions sit right behind the row, so anything that exposes that slot without a
-  // swipe — the context menu lifting the row on long-press, the press fade — would flash
-  // them. Only show them once the row has actually moved.
+  // swipe — the context menu lifting the row on long-press — would flash them.
+  // Only show them once the row has actually moved.
   const revealStyle = useAnimatedStyle(() => ({
     opacity: translation.value < 0 ? 1 : 0,
   }));
@@ -173,9 +173,6 @@ function ExpenseRow({
       )}
     >
       <ExpenseRowMenu actions={actions}>
-        {/* Opaque backing for the iOS press fade: the swipe actions sit directly behind
-            the row, so fading the row itself would let them show through. */}
-        <View className="bg-background-element">
         <Pressable
           onPress={() => {
             if (isSwiping.current) return;
@@ -188,18 +185,20 @@ function ExpenseRow({
           // Foreground, or the row's opaque background paints over it; and tied to the text
           // color so it stays visible in dark mode. Same as SegmentedRow.
           android_ripple={{ color: `${theme.text}1f`, foreground: true }}
-          style={({ pressed }) => ({
-            opacity: pressed && Platform.OS !== 'android' ? 0.6 : 1,
-          })}
         >
-          {/* Same Android row rhythm as SegmentedList: 56dp minimum, 44 elsewhere. */}
+          {({ pressed }) => (
+          // Same row rhythm as SegmentedList: 44 minimum on iOS, 56dp elsewhere. The background
+          // has to stay opaque, pressed or not: the swipe actions sit directly behind the row.
           <View
-            className={`flex-row items-center px-4 py-3 bg-background-element ${
+            className={`flex-row items-center px-4 py-3 ${
               Platform.OS !== 'ios' ? 'min-h-[56px]' : 'min-h-[44px]'
             }`}
+            style={{ backgroundColor: rowBackground(theme, pressed) }}
           >
             <View className="mr-3">
-              <CategoryIcon category={expense.category} />
+              <RowHighlightedContext.Provider value={pressed && Platform.OS !== 'android'}>
+                <CategoryIcon category={expense.category} />
+              </RowHighlightedContext.Provider>
             </View>
 
             <View className="flex-1">
@@ -218,8 +217,8 @@ function ExpenseRow({
               <MoneyText amount={expense.amount} />
             </View>
           </View>
+          )}
         </Pressable>
-        </View>
       </ExpenseRowMenu>
     </Swipeable>
   );

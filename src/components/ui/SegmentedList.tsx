@@ -1,7 +1,8 @@
 import { SymbolView } from '@/components/ui/SymbolView';
 import { useTheme } from '@/hooks/use-theme';
+import { mixHex } from '@/lib/color';
 import { Pressable, Text, View } from '@/tw';
-import React, { Children, isValidElement } from 'react';
+import React, { Children, createContext, isValidElement } from 'react';
 import { Platform, PlatformColor, View as RNView, StyleSheet, type ViewStyle } from 'react-native';
 
 interface SegmentedListProps {
@@ -52,6 +53,22 @@ export function groupedRowStyle(isFirst: boolean, isLast: boolean): ViewStyle {
 
 /** Whether a divider belongs above a row — Android's gap already separates its cards. */
 export const showsRowDivider = !MATERIAL_LIST;
+
+/**
+ * A row's background, highlighted while pressed the way UIKit's list cells are: lighter than the
+ * card in dark mode, grey in light mode. Android shows a ripple instead.
+ *
+ * A step past `backgroundSelected`, so it doesn't match the fill of an unpressed `EmojiBadge`. The
+ * amount lands the untinted colors about on systemGray4, UIKit's own highlight.
+ */
+export function rowBackground(theme: ReturnType<typeof useTheme>, pressed: boolean): string {
+  return pressed && Platform.OS !== 'android'
+    ? mixHex(theme.backgroundSelected, theme.text, 0.08)
+    : theme.backgroundElement;
+}
+
+/** Whether the surrounding row is showing its pressed background, for content with a fill of its own. */
+export const RowHighlightedContext = createContext(false);
 
 const SEPARATOR_COLOR = Platform.OS === 'ios' ? PlatformColor('separator') : undefined;
 
@@ -168,12 +185,10 @@ export function SegmentedRow({
   // row matches that so the list keeps one rhythm.
   const metrics = MATERIAL_LIST ? 'px-4 py-3 min-h-[56px]' : 'px-4 py-3 min-h-[44px]';
 
-  const inner = (
+  const renderRow = (pressed: boolean) => (
     <View
-      className={`flex-row items-center ${metrics} ${
-        selected ? '' : 'bg-background-element'
-      } ${disabled ? 'opacity-40' : ''}`}
-      style={selected ? { backgroundColor: selectedColor } : undefined}
+      className={`flex-row items-center ${metrics} ${disabled ? 'opacity-40' : ''}`}
+      style={{ backgroundColor: selected ? selectedColor : rowBackground(theme, pressed) }}
     >
       {leading && (
         <View className="flex-1 flex-row items-center">
@@ -210,13 +225,21 @@ export function SegmentedRow({
         // sits above the Pressable's, which is where a background ripple would land. Its
         // color follows the text so it stays visible on a dark surface.
         android_ripple={{ color: `${theme.text}1f`, foreground: true }}
-        style={({ pressed }) => [{ opacity: pressed && Platform.OS !== 'android' ? 0.6 : 1 }]}
+        // A selected row keeps its own color, which its content is chosen to read on, so it
+        // fades instead of taking the pressed background.
+        style={({ pressed }) => ({
+          opacity: pressed && selected && Platform.OS !== 'android' ? 0.6 : 1,
+        })}
       >
-        {inner}
+        {({ pressed }) => (
+          <RowHighlightedContext.Provider value={pressed && !selected && Platform.OS !== 'android'}>
+            {renderRow(pressed)}
+          </RowHighlightedContext.Provider>
+        )}
       </Pressable>
     );
   }
-  return inner;
+  return renderRow(false);
 }
 
 export function Chevron({ color }: { color?: string }) {
