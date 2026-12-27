@@ -396,8 +396,10 @@ const BOARDS_ICON = Icon.select({
 const BOARD_SETTINGS_SYMBOL = 'person.2.badge.gearshape.fill';
 const BOARD_SETTINGS_NUDGE = { x: -1, y: 1.5 };
 const ADD_SYMBOL = 'echoes.plus';
+// The same slanted plus on both: the custom symbol derives from Apple's, which is licensed for Apple
+// platforms only, so Android's is add_rounded_fill.xml with its vertical bar rotated 10° instead.
 const ADD_ICON = Icon.select({
-  android: require("@expo/material-symbols/add.xml"),
+  android: require("@/assets/add_slanted_rounded_fill.xml"),
   ios: Icon.custom(ADD_SYMBOL)
 });
 

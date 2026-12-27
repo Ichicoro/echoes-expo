@@ -20,6 +20,18 @@ import { Platform } from 'react-native';
 // suits a slight tint: the numbers are low because the track sits directly under the labels.
 const TRACK_TINT = { subtle: 0.1, medium: 0.16, strong: 0.26 } as const;
 
+// Material draws a checkmark in the selected segment and gives every segment the same width, so a
+// long label ("Percentuale") wraps and breaks the shape while its neighbors have room to spare.
+// Sharing the row out by estimated content width instead lets each label fit. Values are in dp:
+// average glyph advance at the label's 14sp, the button's horizontal padding, icon plus its gap.
+const SEGMENT_CHAR_WIDTH = 7.6;
+const SEGMENT_PADDING = 24;
+const SEGMENT_CHECK_WIDTH = 26;
+
+function segmentWeight(label: string, selected: boolean) {
+  return label.length * SEGMENT_CHAR_WIDTH + SEGMENT_PADDING + (selected ? SEGMENT_CHECK_WIDTH : 0);
+}
+
 interface PickerProps<T extends string> {
   options: { label: string; value: T }[];
   value: T;
@@ -71,10 +83,14 @@ export function Picker<T extends string>({
               onClick={() => enabled && onChange(opt.value)}
               enabled={enabled}
               colors={activeContainerColor ? { activeContainerColor, activeContentColor: 'white' } : undefined}
-              modifiers={[weight(1)]}
+              modifiers={[weight(segmentWeight(opt.label, index === selectedIndex))]}
             >
               <SegmentedButton.Label>
                 <Text
+                  // Last resort for large font scales: truncate rather than wrap.
+                  maxLines={1}
+                  softWrap={false}
+                  overflow="ellipsis"
                   color={index === selectedIndex ? 'white' : textColor}
                   style={{
                     fontSize: 14,

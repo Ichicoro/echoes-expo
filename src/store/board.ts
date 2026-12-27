@@ -52,8 +52,12 @@ interface BoardActions {
 }
 
 function sortExpenses(data: Expense[]): Expense[] {
+  // By the day it was spent, since the list is grouped by day; within a day, last added first.
+  // `date` is a plain yyyy-MM-dd string, so it compares correctly as text.
   return [...data].sort(
-    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    (a, b) =>
+      (a.date < b.date ? 1 : a.date > b.date ? -1 : 0) ||
+      new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
   );
 }
 

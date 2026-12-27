@@ -15,6 +15,7 @@ import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View } from 'r
 import type { PanGesture } from 'react-native-gesture-handler';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useCssElement } from 'react-native-css';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SharedValue } from 'react-native-reanimated';
 import Animated, {
   Easing,
@@ -165,6 +166,8 @@ export default function BottomSheet({
   'use no memo';
 
   const { height: windowHeight } = useWindowDimensions();
+  // Read here, not inside the portaled content: that mounts above SafeAreaProvider.
+  const { bottom: bottomInset } = useSafeAreaInsets();
   const isOpen = index >= 0;
   const [mounted, setMounted] = useState(isOpen);
   const translateY = useSharedValue(windowHeight);
@@ -301,8 +304,12 @@ export default function BottomSheet({
     [panGesture, scrollOffset, translateY],
   );
 
+  // The keyboard height is measured from the window's bottom edge, so it includes the navigation
+  // bar. The sheet already pads its content past that, so only lift it by the difference.
   const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value - keyboardHeight.value }],
+    transform: [
+      { translateY: translateY.value - Math.max(0, keyboardHeight.value - bottomInset) },
+    ],
   }));
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: backdropOpacity.value,
@@ -315,7 +322,7 @@ export default function BottomSheet({
       </Pressable>
       <GestureDetector gesture={panGesture}>
         <Animated.View
-          style={[styles.sheet, backgroundStyle, sheetStyle]}
+          style={[styles.sheet, { paddingBottom: bottomInset }, backgroundStyle, sheetStyle]}
           onLayout={(e) => {
             sheetHeight.value = e.nativeEvent.layout.height;
           }}

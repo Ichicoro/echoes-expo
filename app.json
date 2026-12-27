@@ -2,7 +2,7 @@
   "expo": {
     "name": "Echoes",
     "slug": "echoes",
-    "version": "2026.12",
+    "version": "2026.12.1",
     "orientation": "portrait",
     "scheme": "echoes",
     "userInterfaceStyle": "automatic",
@@ -33,7 +33,7 @@
         "foregroundImage": "./assets/android-app-icon/adaptive-icon.png",
         "monochromeImage": "./assets/android-app-icon/adaptive-icon-mono.png"
       },
-      "predictiveBackGestureEnabled": true,
+      "predictiveBackGestureEnabled": false,
       "package": "sh.zelda.echoes",
       "versionCode": 53,
       "intentFilters": [

@@ -840,7 +840,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
                 </SegmentedRow>
               ))}
             </SegmentedList>
-            <SegmentedList className='mt-3 mb-10'>
+            <SegmentedList className={Platform.OS === 'android' ? 'mt-3 mb-4' : 'mt-3 mb-10'}>
               <SegmentedRow
                 onPress={() => {
                   setShowCategoryPicker(false);
@@ -875,7 +875,7 @@ export function ExpenseForm({ expense, onSuccess, onCancel }: ExpenseFormProps) 
       >
         <BottomSheetView>
           <BottomSheetScrollView
-            className={Platform.select({ ios: 'px-4 pt-5', default: 'px-4 pb-10' })}
+            className={Platform.select({ ios: 'px-4 pt-5', android: 'px-4 pb-4', default: 'px-4 pb-10' })}
             showsVerticalScrollIndicator={false}
           >
             <SectionTitle first>{t('paidByLabel')}</SectionTitle>
